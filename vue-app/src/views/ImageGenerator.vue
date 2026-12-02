@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useImageGenerationStore } from '../stores/image-generation'
 import { usePromptTemplatesStore } from '../stores/prompt-templates'
 import { useImageSizeStore } from '../stores/image-size'
@@ -14,6 +14,15 @@ const image = useImageGenerationStore()
 const templates = usePromptTemplatesStore()
 const size = useImageSizeStore()
 const promptEditor = ref<InstanceType<typeof PromptEditor> | null>(null)
+const isVideoMode = computed(
+  () =>
+    workspace.state.settings.imageProvider === 'xai' &&
+    workspace.state.settings.imageOptions.mediaType === 'video',
+)
+function pickExtensionFile(event: Event) {
+  const file = inputFiles(event)[0]
+  if (file) void image.startExtensionFile(file)
+}
 function paste(event: ClipboardEvent) {
   const files = pastedImages(event)
   if (files.length) {
@@ -118,14 +127,18 @@ watch(
         id="videoExtensionBar"
         class="video-extension-bar"
       >
-        <img
+        <video
+          class="video-extension-thumb"
           v-image-source="image.extensionSource.src"
-          alt="续写源视频封面"
-          draggable="false"
-        />
+          muted
+          playsinline
+          preload="metadata"
+        ></video>
         <div class="video-extension-copy">
           <strong>续写源视频</strong>
-          <small>{{ image.extensionSource.name }}</small>
+          <small :title="image.extensionSource.name">{{
+            image.extensionSource.name
+          }}</small>
         </div>
         <button
           type="button"
@@ -145,6 +158,18 @@ watch(
               multiple
               hidden
               @change="image.addReferences(inputFiles($event))" /></label
+          ><label
+            v-if="isVideoMode"
+            class="reference-upload"
+            id="videoExtensionUploadLabel"
+            ><span>↻</span>
+            {{ image.extensionSource ? '更换续写视频' : '续写源视频'
+            }}<input
+              type="file"
+              id="videoExtensionUpload"
+              accept="video/mp4,video/webm,video/quicktime"
+              hidden
+              @change="pickExtensionFile" /></label
           ><button
             class="reference-clear"
             id="clearImageReferences"

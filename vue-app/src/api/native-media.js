@@ -73,12 +73,14 @@ export function nativeMediaRequest(
       },
     }
   }
-  const body = { model: config.model }
-  if (prompt)
-    body.prompt = prompt.replace(
+  // prompt 可以留空, 但字段本身要照常发送, 与官方请求结构保持一致。
+  const body = {
+    model: config.model,
+    prompt: (prompt || '').replace(
       /\[image (\d+)\]/g,
       (_, number) => `<IMAGE_${Number(number) - 1}>`,
-    )
+    ),
+  }
   if (video && extensionUrl) {
     // 续写: 源视频作为 video.url, duration 是新增时长, 画面由提示词延续。
     if (config.videoDuration) body.duration = config.videoDuration

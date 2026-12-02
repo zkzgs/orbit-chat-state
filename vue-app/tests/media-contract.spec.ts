@@ -177,7 +177,7 @@ for (const url of ['/index.html', '/vue-app/dist/index.html']) {
     expect(result.silent.image).toEqual({
       url: 'data:image/png;base64,SINGLE',
     })
-    expect(result.silent).not.toHaveProperty('prompt')
+    expect(result.silent).toHaveProperty('prompt', '')
     expect(result.frames.image).toEqual({
       url: 'data:image/png;base64,FIRST',
     })

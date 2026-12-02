@@ -236,14 +236,32 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
       src: image.src,
       name: image.name || '生成视频',
     }
+    selectExtensionSource()
+    ui.notify('已选择续写源视频, 填写画面延续并生成')
+  }
+  // 官方续写接口接收 data URI 或 HTTPS 地址, 本地视频在此转成 data URI。
+  async function startExtensionFile(file?: File) {
+    if (!file) return
+    if (!file.type.startsWith('video/')) {
+      ui.notify('续写源需要视频文件', 'error')
+      return
+    }
+    try {
+      const src = await readDataUrl(file)
+      extensionSource.value = { id: createId(), src, name: file.name }
+      selectExtensionSource()
+      ui.notify('已选择本地视频, 填写画面延续并生成')
+    } catch {
+      ui.notify('读取视频失败, 请换一个文件', 'error')
+    }
+  }
+  function selectExtensionSource() {
     workspace.state.settings.imageProvider = 'xai'
     workspace.state.settings.imageOptions.mediaType = 'video'
     workspace.state.settings.imageOptions.videoDuration = 6
     ui.activeView = 'image'
     ui.details.open = false
-    await nextTick()
-    document.getElementById('imagePrompt')?.focus()
-    ui.notify('已选择续写源视频, 填写画面延续并生成')
+    void nextTick(() => document.getElementById('imagePrompt')?.focus())
   }
   function cancelExtension() {
     extensionSource.value = null
@@ -726,6 +744,7 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
     applyConfig,
     editOutput,
     startExtension,
+    startExtensionFile,
     cancelExtension,
     generate,
     reuseTask,

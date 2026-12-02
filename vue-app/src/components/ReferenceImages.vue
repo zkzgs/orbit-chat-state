@@ -79,6 +79,7 @@ function mention(event: MouseEvent, index: number) {
       :class="[
         label ? 'polish-reference-item' : 'reference-preview-item',
         { 'is-dragging': dragging === index, 'drag-over': dropIndex === index },
+        { 'has-role': roles && !label },
       ]"
       :data-order-index="index"
       draggable="true"

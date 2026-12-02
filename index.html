@@ -217,7 +217,7 @@ select:not(:disabled):hover { border-color: rgba(var(--interaction-rgb, 116, 212
 .image-mention-option img { width: 38px; height: 32px; border-radius: 3px; object-fit: cover; }
 .image-mention-tooltip { position: fixed; z-index: 90; padding: 5px; border: 1px solid var(--line-strong); border-radius: 5px; background: var(--color-162235, #162235); box-shadow: var(--shadow); pointer-events: none; }
 .image-mention-tooltip img { display: block; width: 128px; height: 96px; object-fit: contain; }
-.reference-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 9px; }.reference-upload { display: inline-flex; align-items: center; gap: 5px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 5px; color: var(--muted); font-size: 11px; cursor: pointer; }.reference-upload:hover { border-color: rgba(var(--interaction-rgb, 116, 212, 203), .45); color: var(--ink); }.reference-upload span { color: var(--cyan); font-size: 15px; }.reference-options { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }.image-reference-preview { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 10px; }.image-reference-preview[hidden] { display: none; }.reference-preview-item { position: relative; }.image-reference-preview img { width: 70px; height: 56px; border: 1px solid var(--line-strong); border-radius: 5px; object-fit: cover; }.reference-preview-index { position: absolute; bottom: 4px; left: 4px; min-width: 16px; height: 16px; display: grid; place-items: center; padding: 0 4px; border: 1px solid rgba(var(--shade-rgb, 255, 255, 255), .18); border-radius: 3px; background: rgba(5,10,17,.78); color: var(--color-fff, #fff); font-size: 10px; line-height: 1; pointer-events: none; }.remove-reference { position: absolute; top: -7px; right: -7px; width: 18px; height: 18px; padding: 0; border: 1px solid var(--panel-soft); border-radius: 50%; background: var(--color-314157, #314157); color: var(--ink); font-size: 13px; line-height: 14px; }
+.reference-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 9px; }.reference-upload { display: inline-flex; align-items: center; gap: 5px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 5px; color: var(--muted); font-size: 11px; cursor: pointer; }.reference-upload:hover { border-color: rgba(var(--interaction-rgb, 116, 212, 203), .45); color: var(--ink); }.reference-upload span { color: var(--cyan); font-size: 15px; }.reference-options { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }.image-reference-preview { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 10px; }.image-reference-preview[hidden] { display: none; }.reference-preview-item { position: relative; }.image-reference-preview img { width: 70px; height: 56px; border: 1px solid var(--line-strong); border-radius: 5px; object-fit: cover; }.reference-preview-index { position: absolute; bottom: 4px; left: 4px; min-width: 16px; height: 16px; display: grid; place-items: center; padding: 0 4px; border: 1px solid rgba(var(--shade-rgb, 255, 255, 255), .18); border-radius: 3px; background: rgba(5,10,17,.78); color: var(--color-fff, #fff); font-size: 10px; line-height: 1; pointer-events: none; }.reference-preview-item.has-role .reference-preview-index { top: 4px; bottom: auto; }.remove-reference { position: absolute; top: -7px; right: -7px; width: 18px; height: 18px; padding: 0; border: 1px solid var(--panel-soft); border-radius: 50%; background: var(--color-314157, #314157); color: var(--ink); font-size: 13px; line-height: 14px; }
 .image-request-toggle { display: inline-flex; flex: 0 0 auto; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 6px; background: var(--color-101a28, #101a28); }
 .image-request-toggle label { position: relative; }
 .image-request-toggle input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
@@ -381,11 +381,12 @@ select:not(:disabled):hover { border-color: rgba(var(--interaction-rgb, 116, 212
 .attachment-preview .attachment-item img { width: 76px; height: 60px; }
 .image-reference-preview img { cursor: grab; }
 .reference-preview-item { cursor: grab; }
-.reference-role { position: absolute; right: 2px; bottom: 2px; max-width: 64px; height: 16px; padding: 0 2px; border: 0; border-radius: 3px; background: rgba(8,14,23,.86); color: var(--ink); font-size: 10px; line-height: 1; }
+.reference-role { position: absolute; right: 2px; bottom: 4px; max-width: 64px; height: 18px; padding: 0 14px 0 5px; border: 1px solid var(--line-strong); border-radius: 4px; appearance: none; background-color: var(--panel); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='4' viewBox='0 0 6 4'%3E%3Cpath d='M1 1l2 2 2-2' fill='none' stroke='%237c8795' stroke-width='1.1'/%3E%3C/svg%3E"); background-position: right 4px center; background-repeat: no-repeat; color: var(--ink); font-size: 10px; line-height: 1; cursor: pointer; }
+.reference-role option { background: var(--panel); color: var(--ink); }
 .reference-role:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
 .video-extension-bar { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
 .video-extension-bar[hidden] { display: none; }
-.video-extension-bar img { width: 64px; height: 48px; border-radius: 4px; object-fit: cover; }
+.video-extension-bar img, .video-extension-bar video { width: 64px; height: 48px; border-radius: 4px; background: #000; object-fit: cover; }
 .video-extension-copy { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
 .video-extension-copy strong { font-size: 12px; }
 .video-extension-copy small { overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
@@ -2146,8 +2147,8 @@ video[hidden] {
                 <div class="panel-label-row"><span>描述你想要的画面</span><div class="panel-label-actions"><span class="panel-label-hint">支持中文, 可粘贴参考图</span><button class="field-action" id="polishImagePrompt" type="button">润色关键词</button></div></div>
                 <div class="profile-manager image-prompt-template-manager"><label class="profile-select-label">关键词模板<select id="imagePromptTemplateSelect" aria-label="选择生图关键词模板"><option value="">临时关键词(未保存)</option></select></label><div class="profile-actions"><button class="secondary-button" id="saveImagePromptTemplate" type="button">另存为</button><button class="secondary-button" id="updateImagePromptTemplate" type="button" disabled>更新</button><button class="secondary-button profile-delete" id="deleteImagePromptTemplate" type="button" title="删除当前关键词模板" aria-label="删除当前关键词模板" disabled>×</button></div><small class="profile-help">模板保存关键词和生成参考图, 不保存尺寸, 质量等生成参数</small></div>
                 <div class="image-prompt-wrap"><textarea id="imagePrompt" rows="4" placeholder="例如: 雨后的上海街头, 霓虹倒影, 35mm 胶片质感, 电影感构图"></textarea><div class="image-prompt-mirror" id="imagePromptMirror" aria-hidden="true"></div><div class="image-mention-menu" id="imageMentionMenu" hidden></div></div>
-                <div class="video-extension-bar" id="videoExtensionBar" hidden><img id="videoExtensionThumb" alt="续写源视频封面" draggable="false"><div class="video-extension-copy"><strong>续写源视频</strong><small id="videoExtensionName"></small></div><button class="secondary-button" id="cancelVideoExtension" type="button">取消续写</button></div>
-                <div class="reference-row"><div class="reference-upload-actions"><label class="reference-upload"><span>⊕</span> 添加参考图<input type="file" id="imageReferenceUpload" accept="image/png,image/jpeg,image/webp" multiple hidden></label><button class="reference-clear" id="clearImageReferences" type="button" disabled>清空</button></div><div class="reference-options"><span class="panel-label-hint" id="imageReferenceCount" hidden></span><div id="imageRequestType" class="image-request-toggle" role="radiogroup" aria-label="请求接口"><label><input type="radio" name="imageRequestType" value="generation" checked><span>生图</span></label><label><input type="radio" name="imageRequestType" value="edit"><span>改图</span></label></div></div></div>
+                <div class="video-extension-bar" id="videoExtensionBar" hidden><video id="videoExtensionThumb" muted playsinline preload="metadata" draggable="false"></video><div class="video-extension-copy"><strong>续写源视频</strong><small id="videoExtensionName"></small></div><button class="secondary-button" id="cancelVideoExtension" type="button">取消续写</button></div>
+                <div class="reference-row"><div class="reference-upload-actions"><label class="reference-upload"><span>⊕</span> 添加参考图<input type="file" id="imageReferenceUpload" accept="image/png,image/jpeg,image/webp" multiple hidden></label><label class="reference-upload" id="videoExtensionUploadLabel" hidden><span>↻</span> <span id="videoExtensionUploadText">续写源视频</span><input type="file" id="videoExtensionUpload" accept="video/mp4,video/webm,video/quicktime" hidden></label><button class="reference-clear" id="clearImageReferences" type="button" disabled>清空</button></div><div class="reference-options"><span class="panel-label-hint" id="imageReferenceCount" hidden></span><div id="imageRequestType" class="image-request-toggle" role="radiogroup" aria-label="请求接口"><label><input type="radio" name="imageRequestType" value="generation" checked><span>生图</span></label><label><input type="radio" name="imageRequestType" value="edit"><span>改图</span></label></div></div></div>
                 <div class="image-reference-preview" id="imageReferencePreview" hidden></div><div class="image-model-quick"><label class="quick-setting"><span>模型</span><input id="imageModelQuick" type="text" aria-label="当前生图模型"></label><label class="quick-setting"><span>协议</span><select id="imageProviderQuick" aria-label="当前生图协议"><option value="openai">OpenAI 兼容</option><option value="xai">xAI / Grok</option><option value="gemini">Gemini</option></select></label></div><input type="file" id="imageReferenceReplaceUpload" accept="image/png,image/jpeg,image/webp" hidden>
 <div class="image-controls native-media-controls" id="nativeMediaControls" hidden>
 <label class="select-control" id="nativeMediaTypeControl"><span>类型</span><select id="mediaType"><option value="image">图片</option><option value="video">视频</option></select></label>
@@ -3006,6 +3007,10 @@ function syncNativeMediaControls() {
   $('#videoDurationControl').querySelector('span').textContent = videoExtensionSource ? '新增时长 (秒)' : '时长 (秒)';
   $('#videoResolutionControl').hidden = !video;
   $('#videoAudioControl').hidden = !video;
+  const extensionUpload = $('#videoExtensionUploadLabel');
+  if (extensionUpload) extensionUpload.hidden = !video;
+  const extensionUploadText = $('#videoExtensionUploadText');
+  if (extensionUploadText) extensionUploadText.textContent = videoExtensionSource ? '更换续写视频' : '续写源视频';
   const resolutions = provider === 'xai' ? ['1K','1.5K','2K'] : ['1K','2K','4K'];
   const select = $('#nativeResolution');
   if (select.dataset.provider !== provider) { select.innerHTML = resolutions.map(value => '<option>' + value + '</option>').join(''); select.dataset.provider = provider; }
@@ -3611,12 +3616,14 @@ function nativeMediaRequest(
       },
     }
   }
-  const body = { model: config.model }
-  if (prompt)
-    body.prompt = prompt.replace(
+  // prompt 可以留空, 但字段本身要照常发送, 与官方请求结构保持一致。
+  const body = {
+    model: config.model,
+    prompt: (prompt || '').replace(
       /\[image (\d+)\]/g,
       (_, number) => `<IMAGE_${Number(number) - 1}>`,
-    )
+    ),
+  }
   if (video && extensionUrl) {
     // 续写: 源视频作为 video.url, duration 是新增时长, 画面由提示词延续。
     if (config.videoDuration) body.duration = config.videoDuration
@@ -10476,6 +10483,8 @@ function renderVideoExtensionBar() {
   if (videoExtensionSource) {
     setStoredImageSource($('#videoExtensionThumb'), videoExtensionSource.src);
     $('#videoExtensionName').textContent = videoExtensionSource.name || '生成视频';
+  } else {
+    setStoredImageSource($('#videoExtensionThumb'), '');
   }
   nativeControlsSignature = '';
   syncNativeMediaControls();
@@ -10487,9 +10496,8 @@ function cancelVideoExtension() {
   renderVideoExtensionBar();
 }
 
-function extendGeneratedVideo(image) {
-  if (!image?.src) return;
-  videoExtensionSource = { src: image.src, name: image.name || '生成视频', id: image.id || '' };
+function selectVideoExtensionSource(src, name) {
+  videoExtensionSource = { src, name: name || '本地视频', id: '' };
   state.settings.imageProvider = 'xai';
   if ($('#imageProvider')) $('#imageProvider').value = state.settings.imageProvider;
   if ($('#imageProviderQuick')) $('#imageProviderQuick').value = state.settings.imageProvider;
@@ -10502,7 +10510,30 @@ function extendGeneratedVideo(image) {
   setView('image');
   renderVideoExtensionBar();
   $('#imagePrompt').focus();
+}
+
+function extendGeneratedVideo(image) {
+  if (!image?.src) return;
+  selectVideoExtensionSource(image.src, image.name || '生成视频');
+  videoExtensionSource.id = image.id || '';
   showToast('已选择续写源视频, 填写画面延续并生成');
+}
+
+async function handleVideoExtensionUpload(event) {
+  const input = event.target;
+  const file = input.files?.[0];
+  input.value = '';
+  if (!file) return;
+  if (!file.type.startsWith('video/')) {
+    showErrorToast('续写源需要视频文件');
+    return;
+  }
+  try {
+    selectVideoExtensionSource(await fileToDataUrl(file), file.name);
+    showToast('已选择本地视频, 填写画面延续并生成');
+  } catch {
+    showErrorToast('读取视频失败, 请换一个文件');
+  }
 }
 
 async function dataUrlToFile(dataUrl, name) {
@@ -12219,7 +12250,7 @@ function renderImageReferences() {
   preview.hidden = imageReferences.length === 0;
   $('#clearImageReferences').disabled = imageReferences.length === 0;
   const rolesEnabled = state.settings.imageProvider === 'xai' && state.settings.imageOptions.mediaType === 'video';
-  preview.innerHTML = imageReferences.map((reference, index) => `<div class="reference-preview-item" data-order-index="${index}" draggable="true"><img alt="生图参考图 ${index + 1}" draggable="false" decoding="async"><span class="reference-preview-index">${index + 1}</span>${rolesEnabled ? `<select class="reference-role" data-reference-index="${index}" aria-label="参考图 ${index + 1} 用途" draggable="false"><option value="">参考图</option><option value="first_frame"${reference.role === 'first_frame' ? ' selected' : ''}>首帧</option><option value="last_frame"${reference.role === 'last_frame' ? ' selected' : ''}>尾帧</option></select>` : ''}<button type="button" class="replace-reference" data-reference-index="${index}" title="更换参考图 ${index + 1}" aria-label="更换参考图 ${index + 1}">↻</button><button type="button" class="remove-reference" data-reference-index="${index}" title="移除参考图 ${index + 1}" aria-label="移除参考图 ${index + 1}">×</button></div>`).join('');
+  preview.innerHTML = imageReferences.map((reference, index) => `<div class="reference-preview-item${rolesEnabled ? ' has-role' : ''}" data-order-index="${index}" draggable="true"><img alt="生图参考图 ${index + 1}" draggable="false" decoding="async"><span class="reference-preview-index">${index + 1}</span>${rolesEnabled ? `<select class="reference-role" data-reference-index="${index}" aria-label="参考图 ${index + 1} 用途" draggable="false"><option value="">参考图</option><option value="first_frame"${reference.role === 'first_frame' ? ' selected' : ''}>首帧</option><option value="last_frame"${reference.role === 'last_frame' ? ' selected' : ''}>尾帧</option></select>` : ''}<button type="button" class="replace-reference" data-reference-index="${index}" title="更换参考图 ${index + 1}" aria-label="更换参考图 ${index + 1}">↻</button><button type="button" class="remove-reference" data-reference-index="${index}" title="移除参考图 ${index + 1}" aria-label="移除参考图 ${index + 1}">×</button></div>`).join('');
   preview.querySelectorAll('.reference-preview-item img').forEach((image, index) => { setStoredImageSource(image, imageReferences[index].data); });
   preview.querySelectorAll('.reference-role').forEach((select) => {
     select.addEventListener('dragstart', (event) => event.stopPropagation());
@@ -13977,6 +14008,7 @@ function bindEvents() {
   $('#fileUpload').multiple = true;
   $('#fileUpload').addEventListener('change', handleFileAttachment);
   $('#imageReferenceUpload').addEventListener('change', handleImageReference);
+  $('#videoExtensionUpload').addEventListener('change', handleVideoExtensionUpload);
   $('#clearImageReferences').addEventListener('click', () => confirmClearReferences('生成参考图', imageReferences, () => {
     const previousLength = imageReferences.length;
     imageReferences = [];

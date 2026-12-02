@@ -468,7 +468,7 @@ for (const [version, url] of [
     await expect(page.locator('.history-item.success')).toHaveCount(1, {
       timeout: 15000,
     })
-    expect(generationBody.prompt).toBeUndefined()
+    expect(generationBody.prompt).toBe('')
     expect(generationBody.generate_audio).toBe(false)
     expect(generationBody.duration).toBe(2)
     expect(generationBody.image.url).toMatch(/^data:image\/png;base64,/)
@@ -486,6 +486,22 @@ for (const [version, url] of [
     expect(extensionBody.prompt).toBe('继续漂流')
     expect(extensionBody.video.url).toBe(
       'https://native.test/v1/videos/job/content',
+    )
+    // 空白提示词仍要发送 prompt 字段; 也支持上传本地视频作为续写源。
+    await page.locator('#videoExtensionUpload').setInputFiles({
+      name: 'source.mp4',
+      mimeType: 'video/mp4',
+      buffer: Buffer.from('local-mp4-demo'),
+    })
+    await expect(page.locator('#videoExtensionBar')).toBeVisible()
+    await page.locator('#imagePrompt').fill('')
+    await page.locator('#generateImage').click()
+    await expect(page.locator('.history-item.success')).toHaveCount(3, {
+      timeout: 15000,
+    })
+    expect(extensionBody.prompt).toBe('')
+    expect(extensionBody.video.url).toBe(
+      'data:video/mp4;base64,' + Buffer.from('local-mp4-demo').toString('base64'),
     )
   })
   test(version + ' 浅色设置持久化且桌面手机布局完整', async ({ page }) => {
