@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useImageGenerationStore } from '../stores/image-generation'
 import { usePromptTemplatesStore } from '../stores/prompt-templates'
 import { useImageSizeStore } from '../stores/image-size'
@@ -28,6 +28,17 @@ function drop(event: DragEvent) {
     void image.addReferences(files)
   }
 }
+// 续写只适用于 xAI 视频; 切走协议或类型时收起续写源, 避免带着视频参数去生图。
+watch(
+  () => [
+    workspace.state.settings.imageProvider,
+    workspace.state.settings.imageOptions.mediaType,
+  ],
+  ([provider, mediaType]) => {
+    if (image.extensionSource && (provider !== 'xai' || mediaType !== 'video'))
+      image.cancelExtension()
+  },
+)
 </script>
 
 <template>
@@ -102,6 +113,28 @@ function drop(event: DragEvent) {
         @paste="paste"
         @drop="image.addReferences($event)"
       />
+      <div
+        v-if="image.extensionSource"
+        id="videoExtensionBar"
+        class="video-extension-bar"
+      >
+        <img
+          v-image-source="image.extensionSource.src"
+          alt="续写源视频封面"
+          draggable="false"
+        />
+        <div class="video-extension-copy">
+          <strong>续写源视频</strong>
+          <small>{{ image.extensionSource.name }}</small>
+        </div>
+        <button
+          type="button"
+          class="secondary-button"
+          @click="image.cancelExtension()"
+        >
+          取消续写
+        </button>
+      </div>
       <div class="reference-row">
         <div class="reference-upload-actions">
           <label class="reference-upload"
@@ -159,10 +192,15 @@ function drop(event: DragEvent) {
       <ReferenceImages
         id="imageReferencePreview"
         :images="image.references"
+        :roles="
+          workspace.state.settings.imageProvider === 'xai' &&
+          workspace.state.settings.imageOptions.mediaType === 'video'
+        "
         @remove="image.removeReference"
         @replace="image.replaceReference"
         @move="image.moveReference"
         @mention="promptEditor?.insertReference($event)"
+        @role="image.setReferenceRole"
       />
       <div class="image-model-quick">
         <label class="quick-setting"
@@ -240,7 +278,9 @@ function drop(event: DragEvent) {
           "
         >
           <label class="select-control"
-            ><span>时长 (秒)</span
+            ><span>{{
+              image.extensionSource ? '新增时长 (秒)' : '时长 (秒)'
+            }}</span
             ><input
               id="videoDuration"
               type="number"
@@ -266,6 +306,24 @@ function drop(event: DragEvent) {
                   label: value,
                 }))
               "
+          /></label>
+          <label class="select-control"
+            ><span>音频</span
+            ><CustomSelect
+              id="videoAudio"
+              :model-value="
+                workspace.state.settings.imageOptions.videoAudio === false
+                  ? 'off'
+                  : 'on'
+              "
+              @update:model-value="
+                workspace.state.settings.imageOptions.videoAudio =
+                  $event === 'on'
+              "
+              :options="[
+                { value: 'on', label: '有声' },
+                { value: 'off', label: '静音' },
+              ]"
           /></label>
         </template>
         <template v-else
@@ -417,7 +475,9 @@ function drop(event: DragEvent) {
           {{
             workspace.state.settings.imageProvider === 'xai' &&
             workspace.state.settings.imageOptions.mediaType === 'video'
-              ? '生成视频'
+              ? image.extensionSource
+                ? '续写视频'
+                : '生成视频'
               : '生成图片'
           }}
         </button>

@@ -381,6 +381,15 @@ select:not(:disabled):hover { border-color: rgba(var(--interaction-rgb, 116, 212
 .attachment-preview .attachment-item img { width: 76px; height: 60px; }
 .image-reference-preview img { cursor: grab; }
 .reference-preview-item { cursor: grab; }
+.reference-role { position: absolute; right: 2px; bottom: 2px; max-width: 64px; height: 16px; padding: 0 2px; border: 0; border-radius: 3px; background: rgba(8,14,23,.86); color: var(--ink); font-size: 10px; line-height: 1; }
+.reference-role:focus-visible { outline: 1px solid var(--accent); outline-offset: 1px; }
+.video-extension-bar { display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+.video-extension-bar[hidden] { display: none; }
+.video-extension-bar img { width: 64px; height: 48px; border-radius: 4px; object-fit: cover; }
+.video-extension-copy { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.video-extension-copy strong { font-size: 12px; }
+.video-extension-copy small { overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.video-extension-bar .secondary-button { margin-left: auto; }
 .image-size-control { min-width: 0; }
 .size-button { min-width: 0; padding: 7px 8px; overflow: hidden; border: 1px solid var(--line); border-radius: 5px; background: var(--color-101a28, #101a28); color: var(--ink); font-size: 11px; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
 .size-button:hover { border-color: rgba(var(--interaction-rgb, 116, 212, 203), .5); }
@@ -2137,6 +2146,7 @@ video[hidden] {
                 <div class="panel-label-row"><span>描述你想要的画面</span><div class="panel-label-actions"><span class="panel-label-hint">支持中文, 可粘贴参考图</span><button class="field-action" id="polishImagePrompt" type="button">润色关键词</button></div></div>
                 <div class="profile-manager image-prompt-template-manager"><label class="profile-select-label">关键词模板<select id="imagePromptTemplateSelect" aria-label="选择生图关键词模板"><option value="">临时关键词(未保存)</option></select></label><div class="profile-actions"><button class="secondary-button" id="saveImagePromptTemplate" type="button">另存为</button><button class="secondary-button" id="updateImagePromptTemplate" type="button" disabled>更新</button><button class="secondary-button profile-delete" id="deleteImagePromptTemplate" type="button" title="删除当前关键词模板" aria-label="删除当前关键词模板" disabled>×</button></div><small class="profile-help">模板保存关键词和生成参考图, 不保存尺寸, 质量等生成参数</small></div>
                 <div class="image-prompt-wrap"><textarea id="imagePrompt" rows="4" placeholder="例如: 雨后的上海街头, 霓虹倒影, 35mm 胶片质感, 电影感构图"></textarea><div class="image-prompt-mirror" id="imagePromptMirror" aria-hidden="true"></div><div class="image-mention-menu" id="imageMentionMenu" hidden></div></div>
+                <div class="video-extension-bar" id="videoExtensionBar" hidden><img id="videoExtensionThumb" alt="续写源视频封面" draggable="false"><div class="video-extension-copy"><strong>续写源视频</strong><small id="videoExtensionName"></small></div><button class="secondary-button" id="cancelVideoExtension" type="button">取消续写</button></div>
                 <div class="reference-row"><div class="reference-upload-actions"><label class="reference-upload"><span>⊕</span> 添加参考图<input type="file" id="imageReferenceUpload" accept="image/png,image/jpeg,image/webp" multiple hidden></label><button class="reference-clear" id="clearImageReferences" type="button" disabled>清空</button></div><div class="reference-options"><span class="panel-label-hint" id="imageReferenceCount" hidden></span><div id="imageRequestType" class="image-request-toggle" role="radiogroup" aria-label="请求接口"><label><input type="radio" name="imageRequestType" value="generation" checked><span>生图</span></label><label><input type="radio" name="imageRequestType" value="edit"><span>改图</span></label></div></div></div>
                 <div class="image-reference-preview" id="imageReferencePreview" hidden></div><div class="image-model-quick"><label class="quick-setting"><span>模型</span><input id="imageModelQuick" type="text" aria-label="当前生图模型"></label><label class="quick-setting"><span>协议</span><select id="imageProviderQuick" aria-label="当前生图协议"><option value="openai">OpenAI 兼容</option><option value="xai">xAI / Grok</option><option value="gemini">Gemini</option></select></label></div><input type="file" id="imageReferenceReplaceUpload" accept="image/png,image/jpeg,image/webp" hidden>
 <div class="image-controls native-media-controls" id="nativeMediaControls" hidden>
@@ -2145,6 +2155,7 @@ video[hidden] {
 <label class="select-control" id="nativeResolutionControl"><span>分辨率</span><select id="nativeResolution"></select></label>
 <label class="select-control" id="videoDurationControl"><span>时长 (秒)</span><input id="videoDuration" type="number" min="1" max="15" value="8"></label>
 <label class="select-control" id="videoResolutionControl"><span>分辨率</span><select id="videoResolution"><option>480p</option><option selected>720p</option><option>1080p</option></select></label>
+<label class="select-control" id="videoAudioControl"><span>音频</span><select id="videoAudio"><option value="on" selected>有声</option><option value="off">静音</option></select></label>
 <label class="select-control"><span>数量</span><input id="nativeCount" type="number" min="1" max="10" value="1"></label>
 </div>                <div class="image-controls">
                   <label class="select-control image-size-control"><span>尺寸</span><button class="size-button" id="imageSizeButton" type="button">自动 · 1K · 1:1</button><select id="imageRatio" hidden><option value="auto">自动</option><option value="1:1">1:1 方形</option><option value="3:2">3:2 横向</option><option value="2:3">2:3 竖向</option><option value="16:9">16:9 横向</option><option value="9:16">9:16 竖向</option><option value="4:3">4:3 横向</option><option value="3:4">3:4 竖向</option><option value="21:9">21:9 超宽</option></select></label>
@@ -2216,7 +2227,7 @@ video[hidden] {
     <section class="lightbox-panel" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
       <div class="lightbox-header"><div><div class="eyebrow">Image details</div><h2 id="lightboxTitle">生成详情</h2></div><button class="icon-button" id="closeLightbox" aria-label="关闭详情">×</button></div>
       <div class="lightbox-body"><div class="lightbox-image-wrap" id="lightboxImageWrap"><button class="detail-nav detail-nav-prev" id="lightboxPrevious" type="button" title="上一张" aria-label="上一张">‹</button><video id="lightboxVideo" controls playsinline preload="metadata" hidden></video><img id="lightboxImage" src="" alt="生成图片全图" draggable="false"><div class="lightbox-error-state" id="lightboxErrorState" hidden><span class="lightbox-error-state-symbol">!</span><strong>生成失败</strong><p id="lightboxErrorMessage"></p></div><button class="detail-nav detail-nav-next" id="lightboxNext" type="button" title="下一张" aria-label="下一张">›</button></div><aside class="lightbox-details"><div class="lightbox-reference-section" id="lightboxReferenceSection" hidden><div class="details-section-title">参考图</div><div class="lightbox-reference-thumbnails" id="lightboxReferenceThumbnails"></div></div><div class="lightbox-thumbnails" id="lightboxThumbnails"></div><dl class="image-metadata" id="imageMetadata"></dl></aside></div>
-      <div class="lightbox-footer"><span id="lightboxPrompt"></span><div class="lightbox-actions"><button class="secondary-button" id="lightboxFavorite" data-tooltip="收藏当前图片">收藏</button><button class="secondary-button" id="lightboxReuse" title="恢复提示词、参数和原参考图">复用配置</button><button class="secondary-button" id="lightboxCopyImage" title="复制图片">复制图片</button><button class="secondary-button" id="lightboxDownload" title="下载原图">下载原图</button><button class="secondary-button" id="lightboxDownloadAll" hidden title="下载这一批全部图片">下载全部</button><button class="secondary-button" id="lightboxCopyChat" title="把图片放入当前对话">发到对话</button><button class="primary-button" id="lightboxEdit" title="把输出图追加到当前参考图列表">编辑输出</button></div></div>
+      <div class="lightbox-footer"><span id="lightboxPrompt"></span><div class="lightbox-actions"><button class="secondary-button" id="lightboxFavorite" data-tooltip="收藏当前图片">收藏</button><button class="secondary-button" id="lightboxReuse" title="恢复提示词、参数和原参考图">复用配置</button><button class="secondary-button" id="lightboxCopyImage" title="复制图片">复制图片</button><button class="secondary-button" id="lightboxDownload" title="下载原图">下载原图</button><button class="secondary-button" id="lightboxDownloadAll" hidden title="下载这一批全部图片">下载全部</button><button class="secondary-button" id="lightboxCopyChat" title="把图片放入当前对话">发到对话</button><button class="primary-button" id="lightboxExtend" title="基于该视频继续生成画面" hidden>续写视频</button><button class="primary-button" id="lightboxEdit" title="把输出图追加到当前参考图列表">编辑输出</button></div></div>
     </section>
   </div>
 
@@ -2664,7 +2675,7 @@ const defaultState = {
     imageBaseUrl: '',
     imageApiKey: '',
     imageModel: '',
-    imageOptions: { sizeMode: 'auto', resolution: '1K', ratio: 'auto', width: 1024, height: 1024, quality: 'auto', reasoningEffort: 'auto', format: 'png', compression: 0, background: 'auto', moderation: 'auto', count: 1 },
+    imageOptions: { mediaType: 'image', videoDuration: 8, videoResolution: '720p', videoAudio: true, sizeMode: 'auto', resolution: '1K', ratio: 'auto', width: 1024, height: 1024, quality: 'auto', reasoningEffort: 'auto', format: 'png', compression: 0, background: 'auto', moderation: 'auto', count: 1 },
     imageCountMode: 'parameter',
     imageBackgroundMode: 'parameter',
     imageReturnBase64: true,
@@ -2721,6 +2732,7 @@ let imageHistory = [];
 let storedImages = new Map();
 let editingMessageId = null;
 let imageReferences = [];
+let videoExtensionSource = null;
 let imageRequestHasReferences = null;
 let polishGenerationReferences = [];
 let polishReferences = [];
@@ -2991,7 +3003,9 @@ function syncNativeMediaControls() {
   $('#nativeMediaTypeControl').hidden = provider !== 'xai';
   $('#nativeResolutionControl').hidden = video;
   $('#videoDurationControl').hidden = !video;
+  $('#videoDurationControl').querySelector('span').textContent = videoExtensionSource ? '新增时长 (秒)' : '时长 (秒)';
   $('#videoResolutionControl').hidden = !video;
+  $('#videoAudioControl').hidden = !video;
   const resolutions = provider === 'xai' ? ['1K','1.5K','2K'] : ['1K','2K','4K'];
   const select = $('#nativeResolution');
   if (select.dataset.provider !== provider) { select.innerHTML = resolutions.map(value => '<option>' + value + '</option>').join(''); select.dataset.provider = provider; }
@@ -3000,8 +3014,9 @@ function syncNativeMediaControls() {
   $('#mediaType').value = state.settings.imageOptions.mediaType || 'image';
   $('#videoDuration').value = state.settings.imageOptions.videoDuration || 8;
   $('#videoResolution').value = state.settings.imageOptions.videoResolution || '720p';
+  $('#videoAudio').value = state.settings.imageOptions.videoAudio === false ? 'off' : 'on';
   $('#nativeCount').value = state.settings.imageOptions.count || 1;
-  $('#generateImage').innerHTML = '<span>✦</span> ' + (video ? '生成视频' : '生成图片');
+  $('#generateImage').innerHTML = '<span>✦</span> ' + (video ? videoExtensionSource ? '续写视频' : '生成视频' : '生成图片');
   syncCustomSelects();
 }
 
@@ -3559,12 +3574,18 @@ function nativeHasMediaResult(payload) {
 const NATIVE_DONE = ['succeeded', 'completed', 'success', 'done']
 const NATIVE_FAILED = ['failed', 'expired', 'cancelled', 'canceled', 'error']
 
-function nativeMediaRequest(settings, config, prompt, references) {
+function nativeMediaRequest(
+  settings,
+  config,
+  prompt,
+  references,
+  extensionUrl = '',
+) {
   const provider = config.provider || settings.imageProvider
   const video = config.mediaType === 'video'
   if (provider === 'gemini') {
     if (video) throw new Error('Gemini 原生图片接口不支持视频')
-    const parts = [{ text: prompt }]
+    const parts = prompt ? [{ text: prompt }] : []
     for (const reference of references) {
       const match = reference.data.match(/^data:([^;]+);base64,(.*)$/s)
       if (!match) throw new Error('Gemini 参考图需要 Base64 图片')
@@ -3590,21 +3611,43 @@ function nativeMediaRequest(settings, config, prompt, references) {
       },
     }
   }
-  const body = {
-    model: config.model,
-    prompt: prompt.replace(
+  const body = { model: config.model }
+  if (prompt)
+    body.prompt = prompt.replace(
       /\[image (\d+)\]/g,
       (_, number) => `<IMAGE_${Number(number) - 1}>`,
-    ),
+    )
+  if (video && extensionUrl) {
+    // 续写: 源视频作为 video.url, duration 是新增时长, 画面由提示词延续。
+    if (config.videoDuration) body.duration = config.videoDuration
+    body.video = { url: extensionUrl }
+    return {
+      endpoint: nativeEndpoint(
+        settings.imageBaseUrl,
+        '/videos/extensions',
+        provider,
+      ),
+      body,
+    }
   }
   if (config.ratio && config.ratio !== 'auto')
     body.aspect_ratio = config.ratio
   if (video) {
     body.duration = config.videoDuration || 8
     body.resolution = config.videoResolution || '720p'
-    if (references.length === 1) body.image = { url: references[0].data }
-    else if (references.length)
-      body.reference_images = references.map((item) => ({ url: item.data }))
+    body.generate_audio = config.videoAudio !== false
+    // 参考图可按用途标记首帧/尾帧; 未标记的多图仍走 reference_images。
+    const firstFrame = references.find((item) => item.role === 'first_frame')
+    const lastFrame = references.find((item) => item.role === 'last_frame')
+    const plain = references.filter(
+      (item) => item !== firstFrame && item !== lastFrame,
+    )
+    const implicitFirst = !firstFrame && plain.length === 1
+    if (firstFrame) body.image = { url: firstFrame.data }
+    else if (implicitFirst) body.image = { url: plain[0].data }
+    if (plain.length && !implicitFirst)
+      body.reference_images = plain.map((item) => ({ url: item.data }))
+    if (lastFrame) body.last_frame = { url: lastFrame.data }
   } else {
     body.n = config.countMode === 'parallel' ? 1 : config.count
     body.response_format = 'b64_json'
@@ -3685,9 +3728,16 @@ async function requestNativeMedia(
   onPhase,
   onSent,
   onRemote,
+  extensionUrl = '',
 ) {
   const provider = config.provider || settings.imageProvider
-  const request = nativeMediaRequest(settings, config, prompt, references)
+  const request = nativeMediaRequest(
+    settings,
+    config,
+    prompt,
+    references,
+    extensionUrl,
+  )
   const headers = {
     'Content-Type': 'application/json',
     ...(provider === 'gemini'
@@ -3905,7 +3955,9 @@ async function requestNativeMedia(
       source: request.endpoint,
       requestType:
         config.mediaType === 'video'
-          ? 'video'
+          ? extensionUrl
+            ? 'extend'
+            : 'video'
           : references.length
             ? 'edit'
             : 'generation',
@@ -8427,6 +8479,7 @@ function getImageConfig() {
     mediaType: state.settings.imageOptions.mediaType || 'image',
     videoDuration: state.settings.imageOptions.videoDuration || 8,
     videoResolution: state.settings.imageOptions.videoResolution || '720p',
+    videoAudio: state.settings.imageOptions.videoAudio !== false,
     model: state.settings.imageModel,
     provider: state.settings.imageProvider,
     sizeMode: imageSizeDraft?.sizeMode || state.settings.imageOptions.sizeMode || 'ratio',
@@ -8629,6 +8682,7 @@ function openLightbox(src, prompt = '', item = null) {
   $('#lightboxDownload').hidden = isErrorTask;
   $('#lightboxCopyChat').hidden = isErrorTask || isVideo;
   $('#lightboxEdit').hidden = isErrorTask || isVideo;
+  $('#lightboxExtend').hidden = isErrorTask || !isVideo;
   $('#lightboxFavorite').hidden = isErrorTask || !currentImage?.id;
   $('#lightboxReuse').textContent = isErrorTask ? '恢复配置' : '复用配置';
   $('#imageLightbox').hidden = false;
@@ -8833,7 +8887,7 @@ function renderImageMetadata(image) {
   const requestedCount = Number(config.count) || 1;
   const actualCount = getBatchImages(batch).length;
   const actualModel = response.model || response.apiResponse?.model || '';
-  const requestTypes = { generation: '生图', edit: '改图', video: '视频生成' };
+  const requestTypes = { generation: '生图', edit: '改图', video: '视频生成', extend: '视频续写' };
   const requestType = requestTypes[response.requestType || config.requestType] || '未记录';
   const source = response.source || state.settings.imageBaseUrl || '演示模式';
   const requestBackground = config.background || 'auto';
@@ -10140,19 +10194,20 @@ function sendImageEditRequest(endpoint, fetchOptions, onUploaded, onSent, settin
 }
 
 function imageRequestPrompt(prompt, settings, config) {
+  if (!prompt) return '';
   return settings.imagePreventPromptRewrite && config.mediaType !== 'video'
     ? 'Treat everything after this line as one complete image-generation prompt, including the resolution instruction. Follow it exactly without rewriting or omitting anything:\n' + prompt
     : prompt;
 }
 
-async function fetchImageRequest(endpoint, fetchOptions, isEdit, hasReference, onPhase, onSent, config, references, signal, taskId, settings) {
+async function fetchImageRequest(endpoint, fetchOptions, isEdit, hasReference, onPhase, onSent, config, references, signal, taskId, settings, extensionUrl = '') {
   if (config.provider && config.provider !== 'openai') {
     const result = await requestNativeMedia(apiFetch, settings, config, imageRequestPrompt(config.submittedPrompt, settings, config), references, signal || AbortSignal.timeout((config.mediaType === 'video' ? 10 : 12) * 60_000), onPhase, onSent, async (remote) => {
       const task = imageTasks.find((item) => item.id === taskId);
       if (!task) return;
       task.requestLog.remoteRequests = [...(task.requestLog.remoteRequests || []), remote];
       await saveImageHistory(createStoredImageTask(task));
-    });
+    }, extensionUrl);
     result.meta.upstreamResponse = result.upstream;
     return result;
   }
@@ -10203,9 +10258,12 @@ async function generateImage(options = {}) {
   const settings = structuredClone(options.settings || state.settings);
   const retryTask = options.retryTask;
   const prompt = (options.prompt ?? retryTask?.prompt ?? $('#imagePrompt').value).trim();
-  const references = options.references || (retryTask ? (retryTask.referenceImageIds || []).map((id) => storedImages.get(id)).filter((image) => image?.src).map((image) => ({ data: image.src, name: image.name })) : imageReferences.map((reference) => ({ data: reference.data, file: reference.file, name: reference.name })));
+  const extensionSource = !retryTask && !options.references ? videoExtensionSource : null;
+  // 续写依赖源视频; 重试拿不到源视频时不要退化成普通视频生成。
+  if (retryTask && retryTask.config?.requestType === 'extend') { showErrorToast('续写任务需要重新选择源视频'); return; }
+  const references = extensionSource ? [] : (options.references || (retryTask ? (retryTask.referenceImageIds || []).map((id) => storedImages.get(id)).filter((image) => image?.src).map((image) => ({ data: image.src, name: image.name })) : imageReferences.map((reference) => ({ data: reference.data, file: reference.file, name: reference.name, role: reference.role }))));
   const removeOldRetry = settings.deleteRetriedRecordOnSuccess && retryTask?.status === 'error';
-  if (!prompt) {
+  if (!prompt && !references.length && !extensionSource) {
     showErrorToast('先写下你想生成的画面');
     $('#imagePrompt').focus();
     return;
@@ -10215,7 +10273,8 @@ async function generateImage(options = {}) {
   const config = options.config ? structuredClone(options.config) : retryTask ? structuredClone(retryTask.config || {}) : getImageConfig();
   config.provider ||= 'openai';
   if (config.provider === 'gemini' || (config.provider === 'xai' && config.mediaType === 'video')) config.countMode = 'parallel';
-  if (config.provider !== 'openai') config.requestType = config.mediaType === 'video' ? 'video' : references.length ? 'edit' : 'generation';
+  if (extensionSource) { config.mediaType = 'video'; config.requestType = 'extend'; config.count = 1; config.countMode = 'parallel'; }
+  else if (config.provider !== 'openai') config.requestType = config.mediaType === 'video' ? 'video' : references.length ? 'edit' : 'generation';
   if (config.provider === 'openai' && config.background === 'transparent' && config.format === 'jpeg') {
     showErrorToast('透明背景只支持 PNG 或 WebP 格式');
     return;
@@ -10230,7 +10289,7 @@ async function generateImage(options = {}) {
   let taskFinalStatus = 'success';
   const referenceImageIds = [];
   const requestTotal = countMode === 'parallel' ? config.count : 1;
-  imageTasks.unshift({ id: taskId, title: prompt.slice(0, 48), detail: references.length ? '保存原始参考图' : '准备请求', prompt, config: { ...config }, referenceImageIds, requestPhases: Array(requestTotal).fill('preparing'), responses: [], startedAt, status: 'running' });
+  imageTasks.unshift({ id: taskId, title: prompt.slice(0, 48) || (extensionSource ? '视频续写' : config.mediaType === 'video' ? '视频生成' : '图片生成'), detail: references.length ? '保存原始参考图' : '准备请求', prompt, config: { ...config }, referenceImageIds, requestPhases: Array(requestTotal).fill('preparing'), responses: [], startedAt, status: 'running' });
   if (!retryTask && !options.prompt && settings.clearInputAfterSubmit) setImagePromptText('');
   startImageTaskTimer();
   updateImageTask(taskId, {});
@@ -10244,8 +10303,20 @@ async function generateImage(options = {}) {
   const onRequestSent = () => {
     if (removeOldRetry && !retryCleanup) retryCleanup = removeRetriedGenerationRecord(retryTask.id, taskId, generation);
   };
+  let extensionUrl = '';
   try {
     signal.throwIfAborted();
+    if (extensionSource) {
+      updateImageTask(taskId, { detail: '准备续写源视频' });
+      extensionUrl = await imageStorage.dataUrl(extensionSource.src);
+      if (/^https?:\/\//i.test(extensionUrl)) {
+        try {
+          const response = await resourceFetch(extensionUrl, { headers: settings.imageApiKey ? { Authorization: `Bearer ${settings.imageApiKey}` } : {} });
+          if (!response.ok) throw new Error(`视频下载失败: ${response.status}`);
+          extensionUrl = await fileToDataUrl(await response.blob());
+        } catch { /* 公开可读的地址可以直接交给上游 */ }
+      }
+    }
     for (let index = 0; index < references.length; index += 1) {
       updateImageTask(taskId, { detail: `保存原始参考图 ${index + 1}/${references.length}` });
       const referenceId = await saveImageResource(references[index].data, references[index].name || 'task-reference', 'image', generation);
@@ -10305,7 +10376,7 @@ async function generateImage(options = {}) {
       }
       const requestLog = { endpoint, method: 'POST', contentType: isEdit && hasReference ? 'multipart/form-data' : 'application/json', body: { ...request, ...(hasReference ? { image: requestReferences.map((reference) => reference.submissionMeta) } : {}) }, parallelRequests: requestTotal, createdAt: Date.now() };
       if (config.provider !== 'openai') {
-        const native = nativeMediaRequest(settings, config, imageRequestPrompt(config.submittedPrompt, settings, config), requestReferences);
+        const native = nativeMediaRequest(settings, config, imageRequestPrompt(config.submittedPrompt, settings, config), requestReferences, extensionUrl);
         endpoint = native.endpoint;
         Object.assign(requestLog, { endpoint, contentType: 'application/json', body: mediaAudit(native.body) });
       }
@@ -10314,7 +10385,7 @@ async function generateImage(options = {}) {
       if (countMode === 'parallel') {
         const results = await Promise.allSettled(Array.from({ length: config.count }, (_, requestIndex) => (async () => {
           try {
-            const result = await fetchImageRequest(endpoint, fetchOptions, isEdit, hasReference, (phase) => updateImageRequestPhase(taskId, requestIndex, phase), onRequestSent, config, requestReferences, signal, taskId, settings);
+            const result = await fetchImageRequest(endpoint, fetchOptions, isEdit, hasReference, (phase) => updateImageRequestPhase(taskId, requestIndex, phase), onRequestSent, config, requestReferences, signal, taskId, settings, extensionUrl);
             result.meta.requestIndex = requestIndex + 1;
             result.meta.requestLog = requestLog;
             recordImageTaskResponse(taskId, requestIndex, result.meta.upstreamResponse);
@@ -10343,7 +10414,7 @@ async function generateImage(options = {}) {
       } else {
         let result;
         try {
-          result = await fetchImageRequest(endpoint, fetchOptions, isEdit, hasReference, (phase) => updateImageRequestPhase(taskId, 0, phase), onRequestSent, config, requestReferences, signal, taskId, settings);
+          result = await fetchImageRequest(endpoint, fetchOptions, isEdit, hasReference, (phase) => updateImageRequestPhase(taskId, 0, phase), onRequestSent, config, requestReferences, signal, taskId, settings, extensionUrl);
           await retryCleanup;
           result.meta.requestIndex = 1;
           result.meta.requestLog = requestLog;
@@ -10361,6 +10432,7 @@ async function generateImage(options = {}) {
       }
     }
     if (generation !== localDataGeneration) return;
+    if (extensionSource && videoExtensionSource === extensionSource) { videoExtensionSource = null; renderVideoExtensionBar(); }
     updateImageTask(taskId, { status: taskFinalStatus, requestPhases: Array(requestTotal).fill('done'), finishedAt: Date.now(), detail: taskResultDetail || `已完成 · ${formatDuration(Date.now() - startedAt)}` });
   } catch (error) {
     await retryCleanup;
@@ -10395,6 +10467,42 @@ async function editGeneratedImage(item, onlySelected = false) {
   } catch (error) {
     showErrorToast(error.message || '无法读取这张图片, 请先下载到本地再上传');
   }
+}
+
+function renderVideoExtensionBar() {
+  const bar = $('#videoExtensionBar');
+  if (!bar) return;
+  bar.hidden = !videoExtensionSource;
+  if (videoExtensionSource) {
+    setStoredImageSource($('#videoExtensionThumb'), videoExtensionSource.src);
+    $('#videoExtensionName').textContent = videoExtensionSource.name || '生成视频';
+  }
+  nativeControlsSignature = '';
+  syncNativeMediaControls();
+}
+
+function cancelVideoExtension() {
+  if (!videoExtensionSource) return;
+  videoExtensionSource = null;
+  renderVideoExtensionBar();
+}
+
+function extendGeneratedVideo(image) {
+  if (!image?.src) return;
+  videoExtensionSource = { src: image.src, name: image.name || '生成视频', id: image.id || '' };
+  state.settings.imageProvider = 'xai';
+  if ($('#imageProvider')) $('#imageProvider').value = state.settings.imageProvider;
+  if ($('#imageProviderQuick')) $('#imageProviderQuick').value = state.settings.imageProvider;
+  state.settings.imageOptions.mediaType = 'video';
+  state.settings.imageOptions.videoDuration = 6;
+  syncCustomSelects();
+  syncNativeMediaControls();
+  persist();
+  closeLightbox();
+  setView('image');
+  renderVideoExtensionBar();
+  $('#imagePrompt').focus();
+  showToast('已选择续写源视频, 填写画面延续并生成');
 }
 
 async function dataUrlToFile(dataUrl, name) {
@@ -11739,7 +11847,7 @@ function bindReferenceReorder(preview, itemSelector, onMove) {
   let dragging = -1;
   preview.querySelectorAll(itemSelector).forEach((item) => {
     item.addEventListener('dragstart', (event) => {
-      if (event.target.closest?.('button:not(.polish-reference-thumb)')) { event.preventDefault(); return; }
+      if (event.target.closest?.('button:not(.polish-reference-thumb), select')) { event.preventDefault(); return; }
       dragging = Number(item.dataset.orderIndex);
       event.dataTransfer.effectAllowed = 'move';
       event.dataTransfer.setData('text/plain', String(dragging));
@@ -12110,8 +12218,21 @@ function renderImageReferences() {
   const preview = $('#imageReferencePreview');
   preview.hidden = imageReferences.length === 0;
   $('#clearImageReferences').disabled = imageReferences.length === 0;
-  preview.innerHTML = imageReferences.map((reference, index) => `<div class="reference-preview-item" data-order-index="${index}" draggable="true"><img alt="生图参考图 ${index + 1}" draggable="false" decoding="async"><span class="reference-preview-index">${index + 1}</span><button type="button" class="replace-reference" data-reference-index="${index}" title="更换参考图 ${index + 1}" aria-label="更换参考图 ${index + 1}">↻</button><button type="button" class="remove-reference" data-reference-index="${index}" title="移除参考图 ${index + 1}" aria-label="移除参考图 ${index + 1}">×</button></div>`).join('');
+  const rolesEnabled = state.settings.imageProvider === 'xai' && state.settings.imageOptions.mediaType === 'video';
+  preview.innerHTML = imageReferences.map((reference, index) => `<div class="reference-preview-item" data-order-index="${index}" draggable="true"><img alt="生图参考图 ${index + 1}" draggable="false" decoding="async"><span class="reference-preview-index">${index + 1}</span>${rolesEnabled ? `<select class="reference-role" data-reference-index="${index}" aria-label="参考图 ${index + 1} 用途" draggable="false"><option value="">参考图</option><option value="first_frame"${reference.role === 'first_frame' ? ' selected' : ''}>首帧</option><option value="last_frame"${reference.role === 'last_frame' ? ' selected' : ''}>尾帧</option></select>` : ''}<button type="button" class="replace-reference" data-reference-index="${index}" title="更换参考图 ${index + 1}" aria-label="更换参考图 ${index + 1}">↻</button><button type="button" class="remove-reference" data-reference-index="${index}" title="移除参考图 ${index + 1}" aria-label="移除参考图 ${index + 1}">×</button></div>`).join('');
   preview.querySelectorAll('.reference-preview-item img').forEach((image, index) => { setStoredImageSource(image, imageReferences[index].data); });
+  preview.querySelectorAll('.reference-role').forEach((select) => {
+    select.addEventListener('dragstart', (event) => event.stopPropagation());
+    select.addEventListener('change', () => {
+      const index = Number(select.dataset.referenceIndex);
+      const role = select.value;
+      imageReferences.forEach((reference, referenceIndex) => {
+        if (referenceIndex !== index && role && reference.role === role) delete reference.role;
+      });
+      if (role) imageReferences[index].role = role; else delete imageReferences[index].role;
+      renderImageReferences();
+    });
+  });
   preview.querySelectorAll('[title]').forEach((target) => { target.dataset.tooltip = target.getAttribute('title'); target.removeAttribute('title'); });
   preview.querySelectorAll('.remove-reference').forEach((button) => button.addEventListener('click', () => {
     const index = Number(button.dataset.referenceIndex);
@@ -12126,7 +12247,7 @@ function renderImageReferences() {
   }));
   preview.querySelectorAll('.reference-preview-item img').forEach((image, index) => image.addEventListener('click', () => openChatImageViewer(image.src, imageReferences.map((reference) => reference.data), index)));
   preview.querySelectorAll('.reference-preview-item').forEach((item) => item.addEventListener('contextmenu', (event) => {
-    if (event.target.closest('button')) return;
+    if (event.target.closest('button, select')) return;
     event.preventDefault();
     insertImageMention(Number(item.dataset.orderIndex));
   }));
@@ -13729,9 +13850,14 @@ function bindEvents() {
       if (id === 'nativeResolution') state.settings.imageOptions.sizeMode = 'ratio';
       if (id === 'nativeCount') $('#imageCount').value = event.target.value;
       if (id === 'nativeRatio') $('#imageRatio').value = event.target.value;
+      if (id === 'mediaType') { if (event.target.value !== 'video') cancelVideoExtension(); renderImageReferences(); syncNativeMediaControls(); }
       persist();
     });
   }
+  $('#videoAudio').addEventListener('change', (event) => {
+    state.settings.imageOptions.videoAudio = event.target.value !== 'off';
+    persist();
+  });
   syncNativeMediaControls();
   syncModalViewport();
   ['chat', 'image'].forEach(kind => {
@@ -13763,14 +13889,18 @@ function bindEvents() {
   $('#imageProvider').addEventListener('change', () => {
     state.settings.imageProvider = $('#imageProvider').value;
     if ($('#imageProviderQuick')) $('#imageProviderQuick').value = state.settings.imageProvider;
+    if (state.settings.imageProvider !== 'xai') cancelVideoExtension();
     syncNativeMediaControls();
+    renderImageReferences();
     persist();
   });
   if ($('#imageProviderQuick')) $('#imageProviderQuick').addEventListener('change', () => {
     state.settings.imageProvider = $('#imageProviderQuick').value;
     $('#imageProvider').value = state.settings.imageProvider;
+    if (state.settings.imageProvider !== 'xai') cancelVideoExtension();
     syncCustomSelects();
     syncNativeMediaControls();
+    renderImageReferences();
     persist();
   });
   enhanceModelInput($('#chatModelQuick'), 'chat');
@@ -13921,6 +14051,8 @@ function bindEvents() {
   $('#lightboxCopyChat').addEventListener('click', () => currentImage && copyImageToNewChat(currentImage));
   $('#lightboxFavorite').addEventListener('click', () => currentImage?.id && openFavoriteFolderDialog([currentImage.id]));
   $('#lightboxEdit').addEventListener('click', () => currentImage && editGeneratedImage(currentImage));
+  $('#lightboxExtend').addEventListener('click', () => currentImage && extendGeneratedVideo(currentImage));
+  $('#cancelVideoExtension').addEventListener('click', () => cancelVideoExtension());
   $('#lightboxImage').addEventListener('click', (event) => {
     event.stopPropagation();
     if (!currentImage?.src) return;

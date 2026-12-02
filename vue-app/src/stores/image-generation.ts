@@ -46,6 +46,11 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
     workspace.state.settings.persistInputContent ? readImagePromptDraft() : '',
   )
   const references = ref<ReferenceImage[]>([])
+  const extensionSource = ref<{
+    id?: string
+    src: string
+    name: string
+  } | null>(null)
   const requestType = ref('generation')
   const draftConfig = computed<ImageConfig>(() => ({
     ...workspace.imageConfig,
@@ -139,7 +144,20 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
   }
   async function replaceReference(index: number, file: File) {
     const image = await readReference(file)
+    image.role = references.value[index]?.role
     references.value.splice(index, 1, image)
+  }
+  function setReferenceRole(
+    index: number,
+    role: '' | 'first_frame' | 'last_frame',
+  ) {
+    const target = references.value[index]
+    if (!target) return
+    if (role)
+      references.value.forEach((item, itemIndex) => {
+        if (itemIndex !== index && item.role === role) item.role = undefined
+      })
+    target.role = role || undefined
   }
   function clearReferences() {
     if (!references.value.length || !confirm('清空全部生成参考图?')) return
@@ -208,6 +226,28 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
     document.getElementById('imagePrompt')?.focus()
     ui.notify(`已将 ${available.length} 张输出图追加到当前参考图列表`)
   }
+  async function startExtension(image: StoredImage) {
+    if (image.mediaType !== 'video') {
+      ui.notify('只有视频可以续写', 'error')
+      return
+    }
+    extensionSource.value = {
+      id: image.id,
+      src: image.src,
+      name: image.name || '生成视频',
+    }
+    workspace.state.settings.imageProvider = 'xai'
+    workspace.state.settings.imageOptions.mediaType = 'video'
+    workspace.state.settings.imageOptions.videoDuration = 6
+    ui.activeView = 'image'
+    ui.details.open = false
+    await nextTick()
+    document.getElementById('imagePrompt')?.focus()
+    ui.notify('已选择续写源视频, 填写画面延续并生成')
+  }
+  function cancelExtension() {
+    extensionSource.value = null
+  }
   async function generate(override?: {
     prompt: string
     config: ImageConfig
@@ -218,7 +258,14 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
   }) {
     if (!workspace.ready) return
     const text = (override?.prompt || prompt.value).trim()
-    if (!text) {
+    const extension = override ? null : extensionSource.value
+    // 续写依赖源视频; 重试拿不到源视频时不要退化成普通视频生成。
+    if (override?.retryOf && override.config?.requestType === 'extend') {
+      ui.notify('续写任务需要重新选择源视频', 'error')
+      return
+    }
+    const selectedReferences = override?.references || references.value
+    if (!text && !selectedReferences.length && !extension) {
       ui.notify('先写下你想生成的画面', 'error')
       return
     }
@@ -230,16 +277,20 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
       (config.provider === 'xai' && config.mediaType === 'video')
     )
       config.countMode = 'parallel'
-    if (config.provider !== 'openai')
+    if (extension) {
+      config.mediaType = 'video'
+      config.requestType = 'extend'
+      config.count = 1
+      config.countMode = 'parallel'
+    } else if (config.provider !== 'openai')
       config.requestType =
         config.mediaType === 'video'
           ? 'video'
-          : (override?.references || references.value).length
+          : selectedReferences.length
             ? 'edit'
             : 'generation'
-    config.requestType ||= (override?.references || references.value).length
-      ? 'edit'
-      : 'generation'
+    if (!extension)
+      config.requestType ||= selectedReferences.length ? 'edit' : 'generation'
     config.count = Math.min(10, Math.max(1, Number(config.count) || 1))
     config.compression = Math.min(
       100,
@@ -259,7 +310,7 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
       [...text.matchAll(/@图(\d+)/g)].some(
         (match) =>
           Number(match[1]) < 1 ||
-          Number(match[1]) > (override?.references || references.value).length,
+          Number(match[1]) > selectedReferences.length,
       )
     ) {
       ui.notify('关键词中有失效的参考图引用', 'error')
@@ -273,7 +324,7 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
       )
     const id = createId()
     const startedAt = Date.now()
-    const originals = [...(override?.references || references.value)]
+    const originals = extension ? [] : [...selectedReferences]
     const submitted = text.replace(
       /@图(\d+)/g,
       (_token: string, number: string) => `[image ${number}]`,
@@ -286,7 +337,13 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
     workspace.tasks.unshift({
       id,
       type: 'generation-task',
-      title: text.slice(0, 48),
+      title:
+        text.slice(0, 48) ||
+        (extension
+          ? '视频续写'
+          : config.mediaType === 'video'
+            ? '视频生成'
+            : '图片生成'),
       detail: '准备请求',
       prompt: text,
       config,
@@ -318,7 +375,26 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
       if (removeOldRetry && !retryCleanup)
         retryCleanup = removeRetriedRecord(override!.retryOf!, task, generation)
     }
+    let extensionUrl = ''
     try {
+      if (extension) {
+        task.detail = '准备续写源视频'
+        extensionUrl = await imageStorage.dataUrl(extension.src)
+        if (/^https?:\/\//i.test(extensionUrl)) {
+          try {
+            const response = await resourceFetch(extensionUrl, {
+              headers: settings.imageApiKey
+                ? { Authorization: `Bearer ${settings.imageApiKey}` }
+                : {},
+            })
+            if (!response.ok)
+              throw new Error(`视频下载失败: ${response.status}`)
+            extensionUrl = await readDataUrl(await response.blob())
+          } catch {
+            /* 公开可读的地址可以直接交给上游 */
+          }
+        }
+      }
       for (const reference of originals) {
         if (generation !== workspace.generation) return
         const imageId =
@@ -389,6 +465,7 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
             config,
             imageRequestPrompt(config.submittedPrompt!, settings, config),
             prepared,
+            extensionUrl,
           )
           task.requestLog = {
             config,
@@ -419,6 +496,7 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
                   ]
                   await persist()
                 },
+                extensionUrl,
               )
               task.responses.push({
                 requestIndex: index + 1,
@@ -530,6 +608,8 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
       task.finishedAt = finishedAt
       task.detail = `${failed ? '部分完成' : '已完成'} · ${formatDuration(finishedAt - startedAt)}`
       await workspace.persistRecords([batch, task])
+      if (extension && extensionSource.value === extension)
+        extensionSource.value = null
       if (failed)
         ui.notify(
           `并发请求完成 ${requestTotal - failed}/${requestTotal} 个`,
@@ -634,15 +714,19 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
   return {
     prompt,
     references,
+    extensionSource,
     requestType,
     draftConfig,
     addReferences,
     removeReference,
     moveReference,
     replaceReference,
+    setReferenceRole,
     clearReferences,
     applyConfig,
     editOutput,
+    startExtension,
+    cancelExtension,
     generate,
     reuseTask,
     retryTask,

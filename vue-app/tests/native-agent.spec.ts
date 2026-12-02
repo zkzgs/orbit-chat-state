@@ -414,6 +414,80 @@ for (const [version, url] of [
       3,
     )
   })
+  test(version + ' 视频首帧、静音、空提示词与续写', async ({ page }) => {
+    let generationBody: any
+    let extensionBody: any
+    await page.route('https://native.test/**', async (route) => {
+      const request = route.request()
+      const url = request.url()
+      if (url.endsWith('/models'))
+        return route.fulfill({ json: { data: [] } })
+      if (url.endsWith('/content'))
+        return route.fulfill({ status: 404, body: 'not found' })
+      if (url.endsWith('/videos/extensions')) {
+        extensionBody = request.postDataJSON()
+        return route.fulfill({
+          json: {
+            request_id: 'ext',
+            status: 'done',
+            video: { url: '/v1/videos/ext/content' },
+          },
+        })
+      }
+      if (url.endsWith('/videos/generations')) {
+        generationBody = request.postDataJSON()
+        return route.fulfill({
+          json: {
+            request_id: 'job',
+            status: 'done',
+            video: { url: '/v1/videos/job/content' },
+          },
+        })
+      }
+      return route.fulfill({ json: { data: [] } })
+    })
+    await open(page, url, {
+      imageProvider: 'xai',
+      imageModel: 'grok-imagine-video',
+      imageOptions: {
+        mediaType: 'video',
+        videoDuration: 2,
+        videoResolution: '720p',
+        videoAudio: false,
+        count: 1,
+      },
+    })
+    await page.locator('#imageReferenceUpload').setInputFiles({
+      name: 'first.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(png, 'base64'),
+    })
+    await expect(page.locator('.reference-role')).toHaveCount(1)
+    await page.locator('.reference-role').selectOption('first_frame')
+    await page.locator('#generateImage').click()
+    await expect(page.locator('.history-item.success')).toHaveCount(1, {
+      timeout: 15000,
+    })
+    expect(generationBody.prompt).toBeUndefined()
+    expect(generationBody.generate_audio).toBe(false)
+    expect(generationBody.duration).toBe(2)
+    expect(generationBody.image.url).toMatch(/^data:image\/png;base64,/)
+    await page.locator('.history-image-button').click()
+    await expect(page.locator('#lightboxExtend')).toBeVisible()
+    await page.locator('#lightboxExtend').click()
+    await expect(page.locator('#videoExtensionBar')).toBeVisible()
+    await expect(page.locator('#generateImage')).toContainText('续写视频')
+    await page.locator('#imagePrompt').fill('继续漂流')
+    await page.locator('#generateImage').click()
+    await expect(page.locator('.history-item.success')).toHaveCount(2, {
+      timeout: 15000,
+    })
+    expect(extensionBody.duration).toBe(6)
+    expect(extensionBody.prompt).toBe('继续漂流')
+    expect(extensionBody.video.url).toBe(
+      'https://native.test/v1/videos/job/content',
+    )
+  })
   test(version + ' 浅色设置持久化且桌面手机布局完整', async ({ page }) => {
     await open(page, url, { theme: 'light', imageProvider: 'xai' })
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')

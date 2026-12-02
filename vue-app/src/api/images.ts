@@ -107,6 +107,7 @@ export function imageRequestPrompt(
   settings: Settings,
   config: ImageConfig,
 ) {
+  if (!prompt) return ''
   return settings.imagePreventPromptRewrite && config.mediaType !== 'video'
     ? 'Treat everything after this line as one complete image-generation prompt, including the resolution instruction. Follow it exactly without rewriting or omitting anything:\n' +
         prompt
@@ -145,6 +146,7 @@ export async function requestImages(
   onPhase?: (phase: ImageRequestPhase) => void,
   onSent?: () => void,
   onRemote?: (value: Record<string, unknown>) => Promise<void>,
+  extensionUrl = '',
 ): Promise<GeneratedResponse> {
   const requestPrompt = imageRequestPrompt(prompt, settings, config)
   if (config.provider && config.provider !== 'openai') {
@@ -159,6 +161,7 @@ export async function requestImages(
         onPhase,
         onSent,
         onRemote,
+        extensionUrl,
       )
     } catch (error) {
       const failure = error as Error & { upstream?: Record<string, unknown> }

@@ -19,6 +19,7 @@ for (const [version, url] of [
               imageBaseUrl: 'https://edits.test/v1',
               imageApiKey: 'test-key',
               imageModel: 'gpt-image-2.6',
+              imagePreventPromptRewrite: false,
               reasoningEffort: 'high',
             },
           }),

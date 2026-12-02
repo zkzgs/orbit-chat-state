@@ -18,6 +18,7 @@ export const DEFAULT_IMAGE_OPTIONS: ImageOptions = {
   mediaType: 'image',
   videoDuration: 8,
   videoResolution: '720p',
+  videoAudio: true,
   sizeMode: 'auto',
   resolution: '1K',
   ratio: 'auto',

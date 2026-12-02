@@ -66,6 +66,7 @@ type MetadataRow = {
 }
 const requestTypes: Record<string, string> = {
   video: '视频生成',
+  extend: '视频续写',
   generation: '生图',
   edit: '改图',
 }
@@ -559,6 +560,14 @@ async function action(kind: 'copy' | 'download' | 'all' | 'chat' | 'edit') {
             @click="action('chat')"
           >
             发到对话
+          </button>
+          <button
+            v-if="image?.mediaType === 'video'"
+            id="lightboxExtend"
+            class="primary-button"
+            @click="generator.startExtension(image)"
+          >
+            续写视频
           </button>
           <button
             id="lightboxEdit"

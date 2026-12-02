@@ -46,6 +46,24 @@ for (const url of ['/index.html', '/vue-app/dist/index.html']) {
         'transform',
         [{ data: 'data:image/png;base64,AAA' }],
       ).body
+      const silent = nativeMediaRequest(
+        settings,
+        { ...config, videoAudio: false, videoDuration: 4 },
+        '',
+        [{ data: 'data:image/png;base64,SINGLE' }],
+      ).body
+      const frames = nativeMediaRequest(settings, config, '', [
+        { data: 'data:image/png;base64,FIRST', role: 'first_frame' },
+        { data: 'data:image/png;base64,LAST', role: 'last_frame' },
+        { data: 'data:image/png;base64,REF' },
+      ]).body
+      const extension = nativeMediaRequest(
+        settings,
+        { ...config, videoDuration: 2 },
+        '继续漂流',
+        [],
+        'data:video/mp4;base64,SOURCE',
+      )
       const original = setTimeout
       window.setTimeout = ((
         work: TimerHandler,
@@ -130,7 +148,19 @@ for (const url of ['/index.html', '/vue-app/dist/index.html']) {
       } catch {
         aborted = true
       }
-      return { body, image, grok, success, phases, remotes, failure, aborted }
+      return {
+        body,
+        image,
+        grok,
+        silent,
+        frames,
+        extension,
+        success,
+        phases,
+        remotes,
+        failure,
+        aborted,
+      }
     })
     expect(result.body.reference_images).toHaveLength(2)
     expect(result.body).not.toHaveProperty('image')
@@ -143,6 +173,30 @@ for (const url of ['/index.html', '/vue-app/dist/index.html']) {
       url: 'data:image/png;base64,AAA',
     })
     expect(result.grok.aspect_ratio).toBe('1:1')
+    expect(result.silent.generate_audio).toBe(false)
+    expect(result.silent.image).toEqual({
+      url: 'data:image/png;base64,SINGLE',
+    })
+    expect(result.silent).not.toHaveProperty('prompt')
+    expect(result.frames.image).toEqual({
+      url: 'data:image/png;base64,FIRST',
+    })
+    expect(result.frames.last_frame).toEqual({
+      url: 'data:image/png;base64,LAST',
+    })
+    expect(result.frames.reference_images).toEqual([
+      { url: 'data:image/png;base64,REF' },
+    ])
+    expect(result.extension.endpoint).toBe(
+      'https://video.test/v1/videos/extensions',
+    )
+    expect(result.extension.body).toMatchObject({
+      model: 'grok-imagine-video',
+      duration: 2,
+      prompt: '继续漂流',
+      video: { url: 'data:video/mp4;base64,SOURCE' },
+    })
+    expect(result.extension.body).not.toHaveProperty('aspect_ratio')
     expect(result.success.images[0].src).toBe(
       'https://video.test/v1/videos/job/content',
     )

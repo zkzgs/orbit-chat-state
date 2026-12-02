@@ -31,11 +31,15 @@ function open() {
   if (!workspace.state.settings.chatImageTools) return
   automatic.value = workspace.state.settings.imageAgentAutoParameters
   model.value = workspace.state.settings.imageModel
-  for (const field of parameterFields.value)
-    draft[field.key] =
+  for (const field of parameterFields.value) {
+    const value =
       workspace.state.settings.imageOptions[
         field.key as keyof typeof workspace.state.settings.imageOptions
-      ] ?? field.value
+      ]
+    // 视频音频是布尔开关, 不参与这组数值参数。
+    draft[field.key] =
+      typeof value === 'boolean' ? field.value : (value ?? field.value)
+  }
   ui.agentImageSettingsOpen = true
 }
 function visible(key: string) {

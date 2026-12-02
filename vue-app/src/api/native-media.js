@@ -36,12 +36,18 @@ export function nativeHasMediaResult(payload) {
 const NATIVE_DONE = ['succeeded', 'completed', 'success', 'done']
 const NATIVE_FAILED = ['failed', 'expired', 'cancelled', 'canceled', 'error']
 
-export function nativeMediaRequest(settings, config, prompt, references) {
+export function nativeMediaRequest(
+  settings,
+  config,
+  prompt,
+  references,
+  extensionUrl = '',
+) {
   const provider = config.provider || settings.imageProvider
   const video = config.mediaType === 'video'
   if (provider === 'gemini') {
     if (video) throw new Error('Gemini 原生图片接口不支持视频')
-    const parts = [{ text: prompt }]
+    const parts = prompt ? [{ text: prompt }] : []
     for (const reference of references) {
       const match = reference.data.match(/^data:([^;]+);base64,(.*)$/s)
       if (!match) throw new Error('Gemini 参考图需要 Base64 图片')
@@ -67,21 +73,43 @@ export function nativeMediaRequest(settings, config, prompt, references) {
       },
     }
   }
-  const body = {
-    model: config.model,
-    prompt: prompt.replace(
+  const body = { model: config.model }
+  if (prompt)
+    body.prompt = prompt.replace(
       /\[image (\d+)\]/g,
       (_, number) => `<IMAGE_${Number(number) - 1}>`,
-    ),
+    )
+  if (video && extensionUrl) {
+    // 续写: 源视频作为 video.url, duration 是新增时长, 画面由提示词延续。
+    if (config.videoDuration) body.duration = config.videoDuration
+    body.video = { url: extensionUrl }
+    return {
+      endpoint: nativeEndpoint(
+        settings.imageBaseUrl,
+        '/videos/extensions',
+        provider,
+      ),
+      body,
+    }
   }
   if (config.ratio && config.ratio !== 'auto')
     body.aspect_ratio = config.ratio
   if (video) {
     body.duration = config.videoDuration || 8
     body.resolution = config.videoResolution || '720p'
-    if (references.length === 1) body.image = { url: references[0].data }
-    else if (references.length)
-      body.reference_images = references.map((item) => ({ url: item.data }))
+    body.generate_audio = config.videoAudio !== false
+    // 参考图可按用途标记首帧/尾帧; 未标记的多图仍走 reference_images。
+    const firstFrame = references.find((item) => item.role === 'first_frame')
+    const lastFrame = references.find((item) => item.role === 'last_frame')
+    const plain = references.filter(
+      (item) => item !== firstFrame && item !== lastFrame,
+    )
+    const implicitFirst = !firstFrame && plain.length === 1
+    if (firstFrame) body.image = { url: firstFrame.data }
+    else if (implicitFirst) body.image = { url: plain[0].data }
+    if (plain.length && !implicitFirst)
+      body.reference_images = plain.map((item) => ({ url: item.data }))
+    if (lastFrame) body.last_frame = { url: lastFrame.data }
   } else {
     body.n = config.countMode === 'parallel' ? 1 : config.count
     body.response_format = 'b64_json'
@@ -162,9 +190,16 @@ export async function requestNativeMedia(
   onPhase,
   onSent,
   onRemote,
+  extensionUrl = '',
 ) {
   const provider = config.provider || settings.imageProvider
-  const request = nativeMediaRequest(settings, config, prompt, references)
+  const request = nativeMediaRequest(
+    settings,
+    config,
+    prompt,
+    references,
+    extensionUrl,
+  )
   const headers = {
     'Content-Type': 'application/json',
     ...(provider === 'gemini'
@@ -382,7 +417,9 @@ export async function requestNativeMedia(
       source: request.endpoint,
       requestType:
         config.mediaType === 'video'
-          ? 'video'
+          ? extensionUrl
+            ? 'extend'
+            : 'video'
           : references.length
             ? 'edit'
             : 'generation',

@@ -13,6 +13,7 @@ export interface ImageOptions {
   mediaType?: 'image' | 'video'
   videoDuration?: number
   videoResolution?: string
+  videoAudio?: boolean
   sizeMode: 'auto' | 'ratio' | 'custom'
   resolution: string
   ratio: string
@@ -275,6 +276,7 @@ export interface ReferenceImage {
   name: string
   file?: File
   imageId?: string
+  role?: 'first_frame' | 'last_frame'
 }
 export interface SubmissionMeta {
   name: string

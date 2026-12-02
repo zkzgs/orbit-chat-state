@@ -4,12 +4,17 @@ import { useInterfaceStore } from '../stores/interface'
 import { inputFiles } from '../utils/events'
 import { ref } from 'vue'
 
-const props = defineProps<{ images: ReferenceImage[]; label?: string }>()
+const props = defineProps<{
+  images: ReferenceImage[]
+  label?: string
+  roles?: boolean
+}>()
 const emit = defineEmits<{
   remove: [index: number]
   replace: [index: number, file: File]
   move: [from: number, to: number]
   mention: [index: number]
+  role: [index: number, role: '' | 'first_frame' | 'last_frame']
 }>()
 const ui = useInterfaceStore()
 let dragIndex = -1
@@ -111,6 +116,31 @@ function mention(event: MouseEvent, index: number) {
         @click="preview(index)"
       />
       <span v-if="!label" class="reference-preview-index">{{ index + 1 }}</span>
+      <select
+        v-if="roles && !label"
+        class="reference-role"
+        draggable="false"
+        :value="image.role || ''"
+        :aria-label="`参考图 ${index + 1} 用途`"
+        :title="`参考图 ${index + 1} 用途`"
+        @click.stop
+        @mousedown.stop
+        @dragstart.stop.prevent
+        @change="
+          emit(
+            'role',
+            index,
+            ($event.target as HTMLSelectElement).value as
+              | ''
+              | 'first_frame'
+              | 'last_frame',
+          )
+        "
+      >
+        <option value="">参考图</option>
+        <option value="first_frame">首帧</option>
+        <option value="last_frame">尾帧</option>
+      </select>
       <button
         type="button"
         :class="label ? 'replace-polish-reference' : 'replace-reference'"
