@@ -30,6 +30,7 @@ export interface HistoryCard {
   finishedAt: number
   createdAt: number
   durationMs: number
+  mediaType: 'image' | 'video'
 }
 export const useHistoryStore = defineStore('history', () => {
   const workspace = useWorkspaceStore()
@@ -40,6 +41,7 @@ export const useHistoryStore = defineStore('history', () => {
   const folderId = ref('')
   const query = ref('')
   const status = ref('all')
+  const media = ref<'all' | 'image' | 'video'>('all')
   const selected = ref(new Set<string>())
   const isFolderIndex = computed(
     () => library.value === 'favorites' && !folderId.value,
@@ -204,6 +206,12 @@ export const useHistoryStore = defineStore('history', () => {
         finishedAt: task?.finishedAt || 0,
         createdAt: batch?.createdAt || task?.startedAt || image?.createdAt || 0,
         durationMs: batch?.durationMs || 0,
+        mediaType:
+          images.some((item) => item.mediaType === 'video') ||
+          batch?.config?.mediaType === 'video' ||
+          task?.config?.mediaType === 'video'
+            ? 'video'
+            : 'image',
       }
     }
     const taskById = new Map(workspace.tasks.map((task) => [task.id, task]))
@@ -264,7 +272,8 @@ export const useHistoryStore = defineStore('history', () => {
           `${card.title} ${card.detail}`
             .toLocaleLowerCase()
             .includes(query.value.toLocaleLowerCase()) &&
-          (status.value === 'all' || card.status === status.value),
+          (status.value === 'all' || card.status === status.value) &&
+          (media.value === 'all' || card.mediaType === media.value),
       )
   })
   watch(cards, (items) => {
@@ -280,6 +289,7 @@ export const useHistoryStore = defineStore('history', () => {
     selected.value = new Set()
     query.value = ''
     status.value = 'all'
+    media.value = 'all'
   }
   function setMode(value: 'group' | 'single') {
     mode.value = value
@@ -607,7 +617,12 @@ export const useHistoryStore = defineStore('history', () => {
     else if (action === 'reuse-task' && task) generator.reuseTask(task)
     else if (action === 'retry-task' && task) await generator.retryTask(task)
     else if (action === 'config' && batch)
-      generator.applyConfig(batch.config, batch.prompt, batch.referenceImageIds)
+      generator.applyConfig(
+        batch.config,
+        batch.prompt,
+        batch.referenceImageIds,
+        batch.referenceRoles,
+      )
     else if (action === 'edit' && batch) {
       await generator.editOutput(selectedImage ? [selectedImage] : card.images)
     } else if (action === 'download' || action === 'download-all') {
@@ -632,6 +647,7 @@ export const useHistoryStore = defineStore('history', () => {
     folderId,
     query,
     status,
+    media,
     selected,
     isFolderIndex,
     title,

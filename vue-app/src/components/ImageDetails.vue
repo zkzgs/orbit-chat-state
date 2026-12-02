@@ -52,6 +52,21 @@ const references = computed(() =>
     batch.value?.referenceImageIds || task.value?.referenceImageIds || [],
   ),
 )
+const referenceRoles = computed(
+  () => batch.value?.referenceRoles || task.value?.referenceRoles || {},
+)
+const roleLabels: Record<string, string> = {
+  first_frame: '首帧',
+  last_frame: '尾帧',
+}
+function referenceRoleLabel(id: string) {
+  return roleLabels[referenceRoles.value[id]] || '参考图'
+}
+const showReferenceRoles = computed(
+  () =>
+    config.value?.mediaType === 'video' ||
+    Object.keys(referenceRoles.value).length > 0,
+)
 const info = useImageInfo(() => (ui.details.open ? image.value?.src || '' : ''))
 type MetadataRow = {
   label: string
@@ -296,6 +311,7 @@ function reuse() {
       config.value,
       batch.value?.prompt || task.value?.prompt || '',
       references.value.map((item) => item.id),
+      referenceRoles.value,
     )
 }
 async function action(kind: 'copy' | 'download' | 'all' | 'chat' | 'edit') {
@@ -452,6 +468,11 @@ async function action(kind: 'copy' | 'download' | 'all' | 'chat' | 'edit') {
                   v-image-source="ui.details.open ? item.src : undefined"
                   :alt="`参考图 ${index + 1}`"
                 />
+                <span
+                  v-if="showReferenceRoles"
+                  class="lightbox-reference-role"
+                  >{{ referenceRoleLabel(item.id) }}</span
+                >
               </button>
             </div>
           </div>
@@ -469,6 +490,12 @@ async function action(kind: 'copy' | 'download' | 'all' | 'chat' | 'edit') {
                 :alt="`第 ${index + 1} 张图片`"
                 loading="lazy"
               />
+              <span
+                v-if="item.mediaType === 'video'"
+                class="lightbox-thumb-video"
+                aria-label="视频"
+                >▶</span
+              >
             </button>
           </div>
           <dl id="imageMetadata" class="image-metadata">

@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useHistoryStore, type HistoryCard } from '../stores/history'
 import { formatDuration, formatTime } from '../utils/format'
 import HistoryAction from '../components/HistoryAction.vue'
+import HistoryMediaBadge from '../components/HistoryMediaBadge.vue'
 import { useElapsed } from '../composables/useElapsed'
 import { useWorkspaceStore } from '../stores/workspace'
 const props = defineProps<{ card: HistoryCard; selected: boolean }>()
@@ -129,6 +130,11 @@ const elapsedText = computed(() => {
         draggable="false"
         decoding="async"
         loading="lazy"
+      />
+      <HistoryMediaBadge
+        v-if="card.kind === 'image'"
+        :images="card.images"
+        :group="card.isGroup"
       />
     </button>
     <div v-else class="generation-task-visual">

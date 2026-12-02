@@ -235,7 +235,9 @@ select:not(:disabled):hover { border-color: rgba(var(--interaction-rgb, 116, 212
 @media (hover: none) { .reference-preview-item .remove-reference, .reference-preview-item .replace-reference, .polish-reference-item .remove-polish-reference, .polish-reference-item .replace-polish-reference { opacity: 1; pointer-events: auto; } }
 .image-controls { display: flex; align-items: end; justify-content: space-between; gap: 15px; padding-top: 12px; }.select-control { display: flex; flex-direction: column; gap: 5px; color: var(--muted); font-size: 11px; }.select-control select { min-width: 130px; padding: 7px 8px; border: 1px solid var(--line); border-radius: 5px; outline: 0; background: var(--color-101a28, #101a28); color: var(--ink); font-size: 12px; }.primary-button, .secondary-button { min-height: 34px; padding: 0 13px; border-radius: 6px; font-size: 13px; font-weight: 650; }.primary-button { border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); }.primary-button:hover { background: var(--color-f1fc88, #f1fc88); }.secondary-button { border: 1px solid var(--line-strong); background: transparent; color: var(--ink); }.secondary-button:hover { background: rgba(var(--shade-rgb, 255, 255, 255), .05); }
 .image-history-section { margin-top: 35px; }.history-heading { display: flex; align-items: end; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--line); }.history-heading h3 { margin: 5px 0 0; font-size: 16px; letter-spacing: -.02em; }.history-count { min-width: 21px; padding: 2px 6px; border-radius: 10px; background: rgba(var(--shade-rgb, 255, 255, 255), .06); color: var(--muted); text-align: center; font-size: 11px; }.image-history { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; padding-top: 13px; }.history-item { position: relative; min-width: 0; padding: 0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--panel-soft); text-align: left; }.history-item:hover { border-color: rgba(var(--interaction-rgb, 116, 212, 203), .5); }.history-item img { display: block; width: 100%; aspect-ratio: 1 / .78; object-fit: cover; }.history-item-info { padding: 7px 8px 8px; }.history-item-prompt { overflow: hidden; color: var(--color-c4cfdd, #c4cfdd); font-size: 12px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }.history-item-time { display: block; margin-top: 4px; overflow: hidden; color: var(--muted-2); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
-.history-image-button { display: block; width: 100%; padding: 0; border: 0; background: transparent; text-align: left; }
+.history-image-button { position: relative; display: block; width: 100%; padding: 0; border: 0; background: transparent; text-align: left; }
+.history-media-badge { position: absolute; right: 6px; bottom: 6px; z-index: 1; display: inline-flex; align-items: center; gap: 2px; height: 18px; padding: 0 6px 0 4px; border-radius: 9px; background: rgba(3,8,14,.72); color: #fff; font-size: 10px; line-height: 1; font-variant-numeric: tabular-nums; pointer-events: none; backdrop-filter: blur(3px); }
+.history-media-badge svg { width: 9px; height: 9px; fill: currentColor; }
 
 .modal-backdrop { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; overflow: clip; padding: 18px; background: rgba(2,7,13,.72); backdrop-filter: blur(8px); }.modal-backdrop[hidden], .image-view[hidden], .chat-view[hidden] { display: none; }.settings-modal { width: min(620px, 100%); min-height: 0; max-height: min(760px, 94vh); display: flex; flex-direction: column; border: 1px solid var(--line-strong); border-radius: 11px; background: var(--color-111b29, #111b29); box-shadow: var(--shadow); }.modal-header { flex: 0 0 auto; display: flex; align-items: flex-start; justify-content: space-between; padding: 24px 25px 19px; border-bottom: 1px solid var(--line); }.modal-header h2 { margin: 6px 0 0; font-size: 20px; letter-spacing: -.03em; }.settings-scroll { min-height: 0; flex: 1 1 auto; overflow-y: auto; padding: 2px 25px; }.settings-section { padding: 22px 0; border-bottom: 1px solid var(--line); }.compact-section { border-bottom: 0; }.section-title { display: flex; align-items: flex-start; gap: 11px; margin-bottom: 17px; }.section-number { color: var(--accent); font-family: ui-monospace, monospace; font-size: 10px; }.section-title strong { display: block; font-size: 14px; }.section-title small { display: block; margin-top: 3px; color: var(--muted-2); font-size: 11px; }.field-label { display: flex; flex-direction: column; gap: 6px; margin-bottom: 13px; color: var(--muted); font-size: 12px; }.field-label input, .field-label textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 5px; outline: 0; background: var(--color-0d1725, #0d1725); color: var(--ink); font-size: 13px; }.field-label input:focus, .field-label textarea:focus { border-color: rgba(var(--interaction-rgb, 116, 212, 203), .55); }.field-label textarea { resize: vertical; line-height: 1.5; }.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }.input-with-action { position: relative; }.input-with-action input { padding-right: 52px; }.show-key { position: absolute; top: 50%; right: 7px; transform: translateY(-50%); padding: 3px; border: 0; background: transparent; color: var(--muted-2); font-size: 11px; }.show-key:hover { color: var(--ink); }.toggle-row { position: relative; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }.toggle-row > span:first-child strong { display: block; color: var(--ink); font-size: 13px; }.toggle-row > span:first-child small { display: block; margin-top: 3px; color: var(--muted-2); font-size: 11px; }.toggle-row input { position: absolute; top: 50%; right: 11px; width: 13px; height: 13px; margin: 0; transform: translateY(-50%); opacity: 0; pointer-events: none; }.toggle-ui { position: relative; width: 35px; height: 20px; flex: 0 0 auto; border-radius: 10px; background: var(--color-28364a, #28364a); transition: .2s; }.toggle-ui::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--color-8391a3, #8391a3); transition: .2s; }.toggle-row input:checked + .toggle-ui { background: rgba(var(--accent-rgb, 230, 243, 107), .55); }.toggle-row input:checked + .toggle-ui::after { left: 18px; background: var(--accent); }.modal-footer { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 16px 25px; border-top: 1px solid var(--line); }.modal-footer > div { display: flex; gap: 8px; }.text-button { padding: 5px 0; border: 0; background: transparent; font-size: 12px; }.danger { color: var(--danger, var(--color-ff8f8f, #ff8f8f)); }.danger:hover { text-decoration: underline; }.toast { position: fixed; top: 18px; left: 50%; right: auto; z-index: 60; width: min(380px, calc(100vw - 36px)); display: flex; align-items: flex-start; gap: 10px; padding: 13px 12px 13px 14px; border: 1px solid var(--line-strong); border-left: 3px solid var(--cyan); border-radius: 7px; background: var(--color-1b293a, #1b293a); color: var(--ink); font-size: 13px; line-height: 1.5; box-shadow: var(--shadow); opacity: 0; transform: translateX(-50%) translateY(-8px); pointer-events: none; transition: opacity .24s ease, transform .24s ease; }.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }.toast.error { border-left-color: var(--danger, var(--color-ff8f8f, #ff8f8f)); }.toast-icon { flex: 0 0 auto; color: var(--cyan); font-size: 14px; line-height: 1.45; }.toast.error .toast-icon { color: var(--danger, var(--color-ff8f8f, #ff8f8f)); }.toast-message { min-width: 0; flex: 1; overflow-wrap: anywhere; }.toast-close { width: 23px; height: 23px; flex: 0 0 auto; display: grid; place-items: center; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--muted); font-size: 16px; line-height: 1; }.toast-close:hover { background: rgba(var(--shade-rgb, 255, 255, 255), .08); color: var(--ink); }
 .settings-section .toggle-row + .field-label { margin-top: 16px; }
@@ -437,11 +439,13 @@ select:not(:disabled):hover { border-color: rgba(var(--interaction-rgb, 116, 212
 .details-section-title { margin-bottom: 7px; color: var(--muted-2); font-size: 11px; }
 .lightbox-reference-section[hidden] { display: none; }
 .lightbox-reference-thumbnails { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
-.lightbox-reference-button { display: block; padding: 0; border: 0; border-radius: 5px; overflow: hidden; background: transparent; line-height: 0; }
+.lightbox-reference-button { position: relative; display: block; padding: 0; border: 0; border-radius: 5px; overflow: hidden; background: transparent; line-height: 0; }
+.lightbox-reference-role { position: absolute; left: 3px; bottom: 3px; padding: 1px 4px; border-radius: 3px; background: rgba(3,8,14,.78); color: #fff; font-size: 9px; line-height: 1.4; pointer-events: none; }
 .lightbox-reference-thumbnails img { display: block; width: 58px; height: 48px; border: 1px solid var(--line); border-radius: 5px; object-fit: cover; cursor: zoom-in; }
 .lightbox-thumbnails { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
 .lightbox-thumbnails:empty { display: none; }
-.lightbox-thumb { padding: 0; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: transparent; }
+.lightbox-thumb { position: relative; padding: 0; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: transparent; }
+.lightbox-thumb-video { position: absolute; right: 3px; bottom: 3px; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 8px; background: rgba(3,8,14,.72); color: #fff; font-size: 8px; line-height: 1; pointer-events: none; }
 .lightbox-thumb.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .lightbox-thumb img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
 .image-metadata { display: grid; grid-template-columns: 1fr; gap: 9px; margin: 0; }
@@ -2173,7 +2177,7 @@ video[hidden] {
             </div>
             <section class="image-history-section" id="imageHistorySection">
               <div class="history-heading"><div><h3 id="imageHistoryTitle">生成记录 <span class="history-count">0</span></h3></div><div class="history-heading-actions"><div class="history-library-toggle" id="historyLibraryToggle"><button type="button" data-history-library="history" class="active">生成记录</button><button type="button" data-history-library="favorites">收藏夹</button></div><button class="secondary-button favorite-folder-back" id="favoriteFolderBack" type="button" hidden>返回收藏夹</button><button class="secondary-button favorite-folder-new" id="newFavoriteFolder" type="button" hidden>新建收藏夹</button><div class="history-view-toggle" id="historyViewToggle" hidden><button type="button" data-history-view="group" class="active">按组</button><button type="button" data-history-view="single">按单图</button></div></div></div>
-              <div class="history-filterbar" id="historyFilterbar"><label class="history-search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><input class="history-search" id="historySearch" type="search" placeholder="搜索提示词" autocomplete="off"></label><select class="history-filter-select" id="historyStatusFilter" aria-label="按状态筛选"><option value="all">全部状态</option><option value="success">已完成</option><option value="partial">部分完成</option><option value="error">失败</option><option value="running">进行中</option></select></div>
+              <div class="history-filterbar" id="historyFilterbar"><label class="history-search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><input class="history-search" id="historySearch" type="search" placeholder="搜索提示词" autocomplete="off"></label><select class="history-filter-select" id="historyStatusFilter" aria-label="按状态筛选"><option value="all">全部状态</option><option value="success">已完成</option><option value="partial">部分完成</option><option value="error">失败</option><option value="running">进行中</option></select><select class="history-filter-select" id="historyTypeFilter" aria-label="按类型筛选"><option value="all">全部类型</option><option value="image">图片</option><option value="video">视频</option></select></div>
               <div class="image-history" id="imageHistory" aria-live="polite"></div>
               <div class="history-selection-bar" id="historySelectionBar" hidden><span class="selection-count" id="historySelectionCount">已选择 0 项</span><div class="selection-actions"><div class="selection-action-group"><button type="button" class="selection-clear" id="historyClearSelection">取消选择</button><button type="button" id="historySelectAll">全选</button><button type="button" id="historyInvertSelection">反选</button></div><div class="selection-action-group selection-file-actions"><button type="button" id="historyFavoriteSelected">收藏</button><button type="button" id="historyDownloadSelected">下载</button><button type="button" class="danger-action" id="historyDeleteSelected">删除</button></div></div></div>
             </section>
@@ -6109,7 +6113,7 @@ async function saveImageHistory(image) {
 function createStoredBatch(batch) {
   const imageIds = Array.isArray(batch.imageIds) ? [...batch.imageIds] : getBatchImages(batch).map((image) => image.id).filter(Boolean);
   const responseMeta = batch.responseMeta ? { ...batch.responseMeta } : {};
-  return { id: batch.id, batchId: batch.batchId || batch.id, taskId: batch.taskId || '', type: 'generation-batch', prompt: batch.prompt || '', config: batch.config || {}, imageIds, referenceImageIds: Array.isArray(batch.referenceImageIds) ? [...batch.referenceImageIds] : [], responseMeta, imageCount: imageIds.length, startedAt: batch.startedAt, createdAt: batch.createdAt, completedAt: batch.completedAt, durationMs: batch.durationMs };
+  return { id: batch.id, batchId: batch.batchId || batch.id, taskId: batch.taskId || '', type: 'generation-batch', prompt: batch.prompt || '', config: batch.config || {}, imageIds, referenceImageIds: Array.isArray(batch.referenceImageIds) ? [...batch.referenceImageIds] : [], referenceRoles: batch.referenceRoles ? { ...batch.referenceRoles } : {}, responseMeta, imageCount: imageIds.length, startedAt: batch.startedAt, createdAt: batch.createdAt, completedAt: batch.completedAt, durationMs: batch.durationMs };
 }
 
 function createStoredImage(record) {
@@ -6303,6 +6307,8 @@ async function renderImageHistoryNow(preserveCards = false) {
   $('#newFavoriteFolder').hidden = !isFolderIndex;
   const statusControl = $('#historyStatusFilter').closest('.custom-select-host') || $('#historyStatusFilter');
   statusControl.hidden = isFolderIndex;
+  const typeControl = $('#historyTypeFilter').closest('.custom-select-host') || $('#historyTypeFilter');
+  typeControl.hidden = isFolderIndex;
   $('#historySearch').placeholder = isFolderIndex ? '搜索收藏夹' : '搜索提示词';
   toggle.hidden = isFavorites || !hasGroups;
   const items = isFolderIndex ? favoriteFolders : isFavorites ? getFavoriteFolderEntries(activeFavoriteFolderId) : getGenerationTimelineEntries();
@@ -6329,9 +6335,10 @@ let historyGridBound = false;
 function matchesHistoryFilter(item, isFolderIndex = false) {
   const query = $('#historySearch').value.trim().toLocaleLowerCase();
   const status = $('#historyStatusFilter').value;
+  const type = $('#historyTypeFilter').value;
   const title = isFolderIndex ? item.name : item.task?.prompt || item.batch?.prompt || item.image?.prompt || '未命名生成任务';
   const detail = isFolderIndex ? '' : item.task?.detail || '';
-  return (!query || (title + ' ' + detail).toLocaleLowerCase().includes(query)) && (isFolderIndex || status === 'all' || (item.task?.status || 'success') === status);
+  return (!query || (title + ' ' + detail).toLocaleLowerCase().includes(query)) && (isFolderIndex || status === 'all' || (item.task?.status || 'success') === status) && (isFolderIndex || type === 'all' || getEntryMediaType(item) === type);
 }
 function renderHistoryWindow() {
   const list = $('#imageHistory');
@@ -6766,6 +6773,7 @@ function renderGenerationRecord({ task, batch, image, index, favoriteSingle = fa
   const statusLabel = { running: '进行中', success: '已完成', partial: '部分完成', error: '失败' }[status] || '已完成';
   const title = task?.prompt || batch?.prompt || '未命名生成任务';
   const detail = task?.detail || `已生成 ${images.length} 张图片`;
+  const mediaType = images.some((entry) => entry?.mediaType === 'video') || batch?.config?.mediaType === 'video' || task?.config?.mediaType === 'video' ? 'video' : 'image';
   if (selectable) {
     const thumbs = isGroup ? `<div class="history-item-thumb-grid">${images.slice(0, 4).map((entry) => `<img src="${DEFERRED_IMAGE_PLACEHOLDER}" data-image-id="${escapeHtml(entry.id)}" alt="" decoding="async" draggable="false">`).join('')}</div>` : `<img src="${DEFERRED_IMAGE_PLACEHOLDER}" data-image-id="${escapeHtml(image?.id || images[0].id)}" alt="" decoding="async" draggable="false">`;
     const countText = `<span class="history-item-batch">数量 ${images.length}</span>`;
@@ -6780,7 +6788,7 @@ function renderGenerationRecord({ task, batch, image, index, favoriteSingle = fa
     const isAutoCover = isCover && coverFolder.coverImageId === undefined;
     const coverLabel = isCover ? '取消封面' : '设为封面';
     const coverAction = favoriteSingle && !favoriteTaskOnly ? `<button type="button" class="history-action-button favorite-cover-button ${isCover ? 'is-cover' : ''} ${isAutoCover ? 'is-auto-cover' : ''}" aria-label="${coverLabel}" data-tooltip="${isAutoCover ? '自动封面 · 取消封面' : coverLabel}" data-history-action="cover" data-history-id="${escapeHtml(batch.id)}" data-history-image-index="${index}"><span class="cover-label-idle">${isCover ? '封面' : '设为封面'}</span><span class="cover-label-hover">${coverLabel}</span></button>` : '';
-    return `<article class="history-item generation-record ${status} ${isGroup ? 'group-card' : 'single-card'} ${selected ? 'selected' : ''}" data-history-key="${key}" data-task-id="${task?.id || ''}" data-history-id="${batch.id}" data-search-text="${escapeHtml(`${title} ${detail}`.toLocaleLowerCase())}" data-status="${status}"><input class="history-select" type="checkbox" data-history-key="${key}" ${selected ? 'checked' : ''} aria-label="选择历史图片"><button class="history-image-button" data-history-id="${batch.id}" data-history-image-index="${index}" aria-label="查看生成图片">${thumbs}</button><div class="history-item-info"><div class="history-item-prompt">${escapeHtml(title)}</div><time class="history-item-time">${formatTime(batch.createdAt)} · ${elapsed} · ${countText}${statusText}</time></div><div class="history-actions">${coverAction}${task && !isRunning && (['error', 'partial'].includes(status) || (status === 'success' && state.settings.alwaysShowRetryButton)) ? taskActionButton('retry-task', '重试任务', task.id) : ''}${actions}</div></article>`;
+    return `<article class="history-item generation-record ${status} ${isGroup ? 'group-card' : 'single-card'} ${selected ? 'selected' : ''}" data-history-key="${key}" data-task-id="${task?.id || ''}" data-history-id="${batch.id}" data-media-type="${mediaType}" data-search-text="${escapeHtml(`${title} ${detail}`.toLocaleLowerCase())}" data-status="${status}"><input class="history-select" type="checkbox" data-history-key="${key}" ${selected ? 'checked' : ''} aria-label="选择历史图片"><button class="history-image-button" data-history-id="${batch.id}" data-history-image-index="${index}" aria-label="查看生成图片">${thumbs}${renderHistoryMediaBadge(images, isGroup)}</button><div class="history-item-info"><div class="history-item-prompt">${escapeHtml(title)}</div><time class="history-item-time">${formatTime(batch.createdAt)} · ${elapsed} · ${countText}${statusText}</time></div><div class="history-actions">${coverAction}${task && !isRunning && (['error', 'partial'].includes(status) || (status === 'success' && state.settings.alwaysShowRetryButton)) ? taskActionButton('retry-task', '重试任务', task.id) : ''}${actions}</div></article>`;
   }
   const taskIsFavorite = Boolean(task?.favoriteFolderIds?.length);
   const taskActions = task ? `${taskActionButton('favorite-task', '收藏任务', task.id, taskIsFavorite)}${!isRunning ? taskActionButton('reuse-task', '恢复配置', task.id) : ''}${(['error', 'partial'].includes(status) || (status === 'success' && state.settings.alwaysShowRetryButton)) ? taskActionButton('retry-task', '重试任务', task.id) : ''}${!isRunning ? taskActionButton('delete-task', '删除生成记录', task.id) : ''}` : '';
@@ -6827,7 +6835,8 @@ async function restoreImageTask(taskId) {
   const task = imageTasks.find((entry) => entry.id === taskId);
   if (!task) return;
   setImagePromptText(task.prompt || '');
-  await setImageReferencesFromSources((task.referenceImageIds || []).map((id) => storedImages.get(id)?.src).filter(Boolean));
+  const references = getReferenceEntries(task);
+  await setImageReferencesFromSources(references.map((reference) => reference.src), true, references.map((reference) => reference.role));
   setImageConfig(task.config || {});
   $('#imagePrompt').focus();
   showToast(task.status === 'error' ? '已恢复失败任务, 可以修改关键词后重试' : '已同步这条生成配置');
@@ -7405,8 +7414,36 @@ function formatDuration(milliseconds) {
   return `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, '0')}s`;
 }
 
+function formatVideoDuration(seconds) {
+  const total = Math.max(0, Math.round(Number(seconds) || 0));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const rest = String(total % 60).padStart(2, '0');
+  return hours ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}` : `${minutes}:${rest}`;
+}
+
+function getEntryMediaType(item) {
+  const images = getHistoryBatchImages(item?.batch);
+  if (images.some((image) => image?.mediaType === 'video')) return 'video';
+  if (item?.batch?.config?.mediaType === 'video' || item?.task?.config?.mediaType === 'video') return 'video';
+  return 'image';
+}
+
+function renderHistoryMediaBadge(images, isGroup) {
+  const videos = (images || []).filter((image) => image?.mediaType === 'video');
+  if (!videos.length) return '';
+  let label = '视频';
+  if (!isGroup || videos.length === 1) {
+    const duration = videos.map((image) => image.duration ?? image.responseMeta?.duration).find((value) => Number(value) > 0);
+    if (duration) label = formatVideoDuration(duration);
+  } else {
+    label = `视频 ×${videos.length}`;
+  }
+  return `<span class="history-media-badge" aria-label="视频"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5 18 12 8 18.5z"></path></svg>${label}</span>`;
+}
+
 function normalizeImageHistoryItem(item) {
-  return { ...item, type: 'generation-batch', batchId: item.batchId || item.id, imageIds: Array.isArray(item.imageIds) ? [...item.imageIds] : [], referenceImageIds: Array.isArray(item.referenceImageIds) ? [...item.referenceImageIds] : [] };
+  return { ...item, type: 'generation-batch', batchId: item.batchId || item.id, imageIds: Array.isArray(item.imageIds) ? [...item.imageIds] : [], referenceImageIds: Array.isArray(item.referenceImageIds) ? [...item.referenceImageIds] : [], referenceRoles: item.referenceRoles && typeof item.referenceRoles === 'object' ? { ...item.referenceRoles } : {} };
 }
 
 function getBatchImages(batch) {
@@ -7415,6 +7452,18 @@ function getBatchImages(batch) {
 
 function getBatchReferenceSources(batch) {
   return (batch?.referenceImageIds || []).map((id) => storedImages.get(id)?.src).filter(Boolean);
+}
+
+function getReferenceEntries(record) {
+  const roles = record?.referenceRoles || {};
+  return (record?.referenceImageIds || []).map((id) => {
+    const image = storedImages.get(id);
+    return image?.src ? { id, src: image.src, role: roles[id] || '' } : null;
+  }).filter(Boolean);
+}
+
+function getReferenceRoleLabel(role) {
+  return role === 'first_frame' ? '首帧' : role === 'last_frame' ? '尾帧' : '参考图';
 }
 
 function getHistorySelectionKey(batchId, imageIndex = 0) {
@@ -8514,7 +8563,10 @@ function getImageConfig() {
 
 function setImageConfig(config = {}) {
   // 历史记录恢复生成参数, 接口配置和数量策略沿用当前设置
-  setImageRequestType(config.requestType || (imageReferences.length ? 'edit' : 'generation'));
+  const requestType = config.requestType === 'edit' || config.requestType === 'generation'
+    ? config.requestType
+    : imageReferences.length ? 'edit' : 'generation';
+  setImageRequestType(requestType);
   imageSizeDraft = { sizeMode: config.sizeMode || (config.ratio === 'auto' ? 'auto' : 'ratio'), resolution: config.resolution || '1K', width: Number(config.width) || 1024, height: Number(config.height) || 1024 };
   if (config.ratio) $('#imageRatio').value = config.ratio;
   if (config.quality) $('#imageQuality').value = config.quality;
@@ -8644,7 +8696,8 @@ function saveImageSize() {
 async function applyImageConfig(item) {
   await imageHistoryReady;
   setImagePromptText(item.prompt || '');
-  await setImageReferencesFromSources(getBatchReferenceSources(item.batch || item));
+  const references = getReferenceEntries(item.batch || item);
+  await setImageReferencesFromSources(references.map((reference) => reference.src), true, references.map((reference) => reference.role));
   setImageConfig(item.config);
   setView('image');
   closeLightbox();
@@ -8707,13 +8760,14 @@ function openLightbox(src, prompt = '', item = null) {
 }
 
 function renderLightboxReferences(batch) {
-  const references = getBatchReferenceSources(batch);
+  const references = getReferenceEntries(batch);
   if (!references.length) return;
+  const showRoles = batch?.config?.mediaType === 'video' || references.some((reference) => reference.role);
   $('#lightboxReferenceSection').hidden = false;
-  $('#lightboxReferenceThumbnails').innerHTML = references.map((src, referenceIndex) => `<button class="lightbox-reference-button" type="button" data-reference-index="${referenceIndex}" title="预览参考图 ${referenceIndex + 1}"><img ${storedImageAttributes(src)} alt="参考图 ${referenceIndex + 1}" draggable="false"></button>`).join('');
+  $('#lightboxReferenceThumbnails').innerHTML = references.map((reference, referenceIndex) => `<button class="lightbox-reference-button" type="button" data-reference-index="${referenceIndex}" title="预览参考图 ${referenceIndex + 1}${showRoles ? `（${getReferenceRoleLabel(reference.role)}）` : ''}"><img ${storedImageAttributes(reference.src)} alt="参考图 ${referenceIndex + 1}" draggable="false">${showRoles ? `<span class="lightbox-reference-role">${getReferenceRoleLabel(reference.role)}</span>` : ''}</button>`).join('');
   $$('.lightbox-reference-button').forEach((button) => button.addEventListener('click', () => {
     const index = Number(button.dataset.referenceIndex) || 0;
-    openChatImageViewer(references[index], references, index);
+    openChatImageViewer(references[index].src, references.map((reference) => reference.src), index);
   }));
 }
 
@@ -8992,7 +9046,7 @@ function openHistoryDetail(batch, index = 0) {
   const safeIndex = Math.min(Math.max(0, index), images.length - 1);
   const selected = images[safeIndex];
   openLightbox(selected.src, batch.prompt, { ...selected, batchId: batch.id, batch, images, batchIndex: safeIndex });
-  $('#lightboxThumbnails').innerHTML = images.map((image, imageIndex) => `<button class="lightbox-thumb ${imageIndex === safeIndex ? 'active' : ''}" data-lightbox-index="${imageIndex}" type="button"><img ${storedImageAttributes(image.src)} alt="第 ${imageIndex + 1} 张生成图片" draggable="false"></button>`).join('');
+  $('#lightboxThumbnails').innerHTML = images.map((image, imageIndex) => `<button class="lightbox-thumb ${imageIndex === safeIndex ? 'active' : ''}" data-lightbox-index="${imageIndex}" type="button"><img ${storedImageAttributes(image.src)} alt="第 ${imageIndex + 1} 张生成图片" draggable="false">${image.mediaType === 'video' ? '<span class="lightbox-thumb-video" aria-label="视频">▶</span>' : ''}</button>`).join('');
   $$('.lightbox-thumb').forEach((button) => button.addEventListener('click', () => openHistoryDetail(batch, Number(button.dataset.lightboxIndex))));
   renderLightboxReferences(batch);
   $('#lightboxPrevious').hidden = images.length <= 1;
@@ -10268,7 +10322,7 @@ async function generateImage(options = {}) {
   const extensionSource = !retryTask && !options.references ? videoExtensionSource : null;
   // 续写依赖源视频; 重试拿不到源视频时不要退化成普通视频生成。
   if (retryTask && retryTask.config?.requestType === 'extend') { showErrorToast('续写任务需要重新选择源视频'); return; }
-  const references = extensionSource ? [] : (options.references || (retryTask ? (retryTask.referenceImageIds || []).map((id) => storedImages.get(id)).filter((image) => image?.src).map((image) => ({ data: image.src, name: image.name })) : imageReferences.map((reference) => ({ data: reference.data, file: reference.file, name: reference.name, role: reference.role }))));
+  const references = extensionSource ? [] : (options.references || (retryTask ? (retryTask.referenceImageIds || []).map((id) => ({ id, image: storedImages.get(id) })).filter(({ image }) => image?.src).map(({ id, image }) => ({ data: image.src, name: image.name, role: retryTask.referenceRoles?.[id] })) : imageReferences.map((reference) => ({ data: reference.data, file: reference.file, name: reference.name, role: reference.role }))));
   const removeOldRetry = settings.deleteRetriedRecordOnSuccess && retryTask?.status === 'error';
   if (!prompt && !references.length && !extensionSource) {
     showErrorToast('先写下你想生成的画面');
@@ -10295,8 +10349,10 @@ async function generateImage(options = {}) {
   let taskResultDetail = '';
   let taskFinalStatus = 'success';
   const referenceImageIds = [];
+  const referenceRoles = {};
+  const referenceRoleList = [];
   const requestTotal = countMode === 'parallel' ? config.count : 1;
-  imageTasks.unshift({ id: taskId, title: prompt.slice(0, 48) || (extensionSource ? '视频续写' : config.mediaType === 'video' ? '视频生成' : '图片生成'), detail: references.length ? '保存原始参考图' : '准备请求', prompt, config: { ...config }, referenceImageIds, requestPhases: Array(requestTotal).fill('preparing'), responses: [], startedAt, status: 'running' });
+  imageTasks.unshift({ id: taskId, title: prompt.slice(0, 48) || (extensionSource ? '视频续写' : config.mediaType === 'video' ? '视频生成' : '图片生成'), detail: references.length ? '保存原始参考图' : '准备请求', prompt, config: { ...config }, referenceImageIds, referenceRoles, requestPhases: Array(requestTotal).fill('preparing'), responses: [], startedAt, status: 'running' });
   if (!retryTask && !options.prompt && settings.clearInputAfterSubmit) setImagePromptText('');
   startImageTaskTimer();
   updateImageTask(taskId, {});
@@ -10328,15 +10384,17 @@ async function generateImage(options = {}) {
       updateImageTask(taskId, { detail: `保存原始参考图 ${index + 1}/${references.length}` });
       const referenceId = await saveImageResource(references[index].data, references[index].name || 'task-reference', 'image', generation);
       if (generation !== localDataGeneration) return;
+      referenceRoleList.push(references[index].role || '');
       if (referenceId) {
         referenceImageIds.push(referenceId);
+        if (references[index].role) referenceRoles[referenceId] = references[index].role;
         const draft = !retryTask && !options.references ? imageReferences[index] : null;
         if (draft && draft.data === references[index].data) {
           draft.imageId = referenceId; draft.data = storedImages.get(referenceId).src; draft.file = null;
         }
       }
     }
-    updateImageTask(taskId, { referenceImageIds: [...referenceImageIds] });
+    updateImageTask(taskId, { referenceImageIds: [...referenceImageIds], referenceRoles: { ...referenceRoles } });
     if (settings.demoMode || !settings.imageApiKey || !settings.imageBaseUrl) {
       updateImageTask(taskId, { detail: '生成演示图片', requestLog: { mode: 'demo', config: { ...config }, createdAt: Date.now() } });
       onRequestSent();
@@ -10416,7 +10474,7 @@ async function generateImage(options = {}) {
         if (generation !== localDataGeneration) return;
         const task = imageTasks.find((entry) => entry.id === taskId);
         updateImageTask(taskId, { detail: '保存结果中' });
-        await presentGeneratedImages(imageDataList, prompt, config, referenceSources, { ...(successful[0]?.meta || {}), taskId, source: endpoint, requestType: config.requestType, parallel: true, requestedCount: config.count, failedCount: failed, requestLog, responses: task?.responses || [] }, startedAt, generation, { signal, settings });
+        await presentGeneratedImages(imageDataList, prompt, config, referenceSources, referenceRoleList, { ...(successful[0]?.meta || {}), taskId, source: endpoint, requestType: config.requestType, parallel: true, requestedCount: config.count, failedCount: failed, requestLog, responses: task?.responses || [] }, startedAt, generation, { signal, settings });
         if (failed) { taskFinalStatus = 'partial'; taskResultDetail = `部分完成 ${successful.length}/${config.count} 个 · ${formatDuration(Date.now() - startedAt)}`; showErrorToast(`并发请求完成 ${successful.length}/${config.count} 个，${failed} 个失败`); }
       } else {
         let result;
@@ -10435,7 +10493,7 @@ async function generateImage(options = {}) {
         if (!result.images.length) throw new Error('接口没有返回图片地址');
         if (generation !== localDataGeneration) return;
         updateImageRequestPhase(taskId, 0, 'saving');
-        await presentGeneratedImages(result.images, prompt, config, referenceSources, { ...result.meta, taskId, requestLog, responses: [result.meta.upstreamResponse] }, startedAt, generation, { signal, settings });
+        await presentGeneratedImages(result.images, prompt, config, referenceSources, referenceRoleList, { ...result.meta, taskId, requestLog, responses: [result.meta.upstreamResponse] }, startedAt, generation, { signal, settings });
       }
     }
     if (generation !== localDataGeneration) return;
@@ -10696,7 +10754,7 @@ async function detectTransparency(image) {
   return false;
 }
 
-async function presentGeneratedImages(imageDataList, prompt, config, referenceSources, responseMeta = {}, startedAt = Date.now(), generationToken = localDataGeneration, requestOptions = {}) {
+async function presentGeneratedImages(imageDataList, prompt, config, referenceSources, referenceRoleList = [], responseMeta = {}, startedAt = Date.now(), generationToken = localDataGeneration, requestOptions = {}) {
   if (generationToken !== localDataGeneration) return;
   requestOptions.signal?.throwIfAborted();
   const createdAt = Date.now();
@@ -10708,13 +10766,17 @@ async function presentGeneratedImages(imageDataList, prompt, config, referenceSo
     return { id: `${batchId}-${index + 1}`, src, mediaType: imageResponseMeta.mediaType || 'image', prompt, config, responseMeta: imageResponseMeta, batchId, type: 'image', createdAt: createdAt - index };
   });
   const referenceImageIds = [];
-  for (const source of referenceSources || []) {
+  const referenceRoles = {};
+  for (const [referenceIndex, source] of (referenceSources || []).entries()) {
     if (generationToken !== localDataGeneration) return;
     const referenceId = await saveImageResource(source, 'generation-reference', 'image', generationToken);
     if (generationToken !== localDataGeneration) return;
-    if (referenceId) referenceImageIds.push(referenceId);
+    if (referenceId) {
+      referenceImageIds.push(referenceId);
+      if (referenceRoleList[referenceIndex]) referenceRoles[referenceId] = referenceRoleList[referenceIndex];
+    }
   }
-  const batch = { id: batchId, batchId, taskId: responseMeta.taskId || '', prompt, config, referenceImageIds, responseMeta: stripImageAuditMetadata(responseMeta), type: 'generation-batch', imageIds: records.map((record) => record.id), imageCount: records.length, startedAt, createdAt, completedAt: createdAt, durationMs: createdAt - startedAt };
+  const batch = { id: batchId, batchId, taskId: responseMeta.taskId || '', prompt, config, referenceImageIds, referenceRoles, responseMeta: stripImageAuditMetadata(responseMeta), type: 'generation-batch', imageIds: records.map((record) => record.id), imageCount: records.length, startedAt, createdAt, completedAt: createdAt, durationMs: createdAt - startedAt };
   imageHistory.unshift(batch);
   if (batch.taskId) updateImageTask(batch.taskId, { batchId });
   const batchPersistence = saveImageHistory(createStoredBatch(batch));
@@ -11783,7 +11845,7 @@ async function showDemoImage(prompt, config = getImageConfig(), referenceSources
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760"><rect width="1200" height="760" fill="#152536"/><circle cx="${925 - index * 35}" cy="${160 + index * 22}" r="125" fill="${accent}" opacity=".85"/><path d="M0 590 285 360l176 125 170-203 369 308H0Z" fill="#2d5960"/><path d="M0 670 260 488l185 115 155-124 367 191H0Z" fill="#173a4a"/><rect x="45" y="55" width="510" height="72" rx="10" fill="#0d1725" opacity=".83"/><text x="78" y="101" fill="#ecf2f9" font-family="sans-serif" font-size="24">${escapeHtml(prompt.slice(0, 27))} · ${index + 1}</text><text x="78" y="711" fill="#94a8b8" font-family="sans-serif" font-size="16">Orbit Image Studio · Demo preview</text></svg>`;
     return { src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`, responseMeta: { source: '演示模式', model: '', size: config.size, format: 'svg+xml', requestType: config.requestType || (referenceSources.length ? 'edit' : 'generation') } };
   });
-  await presentGeneratedImages(images, prompt, config, referenceSources, { taskId }, Date.now() - 1100, generationToken);
+  await presentGeneratedImages(images, prompt, config, referenceSources, [], { taskId }, Date.now() - 1100, generationToken);
   showToast('已生成演示预览, 配置生图接口后可获得真实图片');
 }
 
@@ -12379,8 +12441,8 @@ function recordImageTaskResponse(taskId, requestIndex, response) {
   updateImageTask(taskId, { responses });
 }
 
-async function setImageReferencesFromSources(sources, replace = true) {
-  const incoming = sources.slice(0, 16).map((data) => ({ data, file: null }));
+async function setImageReferencesFromSources(sources, replace = true, roles = []) {
+  const incoming = sources.slice(0, 16).map((data, index) => ({ data, file: null, role: roles[index] || '' }));
   imageReferences = (await appendUniqueImageItems(replace ? [] : imageReferences, incoming)).items;
   renderImageReferences();
 }
@@ -12942,6 +13004,7 @@ async function clearLocalData() {
     imageHistoryLibrary = 'history';
     $('#historySearch').value = '';
     $('#historyStatusFilter').value = 'all';
+    $('#historyTypeFilter').value = 'all';
     stopImageTaskTimerIfIdle();
     clearImageReferences();
     selectedHistoryKeys.clear();
@@ -13498,8 +13561,9 @@ async function importWorkspace(file) {
       }
     }
     if (['chat', 'workspace', 'all', 'chat-config'].includes(scope)) await chatDocuments.restore(sourceConversations, imageStorage);
-    const mapBatch = (batch) => ({ ...batch, imageIds: remapImageIds(batch.imageIds, mergedImages.idMap), referenceImageIds: remapImageIds(batch.referenceImageIds, mergedImages.idMap) });
-    const mapTask = (task) => ({ ...task, referenceImageIds: remapImageIds(task.referenceImageIds, mergedImages.idMap), favoriteFolderIds: [...new Set((task.favoriteFolderIds || []).map(id => favoriteFolderIdMap.get(id) || id))] });
+    const mapRoles = (roles) => Object.fromEntries(Object.entries(roles || {}).map(([id, role]) => [remapImageIds([id], mergedImages.idMap)[0], role]).filter(([id]) => Boolean(id)));
+    const mapBatch = (batch) => ({ ...batch, imageIds: remapImageIds(batch.imageIds, mergedImages.idMap), referenceImageIds: remapImageIds(batch.referenceImageIds, mergedImages.idMap), referenceRoles: mapRoles(batch.referenceRoles) });
+    const mapTask = (task) => ({ ...task, referenceImageIds: remapImageIds(task.referenceImageIds, mergedImages.idMap), referenceRoles: mapRoles(task.referenceRoles), favoriteFolderIds: [...new Set((task.favoriteFolderIds || []).map(id => favoriteFolderIdMap.get(id) || id))] });
     const batches = sourceHistory.map(mapBatch);
     const tasks = sourceTasks.map(mapTask);
     sourceConversations.forEach((conversation) => conversation.messages.forEach((message) => {
@@ -14119,13 +14183,16 @@ function bindEvents() {
     selectedHistoryKeys.clear();
     $('#historySearch').value = '';
     $('#historyStatusFilter').value = 'all';
+    $('#historyTypeFilter').value = 'all';
     syncCustomSelect($('#historyStatusFilter'));
+    syncCustomSelect($('#historyTypeFilter'));
     renderImageHistory();
   });
   $('#favoriteFolderBack').addEventListener('click', () => { activeFavoriteFolderId = ''; selectedHistoryKeys.clear(); renderImageHistory(); });
   $('#newFavoriteFolder').addEventListener('click', () => openFavoriteFolderDialog([]));
   $('#historySearch').addEventListener('input', filterRenderedHistory);
   $('#historyStatusFilter').addEventListener('change', filterRenderedHistory);
+  $('#historyTypeFilter').addEventListener('change', filterRenderedHistory);
   $('#closeFavoriteFolderDialog').addEventListener('click', closeFavoriteFolderDialog);
   $('#cancelFavoriteFolderDialog').addEventListener('click', closeFavoriteFolderDialog);
   $('#saveFavoriteFolderChoices').addEventListener('click', saveFavoriteFolderSelection);

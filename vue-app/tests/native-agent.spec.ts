@@ -390,6 +390,30 @@ for (const [version, url] of [
     expect(body.duration).toBe(2)
     expect(polls).toBe(2)
     expect(contentAuth).toBe('Bearer image-key')
+    await expect(page.locator('.history-media-badge')).toContainText(/0:0\d/)
+    await page.evaluate(() => {
+      const select = document.querySelector(
+        '#historyTypeFilter',
+      ) as HTMLSelectElement
+      select.value = 'image'
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    await expect(page.locator('#imageHistoryTitle .history-count')).toHaveText('0')
+    await page.evaluate(() => {
+      const select = document.querySelector(
+        '#historyTypeFilter',
+      ) as HTMLSelectElement
+      select.value = 'video'
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    await expect(page.locator('#imageHistoryTitle .history-count')).toHaveText('1')
+    await page.evaluate(() => {
+      const select = document.querySelector(
+        '#historyTypeFilter',
+      ) as HTMLSelectElement
+      select.value = 'all'
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+    })
     await page.locator('.history-image-button').click()
     const video = page.locator('#lightboxVideo')
     await expect(video).toBeVisible()
@@ -472,6 +496,11 @@ for (const [version, url] of [
     expect(generationBody.generate_audio).toBe(false)
     expect(generationBody.duration).toBe(2)
     expect(generationBody.image.url).toMatch(/^data:image\/png;base64,/)
+    await page.locator('.history-image-button').click()
+    await expect(page.locator('.lightbox-thumb-video')).toHaveCount(1)
+    await expect(page.locator('.lightbox-reference-role')).toHaveText('首帧')
+    await page.locator('#lightboxReuse').click()
+    await expect(page.locator('.reference-role')).toHaveValue('first_frame')
     await page.locator('.history-image-button').click()
     await expect(page.locator('#lightboxExtend')).toBeVisible()
     await page.locator('#lightboxExtend').click()

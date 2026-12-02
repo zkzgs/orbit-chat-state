@@ -208,9 +208,11 @@ export interface FavoriteFolder {
   name: string
   isDefault: boolean
 }
+export type ReferenceRole = 'first_frame' | 'last_frame'
 export interface StoredImage {
   origin?: 'upload' | 'generated'
   mediaType?: 'image' | 'video'
+  duration?: number
   id: string
   type: 'image'
   src: string
@@ -238,6 +240,7 @@ export interface GenerationBatch {
   config: ImageConfig
   imageIds: string[]
   referenceImageIds: string[]
+  referenceRoles?: Record<string, ReferenceRole>
   responseMeta: Record<string, unknown>
   imageCount: number
   startedAt: number
@@ -258,6 +261,7 @@ export interface GenerationTask {
   prompt: string
   config: ImageConfig
   referenceImageIds: string[]
+  referenceRoles?: Record<string, ReferenceRole>
   requestPhases: string[]
   responses: TaskResponse[]
   startedAt: number
@@ -276,7 +280,7 @@ export interface ReferenceImage {
   name: string
   file?: File
   imageId?: string
-  role?: 'first_frame' | 'last_frame'
+  role?: ReferenceRole
 }
 export interface SubmissionMeta {
   name: string

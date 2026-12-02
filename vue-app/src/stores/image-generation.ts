@@ -15,6 +15,7 @@ import type {
   GenerationTask,
   ImageConfig,
   ReferenceImage,
+  ReferenceRole,
   Settings,
   StoredImage,
 } from '../types/models'
@@ -168,6 +169,7 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
     config: ImageConfig,
     text: string,
     ids: string[],
+    roles: Record<string, ReferenceRole> = {},
     message = '已复制提示词, 参数和原参考图',
   ) {
     const {
@@ -192,9 +194,14 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
       data: image.src,
       name: image.name || '原参考图',
       imageId: image.id,
+      role: roles[image.id],
     }))
     requestType.value =
-      config.requestType || (references.value.length ? 'edit' : 'generation')
+      config.requestType === 'edit' || config.requestType === 'generation'
+        ? config.requestType
+        : references.value.length
+          ? 'edit'
+          : 'generation'
     ui.activeView = 'image'
     ui.details.open = false
     void nextTick(() => document.getElementById('imagePrompt')?.focus())
@@ -366,6 +373,7 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
       prompt: text,
       config,
       referenceImageIds: [],
+      referenceRoles: {},
       requestPhases: Array<string>(requestTotal).fill('preparing'),
       responses: [],
       startedAt,
@@ -419,6 +427,8 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
           reference.imageId ||
           (await workspace.saveImage(reference.data, reference.name))
         task.referenceImageIds.push(imageId)
+        if (reference.role && imageId)
+          task.referenceRoles![imageId] = reference.role
         reference.imageId = imageId
         reference.data = workspace.imageMap.get(imageId)!.src
         reference.file = undefined
@@ -613,6 +623,7 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
         config,
         imageIds,
         referenceImageIds: [...task.referenceImageIds],
+        referenceRoles: { ...(task.referenceRoles || {}) },
         responseMeta: meta,
         imageCount: imageIds.length,
         startedAt,
@@ -662,6 +673,7 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
       task.config,
       task.prompt,
       task.referenceImageIds,
+      task.referenceRoles,
       '已恢复原任务配置',
     )
   }
@@ -722,6 +734,7 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
           imageId: image.id,
           data: image.src,
           name: image.name || '原参考图',
+          role: task.referenceRoles?.[image.id],
         })),
     })
   }

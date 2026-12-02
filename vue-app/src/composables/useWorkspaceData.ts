@@ -368,6 +368,14 @@ export function useWorkspaceData() {
         preserved,
       )
       const remap = combined.remap
+      const remapRoles = (
+        roles?: Record<string, 'first_frame' | 'last_frame'>,
+      ) =>
+        Object.fromEntries(
+          Object.entries(roles || {})
+            .map(([id, role]) => [remap([id])[0], role])
+            .filter(([id]) => Boolean(id)),
+        )
       if (includeImages && incoming.favoriteFolders) {
         for (const source of incoming.favoriteFolders) {
           if (!Object.hasOwn(source, 'coverImageId')) continue
@@ -393,9 +401,11 @@ export function useWorkspaceData() {
       incoming.imageHistory?.forEach((item) => {
         item.imageIds = remap(item.imageIds)
         item.referenceImageIds = remap(item.referenceImageIds)
+        item.referenceRoles = remapRoles(item.referenceRoles)
       })
       incoming.imageTasks?.forEach((item) => {
         item.referenceImageIds = remap(item.referenceImageIds)
+        item.referenceRoles = remapRoles(item.referenceRoles)
         if (item.status === 'running') {
           item.status = 'error'
           item.detail = '导入的任务无法继续执行'

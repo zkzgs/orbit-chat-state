@@ -118,6 +118,15 @@ async function handleCardAction(
           { value: 'error', label: '失败' },
           { value: 'running', label: '进行中' },
         ]"
+      /><CustomSelect
+        id="historyTypeFilter"
+        v-model="history.media"
+        :hidden="history.isFolderIndex"
+        :options="[
+          { value: 'all', label: '全部类型' },
+          { value: 'image', label: '图片' },
+          { value: 'video', label: '视频' },
+        ]"
       />
     </div>
     <div id="imageHistory" ref="list" class="image-history" aria-live="polite">
