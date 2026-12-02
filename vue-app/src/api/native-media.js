@@ -11,6 +11,31 @@ export function nativeEndpoint(base, suffix, provider) {
   return url.href
 }
 
+// 不同中转站/供应商用不同字段返回任务 ID, 按可查询性排序取第一个。
+// 注意 request_id 可能只是请求追踪号, 放到最后, 避免拿它去查询导致 "Task not found"。
+export function nativeTaskId(payload) {
+  if (!payload || typeof payload !== 'object') return ''
+  return (
+    payload.task_id ||
+    payload.id ||
+    payload.video?.id ||
+    payload.request_id ||
+    ''
+  )
+}
+
+// 提交响应里已经是最终结果时不再轮询。
+export function nativeHasMediaResult(payload) {
+  if (!payload || typeof payload !== 'object') return false
+  if (payload.video?.url || payload.video?.id) return true
+  if (Array.isArray(payload.data) && payload.data.length) return true
+  if (Array.isArray(payload.candidates) && payload.candidates.length) return true
+  return false
+}
+
+const NATIVE_DONE = ['succeeded', 'completed', 'success', 'done']
+const NATIVE_FAILED = ['failed', 'expired', 'cancelled', 'canceled', 'error']
+
 export function nativeMediaRequest(settings, config, prompt, references) {
   const provider = config.provider || settings.imageProvider
   const video = config.mediaType === 'video'
@@ -49,7 +74,7 @@ export function nativeMediaRequest(settings, config, prompt, references) {
       (_, number) => `<IMAGE_${Number(number) - 1}>`,
     ),
   }
-  if (config.ratio && config.ratio !== 'auto' && references.length !== 1)
+  if (config.ratio && config.ratio !== 'auto')
     body.aspect_ratio = config.ratio
   if (video) {
     body.duration = config.videoDuration || 8
@@ -62,9 +87,13 @@ export function nativeMediaRequest(settings, config, prompt, references) {
     body.response_format = 'b64_json'
     if (config.sizeMode !== 'auto' && config.resolution)
       body.resolution = config.resolution.toLowerCase()
-    if (references.length === 1) body.image = { url: references[0].data }
+    if (references.length === 1)
+      body.image = { type: 'image_url', url: references[0].data }
     else if (references.length)
-      body.images = references.map((item) => ({ url: item.data }))
+      body.images = references.map((item) => ({
+        type: 'image_url',
+        url: item.data,
+      }))
   }
   return {
     endpoint: nativeEndpoint(
@@ -181,9 +210,13 @@ export async function requestNativeMedia(
     method: 'POST',
     body: JSON.stringify(request.body),
   })
-  if (payload.request_id) {
-    const id = payload.request_id
-    await onRemote?.({ requestId: id, response: events[events.length - 1] })
+  // 异步任务: 没直接拿到结果、且响应带任务 ID 时轮询状态。
+  let taskId = ''
+  if (!nativeHasMediaResult(payload) && config.mediaType === 'video')
+    taskId = nativeTaskId(payload)
+  if (taskId) {
+    await onRemote?.({ requestId: taskId, response: events[events.length - 1] })
+    let notFound = 0
     while (true) {
       onPhase?.('waiting')
       await new Promise((resolve, reject) => {
@@ -201,21 +234,36 @@ export async function requestNativeMedia(
         }, 3000)
         signal.addEventListener('abort', abort, { once: true })
       })
-      payload = await send(
-        nativeEndpoint(
-          settings.imageBaseUrl,
-          `/${config.mediaType === 'video' ? 'videos' : 'images'}/${encodeURIComponent(id)}`,
-          provider,
-        ),
-        { method: 'GET' },
-      )
-      if (payload.status === 'failed' || payload.status === 'expired') {
-        const error = new Error(payload.error?.message || '上游生成失败')
+      let next
+      try {
+        next = await send(
+          nativeEndpoint(
+            settings.imageBaseUrl,
+            `/videos/${encodeURIComponent(taskId)}`,
+            provider,
+          ),
+          { method: 'GET' },
+        )
+      } catch (error) {
+        // 个别中转站在任务尚未落库时会短暂返回 404 / Task not found, 前几次继续等。
+        if (notFound < 3 && /not found|不存在|404/i.test(error.message)) {
+          notFound += 1
+          onPhase?.('waiting')
+          continue
+        }
+        throw error
+      }
+      payload = next
+      const status = String(payload.status || '').toLowerCase()
+      if (NATIVE_FAILED.includes(status)) {
+        const error = new Error(
+          payload.error?.message || payload.message || '上游生成失败',
+        )
         error.upstream = { responses: events }
         error.upstreamResponse = error.upstream
         throw error
       }
-      if (payload.status === 'done') break
+      if (NATIVE_DONE.includes(status) || nativeHasMediaResult(payload)) break
       onPhase?.(
         payload.progress == null
           ? 'waiting'
@@ -242,14 +290,51 @@ export async function requestNativeMedia(
       }),
     )
   } else if (config.mediaType === 'video') {
-    images = payload.video?.url
+    // new-api/OpenAI 兼容常在顶层返回 url, xAI 原生在 video.url; 两者都兼容。
+    // 关键: 轮询型中转站完成时给的 video.url 常是另一个文件 id (/v1/videos/{file}/content),
+    // 用它下载会 404 "Task not found"; 正确地址是 result_url, 即 /v1/videos/{任务id}/content。
+    const rawUrl = payload.video?.url || payload.url || ''
+    const resolveUrl = (value) =>
+      /^https?:\/\//i.test(value) ? value : new URL(value, settings.imageBaseUrl).href
+    const relayFileUrl =
+      Boolean(taskId) && /^\/v1\/videos\/[^/]+\/content/i.test(rawUrl)
+    const fallbackId = taskId || payload.video?.id || payload.id || payload.task_id || ''
+    let contentUrl = ''
+    try {
+      if (rawUrl && !relayFileUrl) contentUrl = resolveUrl(rawUrl)
+      else if (fallbackId)
+        contentUrl = nativeEndpoint(
+          settings.imageBaseUrl,
+          `/videos/${encodeURIComponent(fallbackId)}/content`,
+          provider,
+        )
+      else if (rawUrl) contentUrl = resolveUrl(rawUrl)
+    } catch {
+      contentUrl = rawUrl
+    }
+    let sameOrigin = false
+    try {
+      sameOrigin =
+        Boolean(contentUrl) &&
+        new URL(contentUrl).origin === new URL(settings.imageBaseUrl).origin
+    } catch {
+      sameOrigin = false
+    }
+    // `/videos/{id}/content` 是带鉴权的取文件地址, 即使域名判断失败也要带 Key。
+    const contentEndpoint = /\/videos\/[^/]+\/content(?:\?|$)/i.test(contentUrl)
+    const requiresAuth = Boolean(contentUrl) && (contentEndpoint || sameOrigin)
+    images = contentUrl
       ? [
           {
-            src: payload.video.url,
+            src: contentUrl,
             responseMeta: {
               mediaType: 'video',
-              duration: payload.video.duration,
+              duration:
+                payload.video?.duration ??
+                payload.seconds ??
+                payload.metadata?.duration,
               output_format: 'mp4',
+              ...(requiresAuth ? { requiresAuth: true } : {}),
             },
           },
         ]

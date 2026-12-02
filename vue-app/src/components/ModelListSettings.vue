@@ -23,8 +23,8 @@ function selectAll(selected: boolean) {
     ? [...new Set([...picked.value, ...source.value])]
     : picked.value.filter((id) => !source.value.includes(id))
 }
-watch(() => [settings.draft[`${props.kind}BaseUrl`], settings.draft[`${props.kind}ApiKey`], props.kind === 'image' ? settings.draft.imageProvider : '', workspace.state.activeConnectionProfiles[props.kind]], () => { mode.value = ''; manual.value = '' })
-watch(() => [props.kind === 'image' ? settings.draft.imageProvider : '', workspace.state.activeConnectionProfiles[props.kind]], () => settings.ensureModels(props.kind))
+watch(() => [settings.draft[`${props.kind}BaseUrl`], settings.draft[`${props.kind}ApiKey`], workspace.state.activeConnectionProfiles[props.kind]], () => { mode.value = ''; manual.value = '' })
+watch(() => [workspace.state.activeConnectionProfiles[props.kind]], () => settings.ensureModels(props.kind))
 
 function save(items: string[]) {
   value.value = [...new Set(items)].join('\n')

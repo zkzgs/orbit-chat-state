@@ -82,6 +82,7 @@ export interface Settings {
   imageOptions: ImageOptions
   imageCountMode: string
   imageBackgroundMode: string
+  imageReturnBase64: boolean
   imagePreventPromptRewrite: boolean
   persistInputContent: boolean
   compressRequestImages: boolean

@@ -173,6 +173,21 @@ function drop(event: DragEvent) {
             :models="workspace.modelChoices('image')"
             label="当前生图模型"
         /></label>
+        <label class="quick-setting"
+          ><span>协议</span
+          ><CustomSelect
+            id="imageProviderQuick"
+            :model-value="workspace.state.settings.imageProvider"
+            @update:model-value="
+              workspace.state.settings.imageProvider = $event as
+                'openai' | 'xai' | 'gemini'
+            "
+            :options="[
+              { value: 'openai', label: 'OpenAI 兼容' },
+              { value: 'xai', label: 'xAI / Grok' },
+              { value: 'gemini', label: 'Gemini' },
+            ]"
+        /></label>
       </div>
       <div
         v-if="workspace.state.settings.imageProvider !== 'openai'"

@@ -58,6 +58,7 @@ export function createDefaultSettings(): Settings {
     imageOptions: { ...DEFAULT_IMAGE_OPTIONS },
     imageCountMode: 'parameter',
     imageBackgroundMode: 'parameter',
+    imageReturnBase64: true,
     imagePreventPromptRewrite: true,
     persistInputContent: true,
     compressRequestImages: true,

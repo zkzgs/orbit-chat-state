@@ -93,13 +93,43 @@ export async function apiFetch(
   }
 }
 
+function withVideoContentAuth(source: string, options: RequestInit = {}) {
+  const key = useWorkspaceStore().state.settings.imageApiKey
+  if (!key || !/\/videos\/[^/]+\/content(?:\?|$)/i.test(source)) return options
+  const headers = new Headers(options.headers || {})
+  if (!headers.has('Authorization')) headers.set('Authorization', `Bearer ${key}`)
+  return { ...options, headers }
+}
+
+// 相对取文件地址 (/v1/videos/{id}/content) 要按生图接口根地址补全，
+// 否则浏览器会把根路径当作页面位置解析，本地打开时变成 file:///...。
+export function resolveMediaSource(source: string) {
+  if (
+    typeof source === 'string' &&
+    source.startsWith('/') &&
+    !source.startsWith('//')
+  ) {
+    const base = useWorkspaceStore().state.settings.imageBaseUrl
+    if (/^https?:\/\//i.test(base || '')) {
+      try {
+        return new URL(source, base).href
+      } catch {
+        return source
+      }
+    }
+  }
+  return source
+}
+
 export function resourceFetch(source: string, options: RequestInit = {}) {
+  source = resolveMediaSource(source)
   if (imageStorage.isSource(source))
     return imageStorage
       .readBlob(source)
       .then((blob: Blob) => new Response(blob))
+  const nextOptions = withVideoContentAuth(source, options)
   return useWorkspaceStore().state.settings.proxyEnabled &&
     /^https?:\/\//i.test(source)
-    ? apiFetch(source, options)
-    : fetch(source, options)
+    ? apiFetch(source, nextOptions)
+    : fetch(source, nextOptions)
 }

@@ -30,6 +30,23 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   const chatDraftIds = ref<string[]>([])
   const chatFileDraftIds = ref<string[]>([])
   const polishDraftIds = ref<string[]>([])
+  // 相对取文件地址 (/v1/videos/{id}/content) 按接口根地址补全，
+  // 避免本地打开时被浏览器解析成 file:///...。
+  function normalizeMediaSource(src: string) {
+    if (
+      typeof src === 'string' &&
+      src.startsWith('/') &&
+      !src.startsWith('//') &&
+      /^https?:\/\//i.test(state.settings.imageBaseUrl || '')
+    ) {
+      try {
+        return new URL(src, state.settings.imageBaseUrl).href
+      } catch {
+        return src
+      }
+    }
+    return src
+  }
   // The selected template is an update target, not proof that its saved
   // credentials still match the current connection after a settings-only save.
   function initialModels(kind: ApiKind) {
@@ -144,9 +161,14 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     initialization = (async () => {
       try {
         await readImages((records) => {
-          const newImages = records.filter(
-            (item): item is StoredImage => item.type === 'image',
-          )
+          const newImages = records
+            .filter(
+              (item): item is StoredImage => item.type === 'image',
+            )
+            .map((image) => ({
+              ...image,
+              src: normalizeMediaSource(image.src),
+            }))
           const newBatches = records.filter(
             (item): item is GenerationBatch => item.type === 'generation-batch',
           )

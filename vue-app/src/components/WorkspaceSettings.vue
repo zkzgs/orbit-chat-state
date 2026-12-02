@@ -552,6 +552,20 @@ function onTabKey(event: KeyboardEvent) {
                 ></label
               >
             </div>
+            <label class="toggle-row">
+              <span
+                ><strong>返回 Base64 图片数据</strong>
+                <small
+                  >开启后在 OpenAI 兼容请求中附加 response_format:
+                  b64_json，让接口直接返回 Base64 图片编码而非 URL；并非所有服务商支持</small
+                ></span
+              >
+              <input
+                id="imageReturnBase64"
+                type="checkbox"
+                v-model="settings.draft.imageReturnBase64"
+              /><span class="toggle-ui"></span>
+            </label>
           </div>
           <div
             class="settings-section"

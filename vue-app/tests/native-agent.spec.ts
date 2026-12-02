@@ -302,7 +302,9 @@ for (const [version, url] of [
           '图片已经完成',
         )
         await expect(page.locator('.message.assistant')).toHaveCount(3)
-        expect(chats).toHaveLength(6)
+        await expect
+          .poll(() => chats.length, { timeout: 15000 })
+          .toBe(6)
         expect(
           chats[4].messages.filter((message: any) => message.role === 'tool'),
         ).toHaveLength(2)
@@ -342,8 +344,10 @@ for (const [version, url] of [
     })
     let polls = 0
     let body: any
+    let contentAuth = ''
     await page.route('https://native.test/**', async (route) => {
-      if (route.request().url().endsWith('/file.mp4')) {
+      if (route.request().url().endsWith('/content')) {
+        contentAuth = route.request().headers()['authorization'] || ''
         await route.fulfill({
           contentType: 'video/webm',
           body: Buffer.from(encoded, 'base64'),
@@ -358,7 +362,7 @@ for (const [version, url] of [
               ? { status: 'pending', progress: 50 }
               : {
                   status: 'done',
-                  video: { url: 'https://native.test/file.mp4', duration: 2 },
+                  video: { url: '/v1/videos/abc/content', duration: 2 },
                 },
         })
         return
@@ -385,6 +389,7 @@ for (const [version, url] of [
     })
     expect(body.duration).toBe(2)
     expect(polls).toBe(2)
+    expect(contentAuth).toBe('Bearer image-key')
     await page.locator('.history-image-button').click()
     const video = page.locator('#lightboxVideo')
     await expect(video).toBeVisible()

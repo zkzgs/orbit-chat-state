@@ -549,6 +549,38 @@ export function createImageStorage(options) {
     }
   }
 
+  // 视频取文件地址 `/videos/{id}/content` 需要鉴权, 不能直接塞给 <video>。
+  // 相对地址也要走这里, 交给 options.fetch 按接口根地址补全后再带 Key 拉取。
+  const requiresRemoteAuth = (value) =>
+    typeof value === 'string' &&
+    !isSource(value) &&
+    /\/videos\/[^/]+\/content(?:\?|$)/i.test(value)
+
+  function bindRemoteAuth(element, value, thumbnail) {
+    const binding = { value, thumbnail, visible: true, version: 0 }
+    bindings.set(element, binding)
+    const version = ++binding.version
+    options
+      .fetch(value)
+      .then((response) => {
+        if (!response.ok) throw new Error('媒体读取失败')
+        return response.blob()
+      })
+      .then((blob) => {
+        const url = URL.createObjectURL(blob)
+        if (binding.version !== version || !element.isConnected) {
+          URL.revokeObjectURL(url)
+          return
+        }
+        binding.release?.()
+        binding.release = () => URL.revokeObjectURL(url)
+        element.src = url
+      })
+      .catch(() => {
+        /* 鉴权拉取失败时保留占位, 下次绑定重试 */
+      })
+  }
+
   function bindImage(element, value, thumbnail = true) {
     const previous = bindings.get(element)
     if (previous && previous.value === value && previous.thumbnail === thumbnail)
@@ -559,6 +591,10 @@ export function createImageStorage(options) {
       return
     }
     if (!isSource(value)) {
+      if (requiresRemoteAuth(value)) {
+        bindRemoteAuth(element, value, thumbnail)
+        return
+      }
       if (element.getAttribute('src') !== value) element.src = value
       return
     }

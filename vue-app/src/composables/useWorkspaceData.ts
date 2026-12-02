@@ -52,21 +52,69 @@ const exportFilePrefixes: Record<DataScope, string> = {
   'image-config': 'orbit-image-config',
 }
 
-async function importedImagesPersisted(
+// 导入时遇到“声称有本地文件、实际取不到”的坏记录（例如生图/视频没下载成功），
+// 不再让整批导入失败：找出这些记录并跳过，同时清掉各处的引用。
+async function missingImportedAssetIds(
   images: { id: string; src?: string; hasBlob?: boolean; type?: string }[],
 ) {
+  const missing = new Set<string>()
   for (const image of images) {
     if (image.type && image.type !== 'image') continue
     const src = image.src || ''
-    const needsAsset =
-      image.hasBlob || src.startsWith('orbit-image:') || src.startsWith('data:')
-    if (!needsAsset) continue
-    const id = src.startsWith('orbit-image:')
-      ? src.slice('orbit-image:'.length)
-      : image.id
-    if (!(await imageStorage.hasAsset(id))) return false
+    // 内联 data: 会在保存时解码成文件，不算缺失。
+    if (src.startsWith('data:')) continue
+    let assetId = ''
+    if (src.startsWith('orbit-image:')) assetId = src.slice('orbit-image:'.length)
+    else if (image.hasBlob) assetId = image.id
+    if (!assetId) continue
+    if (!(await imageStorage.hasAsset(assetId))) missing.add(image.id)
   }
-  return true
+  return missing
+}
+
+function dropImagesFromWorkspace(
+  workspace: ReturnType<typeof useWorkspaceStore>,
+  ids: Set<string>,
+) {
+  if (!ids.size) return 0
+  const hadImages = new Map(
+    workspace.batches.map((batch) => [batch.id, batch.imageIds.length > 0]),
+  )
+  workspace.images = workspace.images.filter((image) => !ids.has(image.id))
+  workspace.batches = workspace.batches
+    .map((batch) => ({
+      ...batch,
+      imageIds: batch.imageIds.filter((id) => !ids.has(id)),
+      referenceImageIds: batch.referenceImageIds.filter((id) => !ids.has(id)),
+    }))
+    // 整批都指向缺失文件时, 连这条空历史一起移除。
+    .filter((batch) => !(hadImages.get(batch.id) && !batch.imageIds.length))
+  workspace.tasks = workspace.tasks.map((task) => ({
+    ...task,
+    referenceImageIds: task.referenceImageIds.filter((id) => !ids.has(id)),
+  }))
+  for (const conversation of workspace.state.conversations)
+    for (const message of conversation.messages) {
+      message.imageIds = message.imageIds.filter((id) => !ids.has(id))
+      if (message.mentionImageIds)
+        message.mentionImageIds = message.mentionImageIds.filter(
+          (id) => !ids.has(id),
+        )
+      for (const step of message.steps || [])
+        if (step.imageIds)
+          step.imageIds = step.imageIds.filter((id) => !ids.has(id))
+    }
+  for (const folder of workspace.favoriteFolders)
+    if (folder.coverImageId && ids.has(folder.coverImageId))
+      folder.coverImageId = null
+  for (const template of [
+    ...workspace.state.settings.imagePromptTemplates,
+    ...workspace.state.settings.imagePolishTemplates,
+  ])
+    template.referenceImageIds = template.referenceImageIds.filter(
+      (id) => !ids.has(id),
+    )
+  return ids.size
 }
 
 export function useWorkspaceData() {
@@ -503,22 +551,50 @@ export function useWorkspaceData() {
       }
       await workspace.collectUnusedImages()
       setImportProgress('正在写入本地缓存', 93, true)
-      if (!(await workspace.saveAllImages()))
-        throw new Error('图片未能写入本地缓存, 请重试导入')
       const importedIds = new Set(
         sourceImages.map((image) => remap([image.id])[0]).filter(Boolean),
       )
-      if (
-        !(await importedImagesPersisted(
+      const skipped = dropImagesFromWorkspace(
+        workspace,
+        await missingImportedAssetIds(
           workspace.images.filter((image) => importedIds.has(image.id)),
-        ))
+        ),
       )
+      // 备份里可能是相对取文件地址（/v1/videos/{id}/content），
+      // 导入时按接口根地址补全，避免本地打开时被解析成 file:///...。
+      const baseUrl = workspace.state.settings.imageBaseUrl
+      if (/^https?:\/\//i.test(baseUrl || '')) {
+        for (const image of workspace.images) {
+          if (
+            typeof image.src === 'string' &&
+            image.src.startsWith('/') &&
+            !image.src.startsWith('//')
+          ) {
+            try {
+              image.src = new URL(image.src, baseUrl).href
+            } catch {
+              /* 保留原地址 */
+            }
+          }
+        }
+      }
+      if (!(await workspace.saveAllImages()))
         throw new Error('图片未能写入本地缓存, 请重试导入')
+      // 全部写完后再次核对：还有声称有本地文件却没落盘的，不能算导入完成。
+      const unwritten = await missingImportedAssetIds(
+        workspace.images.filter((image) => importedIds.has(image.id)),
+      )
+      if (unwritten.size)
+        throw new Error(
+          `还有 ${unwritten.size} 条媒体未写入本地缓存, 请重试导入`,
+        )
       saveState(workspace.state)
       useSettingsStore().syncFromWorkspace()
       if (ui.polishOpen) usePromptTemplatesStore().syncPolishFromSettings()
       setImportProgress('导入完成', 100)
-      ui.notify(`工作区已${merge ? '合并导入' : '覆盖导入'}`)
+      ui.notify(
+        `工作区已${merge ? '合并导入' : '覆盖导入'}${skipped ? `，已跳过 ${skipped} 条文件缺失的记录` : ''}`,
+      )
     } catch (error) {
       ui.notify(errorMessage(error), 'error')
     } finally {

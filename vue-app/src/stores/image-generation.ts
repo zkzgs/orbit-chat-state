@@ -27,7 +27,11 @@ import {
   remapMentions,
   moveReference as reorderReference,
 } from '../utils/references'
-import { buildApiEndpoint, resourceFetch } from '../api/client'
+import {
+  buildApiEndpoint,
+  resourceFetch,
+  resolveMediaSource,
+} from '../api/client'
 import { readDataUrl } from '../utils/files'
 import { nativeMediaRequest, mediaAudit } from '../api/native-media.js'
 import {
@@ -163,8 +167,7 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
     Object.assign(workspace.state.settings.imageOptions, options, {
       reasoningEffort: config.reasoningEffort || 'auto',
     })
-    workspace.state.settings.imageProvider = config.provider || 'openai'
-    if (config.model) workspace.state.settings.imageModel = config.model
+    // 接口协议与模型沿用当前设置，复用配置只恢复提示词、参数和参考图。
     prompt.value = text
     references.value = workspace.messageImages(ids).map((image) => ({
       id: createId(),
@@ -373,6 +376,7 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
             ...imageRequestBody(
               config,
               imageRequestPrompt(config.submittedPrompt!, settings, config),
+              settings.imageReturnBase64,
             ),
             image: prepared.map((image) => image.submissionMeta),
           },
@@ -463,13 +467,30 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
       for (const image of images) {
         if (generation !== workspace.generation) return
         if (controller.signal.aborted) throw new Error('请求超时或已中断')
-        let source = image.src
+        let source = resolveMediaSource(image.src)
         if (/^https?:\/\//i.test(source)) {
-          const response = await resourceFetch(source, {
-            signal: controller.signal,
-          })
-          if (!response.ok) throw new Error(`图片下载失败: ${response.status}`)
-          source = await readDataUrl(await response.blob())
+          const requiresAuth =
+            settings.imageApiKey &&
+            ((image.responseMeta as Record<string, unknown> | undefined)
+              ?.requiresAuth === true ||
+              /\/videos\/[^/]+\/content(?:\?|$)/i.test(source))
+          try {
+            const response = await resourceFetch(source, {
+              signal: controller.signal,
+              ...(requiresAuth
+                ? {
+                    headers: {
+                      Authorization: `Bearer ${settings.imageApiKey}`,
+                    },
+                  }
+                : {}),
+            })
+            if (!response.ok) throw new Error(`图片下载失败: ${response.status}`)
+            source = await readDataUrl(await response.blob())
+          } catch (error) {
+            if (!requiresAuth) throw error
+            /* 需要鉴权的视频地址下载失败时保留临时地址，避免整次生成失败 */
+          }
         }
         if (generation !== workspace.generation) return
         if (controller.signal.aborted) throw new Error('请求超时或已中断')

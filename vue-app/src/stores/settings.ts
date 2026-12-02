@@ -118,7 +118,6 @@ export const useSettingsStore = defineStore('settings-form', () => {
   function providerEdited(value: typeof draft.imageProvider) {
     if (value === draft.imageProvider) return
     draft.imageProvider = value
-    clearConnectionModels('image')
   }
   function connectionEdited(
     kind: ApiKind,
@@ -315,7 +314,7 @@ export const useSettingsStore = defineStore('settings-form', () => {
         imageApiKey: profile.apiKey,
         imageModel: profile.model,
         imageCustomModels: profile.customModels || '',
-        imageProvider: profile.imageProvider || 'openai',
+        imageProvider: profile.imageProvider || draft.imageProvider || 'openai',
         imageCountMode: profile.countMode || 'parameter',
         imageBackgroundMode: profile.backgroundMode || 'parameter',
       })

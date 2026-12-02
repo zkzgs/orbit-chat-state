@@ -31,6 +31,21 @@ for (const url of ['/index.html', '/vue-app/dist/index.html']) {
         '[image 1] / [image 2]',
         refs,
       ).body
+      const grok = nativeMediaRequest(
+        settings,
+        {
+          provider: 'xai',
+          mediaType: 'image',
+          model: 'grok-imagine-image-2.0',
+          ratio: '1:1',
+          sizeMode: 'ratio',
+          resolution: '2K',
+          count: 1,
+          countMode: 'parameter',
+        },
+        'transform',
+        [{ data: 'data:image/png;base64,AAA' }],
+      ).body
       const original = setTimeout
       window.setTimeout = ((
         work: TimerHandler,
@@ -57,7 +72,7 @@ for (const url of ['/index.html', '/vue-app/dist/index.html']) {
                   : {
                       status: 'done',
                       video: {
-                        url: 'https://video.test/file.mp4',
+                        url: '/v1/videos/job/content',
                         duration: 6,
                       },
                     },
@@ -115,7 +130,7 @@ for (const url of ['/index.html', '/vue-app/dist/index.html']) {
       } catch {
         aborted = true
       }
-      return { body, image, success, phases, remotes, failure, aborted }
+      return { body, image, grok, success, phases, remotes, failure, aborted }
     })
     expect(result.body.reference_images).toHaveLength(2)
     expect(result.body).not.toHaveProperty('image')
@@ -123,6 +138,15 @@ for (const url of ['/index.html', '/vue-app/dist/index.html']) {
     expect(result.image.images).toHaveLength(2)
     expect(result.image.prompt).toBe('<IMAGE_0> / <IMAGE_1>')
     expect(result.image.resolution).toBe('2k')
+    expect(result.grok.image).toEqual({
+      type: 'image_url',
+      url: 'data:image/png;base64,AAA',
+    })
+    expect(result.grok.aspect_ratio).toBe('1:1')
+    expect(result.success.images[0].src).toBe(
+      'https://video.test/v1/videos/job/content',
+    )
+    expect(result.success.images[0].responseMeta.requiresAuth).toBe(true)
     expect(result.success.images[0].responseMeta.mediaType).toBe('video')
     expect(result.success.upstream.responses).toHaveLength(3)
     expect(result.remotes[0].requestId).toBe('job')

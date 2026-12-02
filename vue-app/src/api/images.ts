@@ -112,7 +112,11 @@ export function imageRequestPrompt(
         prompt
     : prompt
 }
-export function imageRequestBody(config: ImageConfig, prompt: string) {
+export function imageRequestBody(
+  config: ImageConfig,
+  prompt: string,
+  returnBase64 = false,
+) {
   const body: Record<string, string | number> = {
     model: config.model,
     prompt,
@@ -127,6 +131,7 @@ export function imageRequestBody(config: ImageConfig, prompt: string) {
     body.background = config.background
   if (config.format !== 'png') body.output_format = config.format
   if (['gif', 'svg'].includes(config.format)) body.response_format = 'url'
+  else if (returnBase64) body.response_format = 'b64_json'
   if (['jpeg', 'webp'].includes(config.format))
     body.output_compression = config.compression
   return body
@@ -180,7 +185,7 @@ export async function requestImages(
     settings.imageBaseUrl,
     isEdit ? '/images/edits' : '/images/generations',
   )
-  const body = imageRequestBody(config, requestPrompt)
+  const body = imageRequestBody(config, requestPrompt, settings.imageReturnBase64)
   const headers: Record<string, string> = {
     Authorization: `Bearer ${settings.imageApiKey}`,
   }

@@ -1086,6 +1086,11 @@ select:not(:disabled):hover { border-color: rgba(var(--interaction-rgb, 116, 212
   ) {
   color: var(--accent);
 }
+:root[data-theme='light'] .size-mode-tabs button.active {
+  background: #fff;
+  color: var(--accent);
+  box-shadow: 0 1px 2px rgba(24, 41, 64, 0.12);
+}
 :root[data-theme='light'] .conversation-item.active {
   background: var(--conversation-action-bg);
 }
@@ -1210,22 +1215,36 @@ select:not(:disabled):hover { border-color: rgba(var(--interaction-rgb, 116, 212
 .image-model-quick {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 8px;
   margin-bottom: 14px;
 }
 .image-model-quick .quick-setting {
   display: grid;
-  grid-template-columns: auto minmax(0, 190px);
-  max-width: 100%;
+  grid-template-columns: auto minmax(0, 1fr);
+  flex: 1 1 0;
+  max-width: 220px;
   min-width: 0;
 }
-.image-model-quick .quick-setting input {
+.image-model-quick .quick-setting input,
+.image-model-quick .quick-setting select {
   width: 100%;
 }
 .image-model-quick .model-input-host {
   min-width: 0;
+}
+.image-model-quick .quick-setting:has(#imageProviderQuick) {
+  flex: 0 0 auto;
+  max-width: none;
+  grid-template-columns: auto 150px;
+}
+.image-model-quick .quick-setting:has(#imageProviderQuick) .custom-select-host {
+  width: 150px;
+  flex: 0 0 150px;
+}
+.image-model-quick .quick-setting:has(#imageProviderQuick) .custom-select-trigger {
+  width: 150px;
 }
 
 .image-controls[hidden],
@@ -2119,7 +2138,7 @@ video[hidden] {
                 <div class="profile-manager image-prompt-template-manager"><label class="profile-select-label">关键词模板<select id="imagePromptTemplateSelect" aria-label="选择生图关键词模板"><option value="">临时关键词(未保存)</option></select></label><div class="profile-actions"><button class="secondary-button" id="saveImagePromptTemplate" type="button">另存为</button><button class="secondary-button" id="updateImagePromptTemplate" type="button" disabled>更新</button><button class="secondary-button profile-delete" id="deleteImagePromptTemplate" type="button" title="删除当前关键词模板" aria-label="删除当前关键词模板" disabled>×</button></div><small class="profile-help">模板保存关键词和生成参考图, 不保存尺寸, 质量等生成参数</small></div>
                 <div class="image-prompt-wrap"><textarea id="imagePrompt" rows="4" placeholder="例如: 雨后的上海街头, 霓虹倒影, 35mm 胶片质感, 电影感构图"></textarea><div class="image-prompt-mirror" id="imagePromptMirror" aria-hidden="true"></div><div class="image-mention-menu" id="imageMentionMenu" hidden></div></div>
                 <div class="reference-row"><div class="reference-upload-actions"><label class="reference-upload"><span>⊕</span> 添加参考图<input type="file" id="imageReferenceUpload" accept="image/png,image/jpeg,image/webp" multiple hidden></label><button class="reference-clear" id="clearImageReferences" type="button" disabled>清空</button></div><div class="reference-options"><span class="panel-label-hint" id="imageReferenceCount" hidden></span><div id="imageRequestType" class="image-request-toggle" role="radiogroup" aria-label="请求接口"><label><input type="radio" name="imageRequestType" value="generation" checked><span>生图</span></label><label><input type="radio" name="imageRequestType" value="edit"><span>改图</span></label></div></div></div>
-                <div class="image-reference-preview" id="imageReferencePreview" hidden></div><div class="image-model-quick"><label class="quick-setting"><span>模型</span><input id="imageModelQuick" type="text" aria-label="当前生图模型"></label></div><input type="file" id="imageReferenceReplaceUpload" accept="image/png,image/jpeg,image/webp" hidden>
+                <div class="image-reference-preview" id="imageReferencePreview" hidden></div><div class="image-model-quick"><label class="quick-setting"><span>模型</span><input id="imageModelQuick" type="text" aria-label="当前生图模型"></label><label class="quick-setting"><span>协议</span><select id="imageProviderQuick" aria-label="当前生图协议"><option value="openai">OpenAI 兼容</option><option value="xai">xAI / Grok</option><option value="gemini">Gemini</option></select></label></div><input type="file" id="imageReferenceReplaceUpload" accept="image/png,image/jpeg,image/webp" hidden>
 <div class="image-controls native-media-controls" id="nativeMediaControls" hidden>
 <label class="select-control" id="nativeMediaTypeControl"><span>类型</span><select id="mediaType"><option value="image">图片</option><option value="video">视频</option></select></label>
 <label class="select-control"><span>比例</span><select id="nativeRatio"><option value="auto">自动</option><option>1:1</option><option>16:9</option><option>9:16</option><option>4:3</option><option>3:4</option><option>3:2</option><option>2:3</option><option>21:9</option></select></label>
@@ -2298,6 +2317,7 @@ video[hidden] {
           <label class="field-label">接口地址<input id="imageBaseUrl" type="url" placeholder="https://api.openai.com/v1"><small class="field-help">填写 API 根地址, 系统会自动追加生图或改图请求路径</small></label>
           <div class="field-grid"><label class="field-label">API Key<div class="input-with-action"><input id="imageApiKey" type="password" placeholder="sk-..."><button class="show-key" data-target="imageApiKey" type="button">显示</button></div></label><label class="field-label">模型<input id="imageModel" list="imageModelOptions" type="text" placeholder="点击获取或手动输入模型"><datalist id="imageModelOptions"></datalist></label></div>
           <div class="field-grid"><label class="field-label">数量请求方式<select id="imageCountModeSetting"><option value="parameter">单次请求，使用 n 参数</option><option value="parallel">并发请求，每次 n=1</option></select><small class="field-help">官方标准是 n；并发是客户端策略，会把一批请求关联到同一条记录。</small></label><label class="field-label">透明背景实现<select id="imageBackgroundModeSetting"><option value="parameter">使用 background 参数</option><option value="prompt">兼容模式，仅提示透明</option></select><small class="field-help">优先使用 background 参数；兼容模式只为透明背景追加提示词，不会把“不透明”写进关键词。</small></label></div>
+          <label class="toggle-row"><span><strong>返回 Base64 图片数据</strong><small>开启后在 OpenAI 兼容请求中附加 response_format: b64_json，让接口直接返回 Base64 图片编码而非 URL；并非所有服务商支持</small></span><input id="imageReturnBase64" type="checkbox"><span class="toggle-ui"></span></label>
           <section class="configured-models" data-configured-models="image" aria-label="生图模型列表"></section>
         </div>
         <div class="settings-section" id="settings-panel-proxy" role="tabpanel" aria-labelledby="settings-tab-proxy" data-settings-panel="proxy" tabindex="0" hidden>
@@ -2647,6 +2667,7 @@ const defaultState = {
     imageOptions: { sizeMode: 'auto', resolution: '1K', ratio: 'auto', width: 1024, height: 1024, quality: 'auto', reasoningEffort: 'auto', format: 'png', compression: 0, background: 'auto', moderation: 'auto', count: 1 },
     imageCountMode: 'parameter',
     imageBackgroundMode: 'parameter',
+    imageReturnBase64: true,
     imagePreventPromptRewrite: true,
     persistInputContent: true,
     compressRequestImages: true,
@@ -3044,6 +3065,7 @@ function persist() {
   applyTheme();
   syncNativeMediaControls();
   if ($('#imageModelQuick')) $('#imageModelQuick').value = state.settings.imageModel;
+  if ($('#imageProviderQuick')) $('#imageProviderQuick').value = state.settings.imageProvider;
   $('#agentImageSettings').textContent = '生图参数' + (state.settings.imageAgentAutoParameters ? ' · AI' : '');
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -3512,6 +3534,31 @@ function nativeEndpoint(base, suffix, provider) {
   return url.href
 }
 
+// 不同中转站/供应商用不同字段返回任务 ID, 按可查询性排序取第一个。
+// 注意 request_id 可能只是请求追踪号, 放到最后, 避免拿它去查询导致 "Task not found"。
+function nativeTaskId(payload) {
+  if (!payload || typeof payload !== 'object') return ''
+  return (
+    payload.task_id ||
+    payload.id ||
+    payload.video?.id ||
+    payload.request_id ||
+    ''
+  )
+}
+
+// 提交响应里已经是最终结果时不再轮询。
+function nativeHasMediaResult(payload) {
+  if (!payload || typeof payload !== 'object') return false
+  if (payload.video?.url || payload.video?.id) return true
+  if (Array.isArray(payload.data) && payload.data.length) return true
+  if (Array.isArray(payload.candidates) && payload.candidates.length) return true
+  return false
+}
+
+const NATIVE_DONE = ['succeeded', 'completed', 'success', 'done']
+const NATIVE_FAILED = ['failed', 'expired', 'cancelled', 'canceled', 'error']
+
 function nativeMediaRequest(settings, config, prompt, references) {
   const provider = config.provider || settings.imageProvider
   const video = config.mediaType === 'video'
@@ -3550,7 +3597,7 @@ function nativeMediaRequest(settings, config, prompt, references) {
       (_, number) => `<IMAGE_${Number(number) - 1}>`,
     ),
   }
-  if (config.ratio && config.ratio !== 'auto' && references.length !== 1)
+  if (config.ratio && config.ratio !== 'auto')
     body.aspect_ratio = config.ratio
   if (video) {
     body.duration = config.videoDuration || 8
@@ -3563,9 +3610,13 @@ function nativeMediaRequest(settings, config, prompt, references) {
     body.response_format = 'b64_json'
     if (config.sizeMode !== 'auto' && config.resolution)
       body.resolution = config.resolution.toLowerCase()
-    if (references.length === 1) body.image = { url: references[0].data }
+    if (references.length === 1)
+      body.image = { type: 'image_url', url: references[0].data }
     else if (references.length)
-      body.images = references.map((item) => ({ url: item.data }))
+      body.images = references.map((item) => ({
+        type: 'image_url',
+        url: item.data,
+      }))
   }
   return {
     endpoint: nativeEndpoint(
@@ -3682,9 +3733,13 @@ async function requestNativeMedia(
     method: 'POST',
     body: JSON.stringify(request.body),
   })
-  if (payload.request_id) {
-    const id = payload.request_id
-    await onRemote?.({ requestId: id, response: events[events.length - 1] })
+  // 异步任务: 没直接拿到结果、且响应带任务 ID 时轮询状态。
+  let taskId = ''
+  if (!nativeHasMediaResult(payload) && config.mediaType === 'video')
+    taskId = nativeTaskId(payload)
+  if (taskId) {
+    await onRemote?.({ requestId: taskId, response: events[events.length - 1] })
+    let notFound = 0
     while (true) {
       onPhase?.('waiting')
       await new Promise((resolve, reject) => {
@@ -3702,21 +3757,36 @@ async function requestNativeMedia(
         }, 3000)
         signal.addEventListener('abort', abort, { once: true })
       })
-      payload = await send(
-        nativeEndpoint(
-          settings.imageBaseUrl,
-          `/${config.mediaType === 'video' ? 'videos' : 'images'}/${encodeURIComponent(id)}`,
-          provider,
-        ),
-        { method: 'GET' },
-      )
-      if (payload.status === 'failed' || payload.status === 'expired') {
-        const error = new Error(payload.error?.message || '上游生成失败')
+      let next
+      try {
+        next = await send(
+          nativeEndpoint(
+            settings.imageBaseUrl,
+            `/videos/${encodeURIComponent(taskId)}`,
+            provider,
+          ),
+          { method: 'GET' },
+        )
+      } catch (error) {
+        // 个别中转站在任务尚未落库时会短暂返回 404 / Task not found, 前几次继续等。
+        if (notFound < 3 && /not found|不存在|404/i.test(error.message)) {
+          notFound += 1
+          onPhase?.('waiting')
+          continue
+        }
+        throw error
+      }
+      payload = next
+      const status = String(payload.status || '').toLowerCase()
+      if (NATIVE_FAILED.includes(status)) {
+        const error = new Error(
+          payload.error?.message || payload.message || '上游生成失败',
+        )
         error.upstream = { responses: events }
         error.upstreamResponse = error.upstream
         throw error
       }
-      if (payload.status === 'done') break
+      if (NATIVE_DONE.includes(status) || nativeHasMediaResult(payload)) break
       onPhase?.(
         payload.progress == null
           ? 'waiting'
@@ -3743,14 +3813,51 @@ async function requestNativeMedia(
       }),
     )
   } else if (config.mediaType === 'video') {
-    images = payload.video?.url
+    // new-api/OpenAI 兼容常在顶层返回 url, xAI 原生在 video.url; 两者都兼容。
+    // 关键: 轮询型中转站完成时给的 video.url 常是另一个文件 id (/v1/videos/{file}/content),
+    // 用它下载会 404 "Task not found"; 正确地址是 result_url, 即 /v1/videos/{任务id}/content。
+    const rawUrl = payload.video?.url || payload.url || ''
+    const resolveUrl = (value) =>
+      /^https?:\/\//i.test(value) ? value : new URL(value, settings.imageBaseUrl).href
+    const relayFileUrl =
+      Boolean(taskId) && /^\/v1\/videos\/[^/]+\/content/i.test(rawUrl)
+    const fallbackId = taskId || payload.video?.id || payload.id || payload.task_id || ''
+    let contentUrl = ''
+    try {
+      if (rawUrl && !relayFileUrl) contentUrl = resolveUrl(rawUrl)
+      else if (fallbackId)
+        contentUrl = nativeEndpoint(
+          settings.imageBaseUrl,
+          `/videos/${encodeURIComponent(fallbackId)}/content`,
+          provider,
+        )
+      else if (rawUrl) contentUrl = resolveUrl(rawUrl)
+    } catch {
+      contentUrl = rawUrl
+    }
+    let sameOrigin = false
+    try {
+      sameOrigin =
+        Boolean(contentUrl) &&
+        new URL(contentUrl).origin === new URL(settings.imageBaseUrl).origin
+    } catch {
+      sameOrigin = false
+    }
+    // `/videos/{id}/content` 是带鉴权的取文件地址, 即使域名判断失败也要带 Key。
+    const contentEndpoint = /\/videos\/[^/]+\/content(?:\?|$)/i.test(contentUrl)
+    const requiresAuth = Boolean(contentUrl) && (contentEndpoint || sameOrigin)
+    images = contentUrl
       ? [
           {
-            src: payload.video.url,
+            src: contentUrl,
             responseMeta: {
               mediaType: 'video',
-              duration: payload.video.duration,
+              duration:
+                payload.video?.duration ??
+                payload.seconds ??
+                payload.metadata?.duration,
               output_format: 'mp4',
+              ...(requiresAuth ? { requiresAuth: true } : {}),
             },
           },
         ]
@@ -5633,6 +5740,38 @@ function createImageStorage(options) {
     }
   }
 
+  // 视频取文件地址 `/videos/{id}/content` 需要鉴权, 不能直接塞给 <video>。
+  // 相对地址也要走这里, 交给 options.fetch 按接口根地址补全后再带 Key 拉取。
+  const requiresRemoteAuth = (value) =>
+    typeof value === 'string' &&
+    !isSource(value) &&
+    /\/videos\/[^/]+\/content(?:\?|$)/i.test(value)
+
+  function bindRemoteAuth(element, value, thumbnail) {
+    const binding = { value, thumbnail, visible: true, version: 0 }
+    bindings.set(element, binding)
+    const version = ++binding.version
+    options
+      .fetch(value)
+      .then((response) => {
+        if (!response.ok) throw new Error('媒体读取失败')
+        return response.blob()
+      })
+      .then((blob) => {
+        const url = URL.createObjectURL(blob)
+        if (binding.version !== version || !element.isConnected) {
+          URL.revokeObjectURL(url)
+          return
+        }
+        binding.release?.()
+        binding.release = () => URL.revokeObjectURL(url)
+        element.src = url
+      })
+      .catch(() => {
+        /* 鉴权拉取失败时保留占位, 下次绑定重试 */
+      })
+  }
+
   function bindImage(element, value, thumbnail = true) {
     const previous = bindings.get(element)
     if (previous && previous.value === value && previous.thumbnail === thumbnail)
@@ -5643,6 +5782,10 @@ function createImageStorage(options) {
       return
     }
     if (!isSource(value)) {
+      if (requiresRemoteAuth(value)) {
+        bindRemoteAuth(element, value, thumbnail)
+        return
+      }
       if (element.getAttribute('src') !== value) element.src = value
       return
     }
@@ -5997,6 +6140,7 @@ async function loadImageHistory() {
   try {
     await imageStorage.readRecords((records) => {
       records.forEach((record) => storedImages.set(record.id, record));
+      normalizeStoredMediaSources();
       imageHistory = hydrateGenerationBatches([...storedImages.values()]);
       imageTasks = hydrateImageTasks([...storedImages.values()]);
       renderImageHistory(true);
@@ -9354,9 +9498,29 @@ async function apiFetch(endpoint, options = {}, proxyConfig = state.settings, on
   }
 }
 
+function withVideoContentAuth(source, options = {}) {
+  const key = state.settings.imageApiKey;
+  if (!key || !/\/videos\/[^/]+\/content(?:\?|$)/i.test(source)) return options;
+  const headers = new Headers(options.headers || {});
+  if (!headers.has('Authorization')) headers.set('Authorization', `Bearer ${key}`);
+  return { ...options, headers };
+}
+
+function resolveMediaSource(source) {
+  if (typeof source === 'string' && source.startsWith('/') && !source.startsWith('//')) {
+    const base = state.settings.imageBaseUrl;
+    if (/^https?:\/\//i.test(base || '')) {
+      try { return new URL(source, base).href; } catch { return source; }
+    }
+  }
+  return source;
+}
+
 function resourceFetch(source, options = {}) {
+  source = resolveMediaSource(source);
   if (imageStorage.isSource(source)) return imageStorage.readBlob(source).then((blob) => new Response(blob));
-  return state.settings.proxyEnabled && /^https?:\/\//i.test(source) ? apiFetch(source, options) : fetch(source, options);
+  const nextOptions = withVideoContentAuth(source, options);
+  return state.settings.proxyEnabled && /^https?:\/\//i.test(source) ? apiFetch(source, nextOptions) : fetch(source, nextOptions);
 }
 
 async function buildRequestMessages(conversationId, settings, contextMode) {
@@ -10117,6 +10281,7 @@ async function generateImage(options = {}) {
       if (config.background !== 'auto' && config.backgroundMode === 'parameter') request.background = config.background;
       if (config.format !== 'png') request.output_format = config.format;
       if (['gif', 'svg'].includes(config.format)) request.response_format = 'url';
+      else if (settings.imageReturnBase64) request.response_format = 'b64_json';
       if (config.compression !== 'auto' && ['jpeg', 'webp'].includes(config.format)) request.output_compression = Number(config.compression);
       request.moderation = config.moderation || 'auto';
       let fetchOptions;
@@ -10307,8 +10472,10 @@ async function prepareRequestImages(references, enabled, limitMb, onProgress, in
 async function saveGeneratedImage(record, generationToken = localDataGeneration, requestOptions = {}) {
   if (generationToken !== localDataGeneration) return record;
   let storedRecord = record;
-  if (!record.src.startsWith('data:')) {
-    try { storedRecord = { ...record, src: await downloadImageAsDataUrl(record.src, requestOptions) }; } catch (error) { if (requestOptions.signal?.aborted) throw error; /* 保留临时地址 */ }
+  const resolvedSrc = resolveMediaSource(record.src);
+  if (resolvedSrc !== record.src) storedRecord = { ...record, src: resolvedSrc };
+  if (!storedRecord.src.startsWith('data:')) {
+    try { storedRecord = { ...storedRecord, src: await downloadImageAsDataUrl(storedRecord.src, { ...requestOptions, auth: storedRecord.responseMeta?.requiresAuth || /\/videos\/[^/]+\/content(?:\?|$)/i.test(storedRecord.src) }) }; } catch (error) { if (requestOptions.signal?.aborted) throw error; /* 保留临时地址 */ }
   }
   if (generationToken !== localDataGeneration) return record;
   try { storedRecord = { ...storedRecord, ...(await readImageDetails(storedRecord.src)) }; } catch { }
@@ -10435,8 +10602,11 @@ function stripImageAuditMetadata(metadata = {}) {
   return displayMetadata;
 }
 
-async function downloadImageAsDataUrl(src, { signal, settings = state.settings } = {}) {
-  const response = imageStorage.isSource(src) ? await resourceFetch(src) : settings.proxyEnabled ? await apiFetch(src, { signal }, settings) : await fetch(src, { signal });
+async function downloadImageAsDataUrl(src, { signal, settings = state.settings, auth = false } = {}) {
+  src = resolveMediaSource(src);
+  const headers = auth && settings.imageApiKey ? { Authorization: `Bearer ${settings.imageApiKey}` } : undefined;
+  const requestOptions = { signal, ...(headers ? { headers } : {}) };
+  const response = imageStorage.isSource(src) ? await resourceFetch(src) : settings.proxyEnabled ? await apiFetch(src, requestOptions, settings) : await fetch(src, requestOptions);
   if (!response.ok) throw new Error('无法下载图片');
   const blob = await response.blob();
   try {
@@ -12095,7 +12265,7 @@ function setConnectionProfileFields(kind, profile) {
     return;
   }
   $('#imageBaseUrl').value = profile.baseUrl || '';
-  $('#imageProvider').value = profile.imageProvider || 'openai';
+  $('#imageProvider').value = profile.imageProvider || $('#imageProvider').value || 'openai';
   $('#imageApiKey').value = profile.apiKey || '';
   $('#imageModel').value = profile.model || '';
   $('#imageCountModeSetting').value = profile.countMode || 'parameter';
@@ -12119,7 +12289,7 @@ function applyConnectionProfileToSettings(kind, profile) {
     state.settings.imageBaseUrl = profile.baseUrl || '';
     state.settings.imageApiKey = profile.apiKey || '';
     state.settings.imageModel = profile.model || '';
-    state.settings.imageProvider = profile.imageProvider || 'openai';
+    state.settings.imageProvider = profile.imageProvider || state.settings.imageProvider || 'openai';
     state.settings.imageOptions = { ...state.settings.imageOptions, model: state.settings.imageModel };
     state.settings.imageCountMode = profile.countMode || 'parameter';
     state.settings.imageBackgroundMode = profile.backgroundMode || 'parameter';
@@ -12372,6 +12542,7 @@ function fillSettingsForm() {
   $('#imageModel').value = state.settings.imageModel;
   $('#imageCountModeSetting').value = state.settings.imageCountMode || 'parameter';
   $('#imageBackgroundModeSetting').value = state.settings.imageBackgroundMode || 'parameter';
+  $('#imageReturnBase64').checked = Boolean(state.settings.imageReturnBase64);
   $('#imagePreventPromptRewrite').checked = Boolean(state.settings.imagePreventPromptRewrite);
   $('#compressRequestImages').checked = state.settings.compressRequestImages;
   $('#requestImageCompressionLimit').value = state.settings.requestImageCompressionLimitMb;
@@ -12475,7 +12646,7 @@ function saveSettings() {
     showErrorToast('代理地址尚未通过连接测试');
     return;
   }
-  state.settings = { theme: $('#themeSetting').value, imageProvider: $('#imageProvider').value, chatImageTools: Boolean(state.settings.chatImageTools), imageAgentInstruction: $('#imageAgentInstruction').value.trim(), imageAgentPreview: $('#imageAgentPreview').checked, imageAgentAutoParameters: $('#imageAgentAutoParameters').checked, chatHistoryImages: $('#chatHistoryImages').value, conversationSort: $('#conversationSort').value, chatImagePreview: $('#chatImagePreview').checked, chatSendReasoning: $('#chatSendReasoning').checked, imageAgentRetryErrors: $('#imageAgentRetryErrors').checked, imageAgentRetryMismatch: $('#imageAgentRetryMismatch').checked, imageAgentErrorRetryLimit, imageAgentMismatchRetryLimit, chatApiFormat: $('#chatApiFormat').value, chatBaseUrl: $('#chatBaseUrl').value.trim(), chatApiKey: $('#chatApiKey').value.trim(), chatModel: $('#chatModel').value.trim(), imageBaseUrl: $('#imageBaseUrl').value.trim(), imageApiKey: $('#imageApiKey').value.trim(), imageModel, imageOptions: { ...state.settings.imageOptions, model: imageModel, countMode: imageCountMode, backgroundMode: imageBackgroundMode }, imageCountMode, imageBackgroundMode, imagePreventPromptRewrite: $('#imagePreventPromptRewrite').checked, persistInputContent: $('#persistInputContent').checked, compressRequestImages, requestImageCompressionLimitMb, systemPrompt: $('#systemPrompt').value.trim(), reasoningEffort: $('#reasoningEffort').value, chatWebSearch: Boolean(state.settings.chatWebSearch), chatWebSearchMode: state.settings.chatWebSearchMode, chatStream: Boolean(state.settings.chatStream), imagePolishSystemPrompt: $('#imagePolishSystemPrompt').value.trim(), imagePolishInstruction: state.settings.imagePolishInstruction, imagePromptTemplates: getImagePromptTemplates(), activeImagePromptTemplateId: state.settings.activeImagePromptTemplateId || '', imagePolishTemplates: getPolishTemplates(), activeImagePolishTemplateId: state.settings.activeImagePolishTemplateId || '', proxyUrl, proxyEnabled, imagePrivacyEnabled: $('#imagePrivacyEnabled').checked, imagePrivacyMode: $('#imagePrivacyMode').value, demoMode: $('#demoMode').checked, deleteRetriedRecordOnSuccess: $('#deleteRetriedRecordOnSuccess').checked, clearInputAfterSubmit: $('#clearInputAfterSubmit').checked, alwaysShowRetryButton: $('#alwaysShowRetryButton').checked };
+  state.settings = { theme: $('#themeSetting').value, imageProvider: $('#imageProvider').value, chatImageTools: Boolean(state.settings.chatImageTools), imageAgentInstruction: $('#imageAgentInstruction').value.trim(), imageAgentPreview: $('#imageAgentPreview').checked, imageAgentAutoParameters: $('#imageAgentAutoParameters').checked, chatHistoryImages: $('#chatHistoryImages').value, conversationSort: $('#conversationSort').value, chatImagePreview: $('#chatImagePreview').checked, chatSendReasoning: $('#chatSendReasoning').checked, imageAgentRetryErrors: $('#imageAgentRetryErrors').checked, imageAgentRetryMismatch: $('#imageAgentRetryMismatch').checked, imageAgentErrorRetryLimit, imageAgentMismatchRetryLimit, chatApiFormat: $('#chatApiFormat').value, chatBaseUrl: $('#chatBaseUrl').value.trim(), chatApiKey: $('#chatApiKey').value.trim(), chatModel: $('#chatModel').value.trim(), imageBaseUrl: $('#imageBaseUrl').value.trim(), imageApiKey: $('#imageApiKey').value.trim(), imageModel, imageOptions: { ...state.settings.imageOptions, model: imageModel, countMode: imageCountMode, backgroundMode: imageBackgroundMode }, imageCountMode, imageBackgroundMode, imageReturnBase64: $('#imageReturnBase64').checked, imagePreventPromptRewrite: $('#imagePreventPromptRewrite').checked, persistInputContent: $('#persistInputContent').checked, compressRequestImages, requestImageCompressionLimitMb, systemPrompt: $('#systemPrompt').value.trim(), reasoningEffort: $('#reasoningEffort').value, chatWebSearch: Boolean(state.settings.chatWebSearch), chatWebSearchMode: state.settings.chatWebSearchMode, chatStream: Boolean(state.settings.chatStream), imagePolishSystemPrompt: $('#imagePolishSystemPrompt').value.trim(), imagePolishInstruction: state.settings.imagePolishInstruction, imagePromptTemplates: getImagePromptTemplates(), activeImagePromptTemplateId: state.settings.activeImagePromptTemplateId || '', imagePolishTemplates: getPolishTemplates(), activeImagePolishTemplateId: state.settings.activeImagePolishTemplateId || '', proxyUrl, proxyEnabled, imagePrivacyEnabled: $('#imagePrivacyEnabled').checked, imagePrivacyMode: $('#imagePrivacyMode').value, demoMode: $('#demoMode').checked, deleteRetriedRecordOnSuccess: $('#deleteRetriedRecordOnSuccess').checked, clearInputAfterSubmit: $('#clearInputAfterSubmit').checked, alwaysShowRetryButton: $('#alwaysShowRetryButton').checked };
   for (const kind of ['chat', 'image']) {
     state.settings[`${kind}CustomModels`] = $(`#${kind}CustomModels`).value.trim();
     state.settings[`${kind}FetchedModels`] = [...modelCatalog[kind]];
@@ -12724,16 +12895,50 @@ async function replaceStoredImages(records) {
   imageTasks = hydrateImageTasks(saved, false);
 }
 
-async function importedImagesPersisted(images) {
+async function missingImportedAssetIds(images) {
+  const missing = new Set();
   for (const image of images) {
     if (image.type && image.type !== 'image') continue;
     const src = image.src || '';
-    const needsAsset = image.hasBlob || src.startsWith('orbit-image:') || src.startsWith('data:');
-    if (!needsAsset) continue;
-    const id = src.startsWith('orbit-image:') ? src.slice('orbit-image:'.length) : image.id;
-    if (!(await imageStorage.hasAsset(id))) return false;
+    // 内联 data: 会在保存时解码成文件, 不算缺失。
+    if (src.startsWith('data:')) continue;
+    let assetId = '';
+    if (src.startsWith('orbit-image:')) assetId = src.slice('orbit-image:'.length);
+    else if (image.hasBlob) assetId = image.id;
+    if (!assetId) continue;
+    if (!(await imageStorage.hasAsset(assetId))) missing.add(image.id);
   }
-  return true;
+  return missing;
+}
+
+// 导入时遇到“声称有本地文件、实际取不到”的坏记录（例如生图/视频没下载成功），
+// 不再让整批导入失败：跳过这些记录, 并清掉各处的引用。
+function dropMissingImages(ids) {
+  if (!ids || !ids.size) return 0;
+  const hadImages = new Map(imageHistory.map((batch) => [batch.id, (batch.imageIds || []).length > 0]));
+  ids.forEach((id) => storedImages.delete(id));
+  imageHistory = imageHistory
+    .map((batch) => ({
+      ...batch,
+      imageIds: (batch.imageIds || []).filter((id) => !ids.has(id)),
+      referenceImageIds: (batch.referenceImageIds || []).filter((id) => !ids.has(id)),
+    }))
+    // 整批都指向缺失文件时, 连这条空历史一起移除。
+    .filter((batch) => !(hadImages.get(batch.id) && !batch.imageIds.length));
+  imageTasks = imageTasks.map((task) => ({
+    ...task,
+    referenceImageIds: (task.referenceImageIds || []).filter((id) => !ids.has(id)),
+  }));
+  state.conversations.forEach((conversation) => conversation.messages.forEach((message) => {
+    message.imageIds = (message.imageIds || []).filter((id) => !ids.has(id));
+    if (Array.isArray(message.mentionImageIds)) message.mentionImageIds = message.mentionImageIds.filter((id) => !ids.has(id));
+    (message.steps || []).forEach((step) => { if (Array.isArray(step.imageIds)) step.imageIds = step.imageIds.filter((id) => !ids.has(id)); });
+  }));
+  favoriteFolders.forEach((folder) => { if (folder.coverImageId && ids.has(folder.coverImageId)) folder.coverImageId = null; });
+  [...(state.settings.imagePromptTemplates || []), ...(state.settings.imagePolishTemplates || [])].forEach((template) => {
+    if (Array.isArray(template.referenceImageIds)) template.referenceImageIds = template.referenceImageIds.filter((id) => !ids.has(id));
+  });
+  return ids.size;
 }
 
 async function persistImageStore() {
@@ -12744,6 +12949,23 @@ async function persistImageStore() {
     // 当前环境禁用 IndexedDB 时, 保留内存中的工作区状态
     return false;
   }
+}
+
+// 相对取文件地址 (/v1/videos/{id}/content) 按接口根地址补全,
+// 避免本地打开时被浏览器解析成 file:///...。
+function normalizeStoredMediaSources() {
+  const base = state.settings.imageBaseUrl;
+  if (!/^https?:\/\//i.test(base || '')) return;
+  for (const [id, record] of storedImages) {
+    if (record.type !== 'image' || typeof record.src !== 'string') continue;
+    if (!record.src.startsWith('/') || record.src.startsWith('//')) continue;
+    try { storedImages.set(id, { ...record, src: new URL(record.src, base).href }); } catch { }
+  }
+}
+
+// 写入后再核对：声称有本地文件却没落盘的记录不能算导入完成。
+async function unwrittenImportedAssets(importedIds) {
+  return missingImportedAssetIds([...storedImages.values()].filter((record) => record.type === 'image' && importedIds.has(record.id)));
 }
 
 async function mergeImageResources(baseRecords, sourceRecords, onProgress, protectedIds = new Set()) {
@@ -13108,12 +13330,18 @@ async function importWorkspace(file) {
         storedImages = mergedImages.records;
         updateImportProgress('正在写入本地缓存', 93, true);
         await removeUnreferencedImages();
-        if (!(await persistImageStore()) || !(await importedImagesPersisted(sourceImages.map((image) => mergedImages.records.get(mergedImages.idMap.get(image.id) || image.id)).filter(Boolean)))) throw new Error('图片未能写入本地缓存, 请重试导入');
+        const importedImgs = sourceImages.map((image) => mergedImages.records.get(mergedImages.idMap.get(image.id) || image.id)).filter(Boolean);
+        const importedIds = new Set(importedImgs.map((image) => image.id));
+        const skipped = dropMissingImages(await missingImportedAssetIds(importedImgs));
+        normalizeStoredMediaSources();
+        if (!(await persistImageStore())) throw new Error('图片未能写入本地缓存, 请重试导入');
+        const unwritten = await unwrittenImportedAssets(importedIds);
+        if (unwritten.size) throw new Error(`还有 ${unwritten.size} 条媒体未写入本地缓存, 请重试导入`);
         persist();
         render();
         refreshOpenSettingsAfterImport();
         updateImportProgress('导入完成', 100);
-        showToast('配置已导入');
+        showToast('配置已导入' + (skipped ? `，已跳过 ${skipped} 条文件缺失的记录` : ''));
         return;
       }
     }
@@ -13151,14 +13379,20 @@ async function importWorkspace(file) {
     ensureActiveConversation();
     updateImportProgress('正在写入本地缓存', 93, true);
     await removeUnreferencedImages();
-    if (!(await persistImageStore()) || !(await importedImagesPersisted(sourceImages.map((image) => mergedImages.records.get(mergedImages.idMap.get(image.id) || image.id)).filter(Boolean)))) throw new Error('图片未能写入本地缓存, 请重试导入');
+    const importedImgs = sourceImages.map((image) => mergedImages.records.get(mergedImages.idMap.get(image.id) || image.id)).filter(Boolean);
+    const importedIds = new Set(importedImgs.map((image) => image.id));
+    const skipped = dropMissingImages(await missingImportedAssetIds(importedImgs));
+    normalizeStoredMediaSources();
+    if (!(await persistImageStore())) throw new Error('图片未能写入本地缓存, 请重试导入');
+    const unwritten = await unwrittenImportedAssets(importedIds);
+    if (unwritten.size) throw new Error(`还有 ${unwritten.size} 条媒体未写入本地缓存, 请重试导入`);
     persist();
     render();
     renderImageHistory();
     renderMessages();
     refreshOpenSettingsAfterImport();
     updateImportProgress('导入完成', 100);
-    showToast(`${getExportScopeLabel(scope)}已${merge ? '合并导入' : '覆盖导入'}`);
+    showToast(`${getExportScopeLabel(scope)}已${merge ? '合并导入' : '覆盖导入'}` + (skipped ? `，已跳过 ${skipped} 条文件缺失的记录` : ''));
   } catch (error) {
     showErrorToast(error.message || '导入失败, 请选择有效的 ZIP 或 JSON 备份');
   } finally {
@@ -13527,14 +13761,17 @@ function bindEvents() {
   enhanceModelInput($('#chatModel'), 'chat');
   for (const kind of ['chat', 'image']) $(`#${kind}Model`).placeholder = '选择或输入默认模型';
   $('#imageProvider').addEventListener('change', () => {
-    modelRevision.image++;
-    $('#imageModel').value = '';
-    modelCatalog.image = [];
-    modelStatus.image = '';
-    $('[data-configured-models="image"]').resetPicker();
-    $('[data-configured-models="image"]').refreshSource();
-    setConfiguredModels('image', []);
-    ensureModels('image');
+    state.settings.imageProvider = $('#imageProvider').value;
+    if ($('#imageProviderQuick')) $('#imageProviderQuick').value = state.settings.imageProvider;
+    syncNativeMediaControls();
+    persist();
+  });
+  if ($('#imageProviderQuick')) $('#imageProviderQuick').addEventListener('change', () => {
+    state.settings.imageProvider = $('#imageProviderQuick').value;
+    $('#imageProvider').value = state.settings.imageProvider;
+    syncCustomSelects();
+    syncNativeMediaControls();
+    persist();
   });
   enhanceModelInput($('#chatModelQuick'), 'chat');
   enhanceModelInput($('#imageModel'), 'image');
