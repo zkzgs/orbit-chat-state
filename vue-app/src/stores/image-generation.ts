@@ -565,9 +565,9 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
             })
             if (!response.ok) throw new Error(`图片下载失败: ${response.status}`)
             source = await readDataUrl(await response.blob())
-          } catch (error) {
-            if (!requiresAuth) throw error
-            /* 需要鉴权的视频地址下载失败时保留临时地址，避免整次生成失败 */
+          } catch {
+            // 下载失败时保留上游地址, 避免因为一张图无法转存就让整次生成失败。
+            if (controller.signal.aborted) throw new Error('请求超时或已中断')
           }
         }
         if (generation !== workspace.generation) return
