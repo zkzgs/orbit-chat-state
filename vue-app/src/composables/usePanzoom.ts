@@ -175,6 +175,7 @@ export function usePanzoom(
     document.removeEventListener('pointermove', pointerMove)
     document.removeEventListener('pointerup', pointerUp)
     document.removeEventListener('pointercancel', pointerUp)
+    const element = boundImage
     boundWrap = null
     pointers.clear()
     pinch = null
@@ -185,6 +186,16 @@ export function usePanzoom(
     pan.value = { x: 0, y: 0 }
     isRecentering = false
     wrap.value?.classList.remove('is-zoomed', 'is-dragging')
+    if (element) {
+      // Panzoom 在 requestAnimationFrame 里写 transform, 关闭预览时若只销毁实例,
+      // 复用的 <img> 会留下上一次的缩放。下一次打开在图片未加载前会先显示成一个
+      // 放大的空白层, 看起来像详情灯箱没有打开。这里立即复位, 并再等一帧覆盖
+      // 掉销毁前已排队的写入。
+      element.style.transform = 'none'
+      requestAnimationFrame(() => {
+        if (!panzoom) element.style.transform = 'none'
+      })
+    }
   }
   async function initialize() {
     destroy()

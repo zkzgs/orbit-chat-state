@@ -82,6 +82,9 @@ export const useInterfaceStore = defineStore('interface', () => {
     index = 0,
     imageId = '',
   ) {
+    // 详情灯箱 z-index 低于图片预览, 预览开着时打开详情会藏在预览后面。
+    // 打开详情一律先收起预览, 保证用户看到的是详情本身。
+    viewer.open = false
     Object.assign(details, {
       open: true,
       batchId: batch?.id || '',

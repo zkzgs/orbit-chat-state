@@ -613,6 +613,11 @@ export async function runImageAgent(options) {
   messages[0].content += autoParameters
     ? `\n当前默认生图模型为 ${options.settings.imageModel}。根据用户要求选择每次 image_options, model 只能从用户可用模型列表中选, 重试时也可修正参数。接口、数量提交策略、背景实现策略和请求图片压缩由客户端控制。`
     : '\n生图参数沿用用户的生图工作区配置, 不要自行设置 image_options。'
+  messages[0].content +=
+    '\n用户一次要求多张图片时, 在同一条回复里返回全部互相独立的 generate_image 调用, 客户端会并发执行; 不要等上一张生成完再调用下一张。' +
+    (autoParameters
+      ? '同一提示词要多张时也可以在一次调用里用 image_options.count。'
+      : '')
   let used = 0
   const steps = []
   const sources = []
@@ -701,14 +706,39 @@ export async function runImageAgent(options) {
       ...(result.reasoning ? { reasoning_content: result.reasoning } : {}),
       tool_calls: result.tool_calls,
     }
-    const results = []
-    const previewIds = []
+    const calls = result.tool_calls
+    const results = new Array(calls.length)
+    const outputs = new Array(calls.length)
+    const retryIds = new Array(calls.length)
+    const previews = new Array(calls.length)
     messages.push(assistant)
-    for (const call of result.tool_calls) {
+    if (calls.length > 1) {
+      let prompt = ''
+      try {
+        prompt = JSON.parse(calls[0].function.arguments).prompt || ''
+      } catch {}
+      options.onStatus?.({
+        status: `正在并行处理 ${calls.length} 个图片任务`,
+        prompt,
+      })
+    }
+    // 同一条回复里互不依赖的生图调用并发执行, 重试在其后按顺序处理。
+    let done = 0
+    let saveChain = Promise.resolve()
+    const saveRound = () => {
+      const completed = results.filter(Boolean)
+      saveChain = saveChain.then(() =>
+        options.onRound({ assistant, results: [...completed] }),
+      )
+      return saveChain
+    }
+    const runCall = async (callIndex) => {
+      const call = calls[callIndex]
       let output
       let retryId
       let retryKind
       let started = false
+      let waiting
       const isRetry = call.function?.name === 'retry_image'
       try {
         if (
@@ -760,13 +790,14 @@ export async function runImageAgent(options) {
         const attempt = { ids, hasImages: false }
         retryId = isRetry ? args.tool_call_id : call.id
         attempts.set(retryId, attempt)
-        options.onStatus?.({
-          status: retryKind
-            ? `正在重试图片 (${retries[retryKind]}/${currentRetryLimit(retryKind)})`
-            : '正在生成图片',
-          prompt: args.prompt,
-        })
-        const waiting = {
+        if (calls.length === 1)
+          options.onStatus?.({
+            status: retryKind
+              ? `正在重试图片 (${retries[retryKind]}/${currentRetryLimit(retryKind)})`
+              : '正在生成图片',
+            prompt: args.prompt,
+          })
+        waiting = {
           type: 'waiting',
           name: call.function.name,
           retry: isRetry,
@@ -784,7 +815,7 @@ export async function runImageAgent(options) {
         attempt.hasImages = Boolean(output.imageIds?.length)
         for (const id of output.imageIds || []) available.add(id)
         if (options.settings.imageAgentPreview)
-          previewIds.push(...(output.imageIds || []))
+          previews[callIndex] = output.imageIds || []
         steps.push({
           type: 'image',
           imageIds: output.imageIds || [],
@@ -793,12 +824,18 @@ export async function runImageAgent(options) {
           toolCallId: call.id,
         })
         emitSteps()
-        options.onStatus?.({
-          status: attempt.hasImages
-            ? '图片已生成, 正在整理回复'
-            : '图片生成失败, 正在等待对话模型',
-          prompt: '',
-        })
+        if (calls.length > 1)
+          options.onStatus?.({
+            status: `已完成 ${++done}/${calls.length} 个图片任务`,
+            prompt: '',
+          })
+        else
+          options.onStatus?.({
+            status: attempt.hasImages
+              ? '图片已生成, 正在整理回复'
+              : '图片生成失败, 正在等待对话模型',
+            prompt: '',
+          })
       } catch (error) {
         if (options.signal.aborted) throw options.signal.reason
         output = { status: 'error', error: error.message, imageIds: [] }
@@ -807,8 +844,8 @@ export async function runImageAgent(options) {
           notRun.add(call.id)
           output.error += '。' + notRunHint
         }
+        if (waiting && !waiting.endedAt) waiting.endedAt = Date.now()
         const last = steps[steps.length - 1]
-        if (last?.type === 'waiting' && !last.endedAt) last.endedAt = Date.now()
         if (last?.type !== 'image' || last.toolCallId !== call.id)
           steps.push({
             type: 'image',
@@ -824,22 +861,35 @@ export async function runImageAgent(options) {
         tool_call_id: call.id,
         content: JSON.stringify(output),
       }
-      results.push(tool)
-      // 重试句柄只在本轮请求里提供, 不写入保存的工具结果。
+      outputs[callIndex] = output
+      retryIds[callIndex] = retryId
+      results[callIndex] = tool
+      // 每次工具完成即保存, 后续对话失败也不会丢失已生成的图片。
+      await saveRound()
+    }
+    const concurrent = []
+    const sequential = []
+    for (const [callIndex, call] of calls.entries())
+      if (call.function?.name === 'retry_image') sequential.push(callIndex)
+      else concurrent.push(callIndex)
+    await Promise.all(concurrent.map(runCall))
+    for (const callIndex of sequential) await runCall(callIndex)
+    // 工具结果按调用顺序写回对话, 附带仅本次流程有效的重试句柄。
+    for (const [callIndex, call] of calls.entries()) {
+      const tool = results[callIndex]
       messages.push(
-        allowRetry && retryId
+        allowRetry && retryIds[callIndex]
           ? {
               ...tool,
               content: JSON.stringify({
-                ...output,
-                retry_tool_call_id: retryId,
+                ...outputs[callIndex],
+                retry_tool_call_id: retryIds[callIndex],
               }),
             }
           : tool,
       )
-      // 每次工具完成即保存, 后续对话失败也不会丢失已生成的图片。
-      await options.onRound({ assistant, results: [...results] })
     }
+    const previewIds = previews.flatMap((item) => item || [])
     if (previewIds.length) {
       const content = []
       for (const id of new Set(previewIds)) {
