@@ -349,6 +349,22 @@ export function createImageStorage(options) {
     }
   }
 
+  function canvasBlob(canvas, type = 'image/webp', quality = 0.8) {
+    return new Promise((resolve, reject) => {
+      const attempt = (mime, fallback) =>
+        canvas.toBlob(
+          (result) => {
+            if (result) resolve(result)
+            else if (fallback) attempt(fallback, '')
+            else reject(new Error('缩略图生成失败'))
+          },
+          mime,
+          quality,
+        )
+      attempt(type, type === 'image/webp' ? 'image/png' : '')
+    })
+  }
+
   async function createThumbnail(blob) {
     if (blob.type.startsWith('video/')) return videoFrame(blob, true)
     try {
@@ -369,14 +385,7 @@ export function createImageStorage(options) {
         canvas
           .getContext('2d')
           .drawImage(image, 0, 0, canvas.width, canvas.height)
-        return await new Promise((resolve, reject) =>
-          canvas.toBlob(
-            (result) =>
-              result ? resolve(result) : reject(new Error('缩略图生成失败')),
-            'image/webp',
-            0.8,
-          ),
-        )
+        return await canvasBlob(canvas)
       } finally {
         URL.revokeObjectURL(url)
       }
@@ -404,12 +413,38 @@ export function createImageStorage(options) {
     const video = document.createElement('video')
     const url = URL.createObjectURL(blob)
     video.muted = true
+    video.playsInline = true
+    video.setAttribute('playsinline', '')
+    video.setAttribute('webkit-playsinline', '')
     video.preload = 'auto'
     video.src = url
+    // iOS 只为挂在文档里的 video 解码画面; 取帧后立即移除。
+    video.style.cssText =
+      'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none'
+    document.body.appendChild(video)
     try {
       await new Promise((resolve, reject) => {
         const timer = setTimeout(() => reject(new Error('视频读取超时')), 15000)
         video.onloadeddata = () => {
+          if (thumbnail) {
+            const target =
+              Number.isFinite(video.duration) && video.duration > 0.2
+                ? Math.min(0.2, video.duration * 0.1)
+                : 0.2
+            const finish = () => {
+              clearTimeout(timer)
+              clearTimeout(seekFallback)
+              resolve()
+            }
+            const seekFallback = setTimeout(finish, 3000)
+            video.onseeked = finish
+            try {
+              video.currentTime = target
+            } catch {
+              finish()
+            }
+            return
+          }
           clearTimeout(timer)
           resolve()
         }
@@ -427,6 +462,18 @@ export function createImageStorage(options) {
           format: blob.type.split('/')[1],
           detectedFormat: blob.type.split('/')[1],
         }
+      // 个别浏览器在 loadeddata/seeked 后首帧仍未合成到画布, 等一帧再取图。
+      await new Promise((resolve) => {
+        if (!video.requestVideoFrameCallback) {
+          resolve()
+          return
+        }
+        const timer = setTimeout(resolve, 1000)
+        video.requestVideoFrameCallback(() => {
+          clearTimeout(timer)
+          resolve()
+        })
+      })
       const scale = Math.min(
         1,
         640 / Math.max(video.videoWidth, video.videoHeight),
@@ -437,18 +484,12 @@ export function createImageStorage(options) {
       canvas
         .getContext('2d')
         .drawImage(video, 0, 0, canvas.width, canvas.height)
-      return await new Promise((resolve, reject) =>
-        canvas.toBlob(
-          (result) =>
-            result ? resolve(result) : reject(new Error('视频封面生成失败')),
-          'image/webp',
-          0.8,
-        ),
-      )
+      return await canvasBlob(canvas)
     } finally {
       video.pause()
       video.removeAttribute('src')
       video.load()
+      video.remove()
       URL.revokeObjectURL(url)
     }
   }

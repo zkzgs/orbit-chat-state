@@ -5663,3 +5663,53 @@ select:not(:disabled):hover {
 .panel-label-row > label { flex: 0 0 auto; }
 .panel-label-actions { flex-wrap: wrap; }
 .panel-label-actions > button { flex: 0 0 auto; white-space: nowrap; }
+
+/* 归档分组：默认折叠，放在最近对话之后。 */
+.conversation-archive-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.conversation-archive-toggle:hover {
+  background: rgba(var(--shade-rgb, 255, 255, 255), 0.045);
+  color: var(--ink);
+}
+.conversation-archive-chevron {
+  margin-left: auto;
+  color: var(--muted-2);
+  font-size: 10px;
+}
+.conversation-row.archived .conversation-item {
+  opacity: 0.72;
+}
+
+/* 生成速度只在设置中开启后出现。 */
+.message-metrics {
+  color: var(--muted-2);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* 窄屏下标题不换行，参考图按钮保持整词。 */
+@media (max-width: 780px) {
+  .history-heading h3 {
+    white-space: nowrap;
+  }
+  .reference-row {
+    flex-wrap: wrap;
+  }
+  .reference-upload {
+    white-space: nowrap;
+  }
+}

@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, markRaw, nextTick, reactive, ref, watch } from 'vue'
 import { useWorkspaceStore } from './workspace'
 import { useInterfaceStore } from './interface'
-import { requestChat, type ChatRequestMessage } from '../api/chat'
+import { requestChat, type ChatRequestMessage, type ChatUsage } from '../api/chat'
 import { createId } from '../utils/id'
 import { cloneData } from '../utils/clone'
 import { prepareReferences, readReference } from '../utils/images'
@@ -28,6 +28,46 @@ import {
 import { apiFetch, chatEndpoint } from '../api/client'
 import { useImageGenerationStore } from './image-generation'
 import { imageSize } from '../utils/image-options'
+
+function estimateOutputTokens(text: string) {
+  const value = String(text || '')
+  const cjk = (value.match(/[\u3400-\u9fff\uf900-\ufaff]/g) || []).length
+  return Math.max(1, Math.round(cjk + (value.length - cjk) / 4))
+}
+function usageOutputTokens(usage?: ChatUsage) {
+  if (!usage) return 0
+  const completion = Number(usage.completion_tokens ?? usage.output_tokens ?? 0)
+  if (completion > 0) return completion
+  const total = Number(usage.total_tokens || 0)
+  const prompt = Number(usage.prompt_tokens ?? usage.input_tokens ?? 0)
+  return total > prompt ? total - prompt : 0
+}
+function chatMetrics(
+  startedAt: number,
+  firstTokenAt: number,
+  finishedAt: number,
+  content: string,
+  usage?: ChatUsage,
+) {
+  const durationMs = Math.max(1, Math.round(finishedAt - startedAt))
+  const firstTokenMs = Math.max(
+    0,
+    Math.min(durationMs, Math.round((firstTokenAt || finishedAt) - startedAt)),
+  )
+  const usedTokens = usageOutputTokens(usage)
+  const outputTokens = usedTokens || estimateOutputTokens(content)
+  const decodeMs =
+    firstTokenMs > 0 && firstTokenMs < durationMs
+      ? durationMs - firstTokenMs
+      : durationMs
+  return {
+    firstTokenMs,
+    durationMs,
+    outputTokens,
+    tps: Math.round((outputTokens / (decodeMs / 1000)) * 10) / 10,
+    ...(usedTokens ? {} : { estimated: true }),
+  }
+}
 import {
   clearChatDrafts,
   readChatDraft,
@@ -64,7 +104,8 @@ export const useChatStore = defineStore('chat', () => {
   const selectedConversations = ref(new Set<string>())
   const selectableConversations = computed(() =>
     workspace.state.conversations.filter(
-      (item) => item.messages.length > 0 && !isGenerating(item.id),
+      (item) =>
+        item.messages.length > 0 && !item.archived && !isGenerating(item.id),
     ),
   )
   const allConversationsSelected = computed(
@@ -367,6 +408,8 @@ export const useChatStore = defineStore('chat', () => {
     copy.id = createId()
     copy.title = `${source.title}（副本）`
     copy.createdAt = Date.now()
+    delete copy.archived
+    delete copy.archivedAt
     copy.messages.forEach((message) => {
       message.id = createId()
     })
@@ -432,6 +475,36 @@ export const useChatStore = defineStore('chat', () => {
     const trimmed = title.trim()
     item.title = trimmed || defaultConversationTitle(item)
     item.updatedAt = Date.now()
+  }
+  function archiveConversation(id: string, archived = true) {
+    const conversation = workspace.state.conversations.find(
+      (item) => item.id === id,
+    )
+    if (!conversation || !conversation.messages.length) return
+    const wasActive = workspace.state.activeConversationId === id
+    if (archived) {
+      conversation.archived = true
+      conversation.archivedAt = Date.now()
+    } else {
+      delete conversation.archived
+      delete conversation.archivedAt
+      conversation.updatedAt = Date.now()
+    }
+    if (archived && wasActive) {
+      const next = [...workspace.state.conversations]
+        .filter((item) => item.id !== id && !item.archived && item.messages.length)
+        .sort(
+          (first, second) =>
+            Math.max(second.updatedAt || 0, second.createdAt) -
+            Math.max(first.updatedAt || 0, first.createdAt),
+        )[0]
+      if (next) {
+        workspace.state.activeConversationId = next.id
+        applyChatContext(next.chatContext)
+        stickToBottomTick.value += 1
+      } else newConversation()
+    }
+    ui.notify(archived ? '对话已归档' : '对话已取消归档')
   }
   async function deleteConversation(id: string) {
     const conversation = workspace.state.conversations.find(
@@ -641,6 +714,10 @@ export const useChatStore = defineStore('chat', () => {
     const content = draft.value.trim()
     if (!content && !attachments.value.length && !files.value.length) return
     const conversation = workspace.activeConversation
+    if (conversation.archived) {
+      delete conversation.archived
+      delete conversation.archivedAt
+    }
     const mentionMatches = [...content.matchAll(/@图(\d+|\?)/g)]
     const mentionReferences = mentionMatches.map((match) => {
       const index = Number(match[1]) - 1
@@ -675,6 +752,8 @@ export const useChatStore = defineStore('chat', () => {
     let assistant: Message | undefined
     let pending = { content: '', reasoning: '' }
     let pendingSteps: Message['steps']
+    let firstTokenAt = 0
+    const requestStartedAt = performance.now()
     function applyChunk() {
       clearTimeout(streamTimer)
       streamTimer = undefined
@@ -696,6 +775,7 @@ export const useChatStore = defineStore('chat', () => {
       if (pendingSteps) assistant.steps = pendingSteps
     }
     const update = (text: string, reasoning: string) => {
+      if (!firstTokenAt && (text || reasoning)) firstTokenAt = performance.now()
       pending = { content: text, reasoning }
       if (!assistant) applyChunk()
       else if (!streamTimer) streamTimer = setTimeout(() => applyChunk(), 40)
@@ -743,6 +823,7 @@ export const useChatStore = defineStore('chat', () => {
         content: string
         reasoning: string
         sources?: Message['sources']
+        usage?: ChatUsage
       }
       if (settings.demoMode || !settings.chatApiKey || !settings.chatBaseUrl) {
         const text = references.length
@@ -869,10 +950,25 @@ export const useChatStore = defineStore('chat', () => {
       pending = result
       applyChunk()
       if (result.sources?.length) assistant!.sources = result.sources
+      if (assistant)
+        assistant.metrics = chatMetrics(
+          requestStartedAt,
+          firstTokenAt,
+          performance.now(),
+          pending.content,
+          result.usage,
+        )
     } catch (error) {
       if (signal.aborted) {
         if (pending.content || pending.reasoning || pendingSteps?.length)
           applyChunk()
+        if (assistant)
+          assistant.metrics = chatMetrics(
+            requestStartedAt,
+            firstTokenAt,
+            performance.now(),
+            pending.content,
+          )
         ui.notify('已暂停生成')
       } else {
         if (pending.content || pending.reasoning || pendingSteps?.length)
@@ -1101,6 +1197,7 @@ export const useChatStore = defineStore('chat', () => {
     selectConversation,
     renameConversation,
     duplicateConversation,
+    archiveConversation,
     deleteConversation,
     editMessage,
     deleteMessage,

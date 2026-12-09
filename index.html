@@ -1248,16 +1248,19 @@ select:not(:disabled):hover { border-color: rgba(var(--interaction-rgb, 116, 212
 .image-model-quick .model-input-host {
   min-width: 0;
 }
-.image-model-quick .quick-setting:has(#imageProviderQuick) {
+.image-model-quick .quick-setting:has(#imageProviderQuick),
+.image-model-quick .quick-setting:has(.custom-select-host) {
   flex: 0 0 auto;
   max-width: none;
   grid-template-columns: auto 150px;
 }
-.image-model-quick .quick-setting:has(#imageProviderQuick) .custom-select-host {
+.image-model-quick .quick-setting:has(#imageProviderQuick) .custom-select-host,
+.image-model-quick .quick-setting:has(.custom-select-host) .custom-select-host {
   width: 150px;
   flex: 0 0 150px;
 }
-.image-model-quick .quick-setting:has(#imageProviderQuick) .custom-select-trigger {
+.image-model-quick .quick-setting:has(#imageProviderQuick) .custom-select-trigger,
+.image-model-quick .quick-setting:has(.custom-select-host) .custom-select-trigger {
   width: 150px;
 }
 
@@ -1273,6 +1276,29 @@ video[hidden] {
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
+}
+
+/* 手机端模型与协议等宽，避免协议下拉固定 150px 挤窄模型输入框。 */
+@media (max-width: 780px) {
+  .image-model-quick {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .image-model-quick .quick-setting {
+    max-width: none;
+  }
+  .image-model-quick .quick-setting:has(#imageProviderQuick),
+  .image-model-quick .quick-setting:has(.custom-select-host) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .image-model-quick .quick-setting:has(#imageProviderQuick) .custom-select-host,
+  .image-model-quick .quick-setting:has(.custom-select-host) .custom-select-host,
+  .image-model-quick .quick-setting:has(#imageProviderQuick) .custom-select-trigger,
+  .image-model-quick .quick-setting:has(.custom-select-host) .custom-select-trigger {
+    width: 100%;
+    min-width: 0;
+    flex-basis: auto;
+  }
 }
 /* END SHARED THEME */
 /* BEGIN SHARED CHAT STYLES */
@@ -2083,6 +2109,22 @@ video[hidden] {
 .panel-label-row > label { flex: 0 0 auto; }
 .panel-label-actions { flex-wrap: wrap; }
 .panel-label-actions > button { flex: 0 0 auto; white-space: nowrap; }
+
+/* 归档分组: 默认折叠, 位于最近对话之后。 */
+.conversation-archive-toggle { width: 100%; display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 8px 10px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 12px; text-align: left; cursor: pointer; }
+.conversation-archive-toggle:hover { background: rgba(var(--shade-rgb, 255, 255, 255), .045); color: var(--ink); }
+.conversation-archive-chevron { margin-left: auto; color: var(--muted-2); font-size: 10px; }
+.conversation-row.archived .conversation-item { opacity: .72; }
+
+/* 生成速度仅在设置里开启后显示。 */
+.message-metrics { color: var(--muted-2); font-size: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* 手机端: 标题不换行, 参考图按钮保持整词, 模型与协议等宽由共享主题处理。 */
+@media (max-width: 780px) {
+  .history-heading h3 { white-space: nowrap; }
+  .reference-row { flex-wrap: wrap; row-gap: 8px; }
+  .reference-upload { white-space: nowrap; }
+}
 </style>
 <script>try { const theme = localStorage.getItem('orbit-theme-v1'); document.documentElement.dataset.theme = theme === 'light' || (theme === 'system' && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark'; } catch {}</script>
 </head>
@@ -2349,6 +2391,7 @@ video[hidden] {
           <label class="field-label">历史图片<select id="chatHistoryImages"><option value="id">仅保留图片 ID</option><option value="all">每轮携带历史图片</option></select></label>
           <label class="toggle-row"><span><strong>对话发图使用预览图</strong><small>关闭后按图片策略中的压缩设置提交原尺寸图片</small></span><input id="chatImagePreview" type="checkbox"><span class="toggle-ui"></span></label>
           <label class="toggle-row"><span><strong>回传推理内容</strong><small>使用 reasoning_content, 需接口支持</small></span><input id="chatSendReasoning" type="checkbox"><span class="toggle-ui"></span></label>
+          <label class="toggle-row"><span><strong>显示生成速度</strong><small>在回复下方显示首字延迟和每秒输出 token 数</small></span><input id="showChatMetrics" type="checkbox"><span class="toggle-ui"></span></label>
         </div>
         <div class="settings-section" id="settings-panel-images" role="tabpanel" aria-labelledby="settings-tab-images" data-settings-panel="images" tabindex="0" hidden>
           <div class="section-title"><span class="section-number">05</span><div><strong>图片策略</strong></div></div>
@@ -2668,6 +2711,7 @@ const defaultState = {
     conversationSort: 'updated',
     chatImagePreview: true,
     chatSendReasoning: true,
+    showChatMetrics: false,
     imageAgentRetryErrors: true,
     imageAgentRetryMismatch: true,
     imageAgentErrorRetryLimit: 5,
@@ -2723,6 +2767,7 @@ let toastTimer = null;
 const chatRuns = new Map();
 let conversationSelectionMode = false;
 let selectedConversationIds = new Set();
+let showArchivedConversations = false;
 let hashRouteReady = false;
 let applyingHashRoute = false;
 let chatFollowBottom = true;
@@ -5653,6 +5698,22 @@ function createImageStorage(options) {
     }
   }
 
+  function canvasBlob(canvas, type = 'image/webp', quality = 0.8) {
+    return new Promise((resolve, reject) => {
+      const attempt = (mime, fallback) =>
+        canvas.toBlob(
+          (result) => {
+            if (result) resolve(result)
+            else if (fallback) attempt(fallback, '')
+            else reject(new Error('缩略图生成失败'))
+          },
+          mime,
+          quality,
+        )
+      attempt(type, type === 'image/webp' ? 'image/png' : '')
+    })
+  }
+
   async function createThumbnail(blob) {
     if (blob.type.startsWith('video/')) return videoFrame(blob, true)
     try {
@@ -5673,14 +5734,7 @@ function createImageStorage(options) {
         canvas
           .getContext('2d')
           .drawImage(image, 0, 0, canvas.width, canvas.height)
-        return await new Promise((resolve, reject) =>
-          canvas.toBlob(
-            (result) =>
-              result ? resolve(result) : reject(new Error('缩略图生成失败')),
-            'image/webp',
-            0.8,
-          ),
-        )
+        return await canvasBlob(canvas)
       } finally {
         URL.revokeObjectURL(url)
       }
@@ -5708,12 +5762,38 @@ function createImageStorage(options) {
     const video = document.createElement('video')
     const url = URL.createObjectURL(blob)
     video.muted = true
+    video.playsInline = true
+    video.setAttribute('playsinline', '')
+    video.setAttribute('webkit-playsinline', '')
     video.preload = 'auto'
     video.src = url
+    // iOS 只为挂在文档里的 video 解码画面; 取帧后立即移除。
+    video.style.cssText =
+      'position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none'
+    document.body.appendChild(video)
     try {
       await new Promise((resolve, reject) => {
         const timer = setTimeout(() => reject(new Error('视频读取超时')), 15000)
         video.onloadeddata = () => {
+          if (thumbnail) {
+            const target =
+              Number.isFinite(video.duration) && video.duration > 0.2
+                ? Math.min(0.2, video.duration * 0.1)
+                : 0.2
+            const finish = () => {
+              clearTimeout(timer)
+              clearTimeout(seekFallback)
+              resolve()
+            }
+            const seekFallback = setTimeout(finish, 3000)
+            video.onseeked = finish
+            try {
+              video.currentTime = target
+            } catch {
+              finish()
+            }
+            return
+          }
           clearTimeout(timer)
           resolve()
         }
@@ -5731,6 +5811,18 @@ function createImageStorage(options) {
           format: blob.type.split('/')[1],
           detectedFormat: blob.type.split('/')[1],
         }
+      // 个别浏览器在 loadeddata/seeked 后首帧仍未合成到画布, 等一帧再取图。
+      await new Promise((resolve) => {
+        if (!video.requestVideoFrameCallback) {
+          resolve()
+          return
+        }
+        const timer = setTimeout(resolve, 1000)
+        video.requestVideoFrameCallback(() => {
+          clearTimeout(timer)
+          resolve()
+        })
+      })
       const scale = Math.min(
         1,
         640 / Math.max(video.videoWidth, video.videoHeight),
@@ -5741,18 +5833,12 @@ function createImageStorage(options) {
       canvas
         .getContext('2d')
         .drawImage(video, 0, 0, canvas.width, canvas.height)
-      return await new Promise((resolve, reject) =>
-        canvas.toBlob(
-          (result) =>
-            result ? resolve(result) : reject(new Error('视频封面生成失败')),
-          'image/webp',
-          0.8,
-        ),
-      )
+      return await canvasBlob(canvas)
     } finally {
       video.pause()
       video.removeAttribute('src')
       video.load()
+      video.remove()
       URL.revokeObjectURL(url)
     }
   }
@@ -6887,7 +6973,7 @@ async function restoreImageTask(taskId) {
   setImagePromptText(task.prompt || '');
   const references = getReferenceEntries(task);
   await setImageReferencesFromSources(references.map((reference) => reference.src), true, references.map((reference) => reference.role));
-  setImageConfig(task.config || {});
+  setImageConfig(task.config || {}, true);
   $('#imagePrompt').focus();
   showToast(task.status === 'error' ? '已恢复失败任务, 可以修改关键词后重试' : '已同步这条生成配置');
 }
@@ -7431,7 +7517,7 @@ function toggleConversationMenu(button) {
   const conversation = state.conversations.find(item => item.id === id);
   const generating = chatRuns.has(id);
   menu.dataset.conversationId = id;
-  menu.innerHTML = '<button role="menuitem" data-conversation-action="rename">重命名对话</button><button role="menuitem" data-conversation-action="copy" ' + (generating ? 'disabled' : '') + '>复制对话</button><button role="menuitem" class="copy-conversation-markdown" data-conversation-action="clipboard" ' + (!conversation.messages.length ? 'disabled' : '') + '>复制为 Markdown</button><button role="menuitem" data-conversation-action="markdown" ' + (!conversation.messages.length || exportingWorkspace ? 'disabled' : '') + '>导出 Markdown</button><button role="menuitem" data-conversation-action="html" ' + (!conversation.messages.length || exportingWorkspace ? 'disabled' : '') + '>导出 HTML</button><button role="menuitem" class="danger-action" data-conversation-action="delete">删除对话</button>';
+  menu.innerHTML = '<button role="menuitem" data-conversation-action="rename">重命名对话</button><button role="menuitem" data-conversation-action="copy" ' + (generating ? 'disabled' : '') + '>复制对话</button><button role="menuitem" data-conversation-action="archive" ' + (generating ? 'disabled' : '') + '>' + (conversation.archived ? '取消归档' : '归档对话') + '</button><button role="menuitem" class="copy-conversation-markdown" data-conversation-action="clipboard" ' + (!conversation.messages.length ? 'disabled' : '') + '>复制为 Markdown</button><button role="menuitem" data-conversation-action="markdown" ' + (!conversation.messages.length || exportingWorkspace ? 'disabled' : '') + '>导出 Markdown</button><button role="menuitem" data-conversation-action="html" ' + (!conversation.messages.length || exportingWorkspace ? 'disabled' : '') + '>导出 HTML</button><button role="menuitem" class="danger-action" data-conversation-action="delete">删除对话</button>';
   menu.hidden = false;
   button.setAttribute('aria-expanded', 'true');
   const rect = button.getBoundingClientRect();
@@ -8114,7 +8200,7 @@ function bindConversationTitleInput(input) {
   input.addEventListener('blur', () => commitConversationRename());
 }
 
-function selectableConversations() { return state.conversations.filter(item => isRecordedConversation(item) && !(chatRuns.has(item.id))); }
+function selectableConversations() { return state.conversations.filter(item => isRecordedConversation(item) && !item.archived && !(chatRuns.has(item.id))); }
 function exitConversationSelection(renderList = true) { conversationSelectionMode = false; selectedConversationIds.clear(); if (renderList) renderConversations(); }
 function toggleConversationSelection() { editingConversationId = null; if (conversationSelectionMode) exitConversationSelection(); else { conversationSelectionMode = true; renderConversations(); } }
 function toggleAllConversations() {
@@ -8141,7 +8227,10 @@ async function deleteSelectedConversations() {
 }
 function renderConversations() {
   const list = $('#conversationList');
-  const listed = state.conversations.filter(isRecordedConversation);
+  const archived = state.conversations
+    .filter((conversation) => isRecordedConversation(conversation) && conversation.archived)
+    .sort((a, b) => (b.archivedAt || 0) - (a.archivedAt || 0));
+  const listed = state.conversations.filter((conversation) => isRecordedConversation(conversation) && !conversation.archived);
   $('#conversationCount').textContent = listed.length;
   const eligible = selectableConversations();
   selectedConversationIds = new Set([...selectedConversationIds].filter(id => eligible.some(item => item.id === id)));
@@ -8151,7 +8240,15 @@ function renderConversations() {
   $('#conversationSelectionCount').textContent = `${selectedConversationIds.size} 项`;
   $('#conversationDeleteSelected').disabled = !selectedConversationIds.size;
   $('#conversationSelectAll').textContent = eligible.length && eligible.every(item => selectedConversationIds.has(item.id)) ? '取消全选' : '全选';
-  list.innerHTML = listed
+  const rowHtml = (conversation, isArchived = false) => {
+    if (conversationSelectionMode) return `<div class="conversation-row"><label class="conversation-item conversation-select-item ${conversation.id === state.activeConversationId ? 'active' : ''}"><input type="checkbox" data-conversation-selection="${escapeHtml(conversation.id)}" ${selectedConversationIds.has(conversation.id) ? 'checked' : ''} ${chatRuns.has(conversation.id) ? 'disabled' : ''}><span class="conversation-title">${escapeHtml(conversation.title)}</span></label></div>`;
+    if (conversation.id === editingConversationId) {
+      return `<div class="conversation-row editing${isArchived ? ' archived' : ''}"><input class="conversation-title-input" data-conversation-id="${conversation.id}" aria-label="编辑对话标题" value="${escapeHtml(editingTitleDraft)}"></div>`;
+    }
+    const generating = chatRuns.has(conversation.id);
+    return `<div class="conversation-row${isArchived ? ' archived' : ''}"><button class="conversation-item ${conversation.id === state.activeConversationId ? 'active' : ''}" data-conversation-id="${conversation.id}" aria-busy="${generating}"><span class="conversation-icon${generating ? ' is-generating' : ''}" title="${generating ? '正在生成' : ''}" aria-label="${generating ? '正在生成' : ''}">${generating ? '' : conversation.id === state.activeConversationId ? '●' : '○'}</span><span class="conversation-title">${escapeHtml(conversation.title)}</span></button><div class="conversation-actions"><button class="conversation-action conversation-more" data-conversation-id="${conversation.id}" aria-label="对话操作" aria-haspopup="menu" aria-expanded="false">⋯</button></div></div>`;
+  };
+  const sorted = listed
     .slice()
     .sort((a, b) => {
       if (state.settings.conversationSort === 'created')
@@ -8159,18 +8256,17 @@ function renderConversations() {
       const firstUpdated = Math.max(a.createdAt, a.updatedAt || 0, a.messages?.[a.messages.length - 1]?.createdAt || 0);
       const secondUpdated = Math.max(b.createdAt, b.updatedAt || 0, b.messages?.[b.messages.length - 1]?.createdAt || 0);
       return secondUpdated - firstUpdated;
-    })
-    .map((conversation) => {
-      if (conversationSelectionMode) return `<div class="conversation-row"><label class="conversation-item conversation-select-item ${conversation.id === state.activeConversationId ? 'active' : ''}"><input type="checkbox" data-conversation-selection="${escapeHtml(conversation.id)}" ${selectedConversationIds.has(conversation.id) ? 'checked' : ''} ${chatRuns.has(conversation.id) ? 'disabled' : ''}><span class="conversation-title">${escapeHtml(conversation.title)}</span></label></div>`;
-      if (conversation.id === editingConversationId) {
-        return `<div class="conversation-row editing"><input class="conversation-title-input" data-conversation-id="${conversation.id}" aria-label="编辑对话标题" value="${escapeHtml(editingTitleDraft)}"></div>`;
-      }
-      const generating = chatRuns.has(conversation.id);
-      return `<div class="conversation-row"><button class="conversation-item ${conversation.id === state.activeConversationId ? 'active' : ''}" data-conversation-id="${conversation.id}" aria-busy="${generating}"><span class="conversation-icon${generating ? ' is-generating' : ''}" title="${generating ? '正在生成' : ''}" aria-label="${generating ? '正在生成' : ''}">${generating ? '' : conversation.id === state.activeConversationId ? '●' : '○'}</span><span class="conversation-title">${escapeHtml(conversation.title)}</span></button><div class="conversation-actions"><button class="conversation-action conversation-more" data-conversation-id="${conversation.id}" aria-label="对话操作" aria-haspopup="menu" aria-expanded="false">⋯</button></div></div>`;
-    })
-    .join('');
+    });
+  const archiveSection = archived.length && !conversationSelectionMode
+    ? `<button type="button" class="conversation-archive-toggle" id="conversationArchiveToggle" aria-expanded="${showArchivedConversations}"><span>已归档</span><span class="conversation-count">${archived.length}</span><span class="conversation-archive-chevron" aria-hidden="true">${showArchivedConversations ? '▾' : '▸'}</span></button>${showArchivedConversations ? archived.map((conversation) => rowHtml(conversation, true)).join('') : ''}`
+    : '';
+  list.innerHTML = sorted.map((conversation) => rowHtml(conversation)).join('') + archiveSection;
   const titleInput = list.querySelector('.conversation-title-input');
   if (titleInput) bindConversationTitleInput(titleInput);
+  $('#conversationArchiveToggle')?.addEventListener('click', () => {
+    showArchivedConversations = !showArchivedConversations;
+    renderConversations();
+  });
   $$('#conversationList [data-conversation-selection]').forEach((input) => input.addEventListener('change', () => { const id = input.dataset.conversationSelection; if (input.checked) selectedConversationIds.add(id); else selectedConversationIds.delete(id); renderConversations(); }));
   $$('button.conversation-item').forEach((button) => {
     button.addEventListener('click', () => {
@@ -8213,6 +8309,8 @@ function duplicateConversation(id) {
   copy.id = createId();
   copy.title = `${source.title}（副本）`;
   copy.createdAt = Date.now();
+  delete copy.archived;
+  delete copy.archivedAt;
   copy.messages.forEach((message) => { message.id = createId(); });
   state.conversations.unshift(copy);
   state.activeConversationId = copy.id;
@@ -8237,6 +8335,45 @@ function renameConversation(id, title) {
   conversation.updatedAt = Date.now();
   persist();
   render();
+}
+
+function toggleConversationArchive(id) {
+  const conversation = state.conversations.find((entry) => entry.id === id);
+  if (!conversation || chatRuns.has(id)) return;
+  if (conversation.archived) archiveConversation(id, false);
+  else archiveConversation(id, true);
+}
+
+function archiveConversation(id, archived = true) {
+  const conversation = state.conversations.find((entry) => entry.id === id);
+  if (!conversation || !(conversation.messages || []).length) return;
+  const wasActive = state.activeConversationId === id;
+  if (archived) {
+    conversation.archived = true;
+    conversation.archivedAt = Date.now();
+  } else {
+    delete conversation.archived;
+    delete conversation.archivedAt;
+    conversation.updatedAt = Date.now();
+  }
+  if (archived && wasActive) {
+    const next = state.conversations
+      .filter((item) => item.id !== id && !item.archived && isRecordedConversation(item))
+      .sort((a, b) => Math.max(b.updatedAt || 0, b.createdAt) - Math.max(a.updatedAt || 0, a.createdAt))[0];
+    if (next) {
+      state.activeConversationId = next.id;
+      applyChatContext(next.chatContext);
+      chatFollowBottom = true;
+    } else {
+      const fresh = { id: createId(), title: '新对话', createdAt: Date.now(), messages: [] };
+      state.conversations.unshift(fresh);
+      state.activeConversationId = fresh.id;
+      applyChatContext(undefined);
+    }
+  }
+  persist();
+  render();
+  showToast(archived ? '对话已归档' : '对话已取消归档');
 }
 
 async function deleteConversation(id) {
@@ -8376,7 +8513,7 @@ function renderMessages() {
     const steps = renderAgentSteps(message);
     const reasoning = hasSteps ? '' : (message.reasoning ? `<details class="message-reasoning"${message.id === chatRuns.get(state.activeConversationId)?.messageId ? ' open' : ''}><summary>${message.id === chatRuns.get(state.activeConversationId)?.messageId && !message.content ? (chatRuns.get(state.activeConversationId)?.activity?.status || '正在思考') : '思考过程'}</summary><div class="message-reasoning-content markdown-body">${renderMarkdown(message.reasoning)}</div></details>` : '');
     const text = hasSteps && message.steps.some((step) => step.type === 'summary') ? '' : `<div class="message-text markdown-body">${renderMarkdown(message.content)}</div>`;
-    return `<article class="message ${message.role}${message.id === chatRuns.get(state.activeConversationId)?.messageId ? ' streaming' : ''}" data-message-id="${message.id}"><div class="message-avatar">${message.role === 'assistant' ? 'O' : 'ME'}</div><div class="message-content"><div class="message-meta"><span class="message-role">${message.role === 'assistant' ? 'Orbit' : '你'}</span><span class="message-time">${formatTime(message.createdAt)}</span></div>${steps || reasoning}${text}${message.sources?.length ? `<div class="message-sources"><span>来源</span><ol>${message.sources.map((source) => `<li><a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.title || source.url)}</a></li>`).join('')}</ol></div>` : ''}${message.error ? `<div class="message-error" role="alert">请求失败: ${escapeHtml(message.error)}</div>` : ''}${files ? `<div class="chat-files">${files}</div>` : ''}${!hasSteps && image ? `<div class="message-images">${image}</div>` : ''}<div class="message-actions">${editAction}<button class="message-action copy-message" data-message="${encodeURIComponent(message.content)}">复制</button><button class="message-action delete-message" data-message-id="${message.id}">删除</button></div></div></article>`;
+    return `<article class="message ${message.role}${message.id === chatRuns.get(state.activeConversationId)?.messageId ? ' streaming' : ''}" data-message-id="${message.id}"><div class="message-avatar">${message.role === 'assistant' ? 'O' : 'ME'}</div><div class="message-content"><div class="message-meta"><span class="message-role">${message.role === 'assistant' ? 'Orbit' : '你'}</span><span class="message-time">${formatTime(message.createdAt)}</span>${message.role === 'assistant' ? renderChatMetrics(message) : ''}</div>${steps || reasoning}${text}${message.sources?.length ? `<div class="message-sources"><span>来源</span><ol>${message.sources.map((source) => `<li><a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.title || source.url)}</a></li>`).join('')}</ol></div>` : ''}${message.error ? `<div class="message-error" role="alert">请求失败: ${escapeHtml(message.error)}</div>` : ''}${files ? `<div class="chat-files">${files}</div>` : ''}${!hasSteps && image ? `<div class="message-images">${image}</div>` : ''}<div class="message-actions">${editAction}<button class="message-action copy-message" data-message="${encodeURIComponent(message.content)}">复制</button><button class="message-action delete-message" data-message-id="${message.id}">删除</button></div></div></article>`;
   }).join('');
   hydrateDeferredImages(list, 'messages');
   $$('.copy-message').forEach((button) => button.addEventListener('click', async () => {
@@ -8611,8 +8748,26 @@ function getImageConfig() {
   return config;
 }
 
-function setImageConfig(config = {}) {
-  // 历史记录恢复生成参数, 接口配置和数量策略沿用当前设置
+function setImageConfig(config = {}, restoreConnection = false) {
+  // 历史记录恢复生成参数, 接口配置和数量策略沿用当前设置;
+  // 只有从记录/导入恢复时才带回协议和模型, 普通渲染同步不能覆盖当前接口配置。
+  const video = config.mediaType === 'video';
+  if (config.mediaType === 'video' || config.mediaType === 'image')
+    state.settings.imageOptions.mediaType = config.mediaType;
+  if (video && restoreConnection) {
+    if (config.provider) {
+      state.settings.imageProvider = config.provider;
+      $('#imageProvider').value = config.provider;
+      if ($('#imageProviderQuick')) $('#imageProviderQuick').value = config.provider;
+    }
+    if (config.model) {
+      state.settings.imageModel = config.model;
+      state.settings.imageOptions.model = config.model;
+    }
+    if (config.videoDuration) state.settings.imageOptions.videoDuration = Math.max(1, Number(config.videoDuration) || 8);
+    if (config.videoResolution) state.settings.imageOptions.videoResolution = config.videoResolution;
+    if (config.videoAudio !== undefined) state.settings.imageOptions.videoAudio = config.videoAudio !== false;
+  }
   const requestType = config.requestType === 'edit' || config.requestType === 'generation'
     ? config.requestType
     : imageReferences.length ? 'edit' : 'generation';
@@ -8748,7 +8903,7 @@ async function applyImageConfig(item) {
   setImagePromptText(item.prompt || '');
   const references = getReferenceEntries(item.batch || item);
   await setImageReferencesFromSources(references.map((reference) => reference.src), true, references.map((reference) => reference.role));
-  setImageConfig(item.config);
+  setImageConfig(item.config, true);
   setView('image');
   closeLightbox();
   $('#imagePrompt').focus();
@@ -9826,6 +9981,7 @@ function ensureStreamingMessage(run) {
 }
 
 function updateStreamingMessage(run, content, immediate = false, reasoning = null) {
+  if (!run.firstTokenAt && ((content && content.trim()) || (reasoning && reasoning.trim()))) run.firstTokenAt = performance.now();
   const message = ensureStreamingMessage(run);
   message.content = content;
   if (reasoning !== null) message.reasoning = reasoning;
@@ -9888,6 +10044,7 @@ function finalizeStreamingMessage(run, content, reasoning = null, sources = []) 
   const message = findStreamingMessage(run);
   run.messageId = null;
   if (!message) return;
+  if (run.metrics) message.metrics = run.metrics;
   message.content = content;
   if (reasoning !== null) message.reasoning = reasoning;
   if (sources?.length) message.sources = sources;
@@ -9900,6 +10057,43 @@ function finalizeStreamingMessage(run, content, reasoning = null, sources = []) 
   if (state.activeConversationId === run.id) renderMessages();
 }
 
+function estimateOutputTokens(text) {
+  const value = String(text || '');
+  const cjk = (value.match(/[\u3400-\u9fff\uf900-\ufaff]/g) || []).length;
+  return Math.max(1, Math.round(cjk + (value.length - cjk) / 4));
+}
+
+function chatUsageTokens(usage) {
+  if (!usage) return 0;
+  const completion = Number(usage.completion_tokens ?? usage.output_tokens ?? 0);
+  if (completion > 0) return completion;
+  const total = Number(usage.total_tokens || 0);
+  const prompt = Number(usage.prompt_tokens ?? usage.input_tokens ?? 0);
+  return total > prompt ? total - prompt : 0;
+}
+
+function buildChatMetrics(run, response, content) {
+  const startedAt = run.metricsStartedAt || performance.now();
+  const finishedAt = performance.now();
+  const durationMs = Math.max(1, Math.round(finishedAt - startedAt));
+  const firstTokenMs = Math.max(0, Math.min(durationMs, Math.round((run.firstTokenAt || finishedAt) - startedAt)));
+  const usedTokens = chatUsageTokens(response?.usage);
+  const outputTokens = usedTokens || estimateOutputTokens(content);
+  const decodeMs = firstTokenMs > 0 && firstTokenMs < durationMs ? durationMs - firstTokenMs : durationMs;
+  return { firstTokenMs, durationMs, outputTokens, tps: Math.round(outputTokens / (decodeMs / 1000) * 10) / 10, ...(usedTokens ? {} : { estimated: true }) };
+}
+
+function renderChatMetrics(message) {
+  if (!state.settings.showChatMetrics || !message.metrics) return '';
+  const metrics = message.metrics;
+  const parts = [];
+  if (Number.isFinite(metrics.firstTokenMs)) parts.push(`首字 ${(metrics.firstTokenMs / 1000).toFixed(1)}s`);
+  if (metrics.tps > 0) parts.push(`${metrics.tps.toFixed(1)} tok/s`);
+  if (!parts.length) return '';
+  const title = `输出约 ${metrics.outputTokens} tokens${metrics.estimated ? '（估算）' : ''} · 总耗时 ${(metrics.durationMs / 1000).toFixed(1)}s`;
+  return `<span class="message-metrics" title="${escapeHtml(title)}">${parts.join(' · ')}</span>`;
+}
+
 async function sendMessage() {
   if (chatRuns.has(state.activeConversationId)) {
     stopChatGeneration();
@@ -9910,6 +10104,10 @@ async function sendMessage() {
   if (!content && !pendingAttachments.length && !pendingChatFiles.length) return;
   const conversationId = state.activeConversationId;
   const conversation = state.conversations.find((item) => item.id === conversationId);
+  if (conversation.archived) {
+    delete conversation.archived;
+    delete conversation.archivedAt;
+  }
   const mentionImages = getConversationMentionImages(conversation);
   const mentionMatches = [...content.matchAll(/@图(\d+|\?)/g)];
   const mentionReferences = mentionMatches.map((match) => {
@@ -9977,19 +10175,25 @@ async function sendMessage() {
     const settings = run.settings;
     const useDemo = settings.demoMode || !settings.chatApiKey || !settings.chatBaseUrl;
     const streamEnabled = Boolean(settings.chatStream);
+    run.metricsStartedAt = performance.now();
+    run.firstTokenAt = 0;
     let response;
     if (useDemo) response = await demoReply(run, content, Boolean(attachments.length), streamEnabled);
     else response = settings.chatImageTools ? await requestChatAgent(run, streamEnabled) : await requestChat(run, streamEnabled);
+    run.metrics = buildChatMetrics(run, response, response.content);
     if (streamEnabled || settings.chatImageTools) finalizeStreamingMessage(run, response.content, response.reasoning, response.sources);
     else {
       const message = createMessage('assistant', response.content);
       if (response.reasoning) message.reasoning = response.reasoning;
       if (response.sources?.length) message.sources = response.sources;
+      if (run.metrics) message.metrics = run.metrics;
       addMessage(message, conversationId);
     }
     if (run.stopped) showToast('已暂停生成');
   } catch (error) {
     const partialMessage = findStreamingMessage(run);
+    if (partialMessage && run.metricsStartedAt && !run.metrics)
+      run.metrics = buildChatMetrics(run, { content: partialMessage.content }, partialMessage.content);
     finalizeStreamingMessage(run, partialMessage?.content || '', partialMessage?.reasoning || '');
     if (error?.code === 'stopped' || run.stopped) showToast('已暂停生成');
     else {
@@ -10131,12 +10335,13 @@ async function requestChat(run, streamEnabled) {
     }
     await new Promise((resolve) => window.setTimeout(resolve, 0));
     let payload = await readApiJson(response, settings.proxyEnabled);
+    const usage = payload?.usage;
     if (responses) payload = fromResponsesOutput(payload);
     const assistantMessage = payload?.choices?.[0]?.message;
     const content = extractChatText(assistantMessage?.content);
     const reasoning = extractMessageReasoning(assistantMessage);
     if (!content.trim() && !reasoning.trim()) throw new Error('接口没有返回可显示的内容');
-    return { content, reasoning, sources: addUrlCitations([], assistantMessage?.annotations) };
+    return { content, reasoning, sources: addUrlCitations([], assistantMessage?.annotations), usage };
   } catch (error) {
     if (error.name === 'AbortError') throw createChatAbortError(run);
     throw error;
@@ -10154,7 +10359,7 @@ async function readChatStream(response, run, responses = false, proxied = false)
     const reasoning = extractMessageReasoning(assistantMessage);
     if (!content.trim() && !reasoning.trim()) throw new Error('接口没有返回可显示的内容');
     updateStreamingMessage(run, content, true, reasoning);
-    return { content, reasoning, sources: addUrlCitations([], assistantMessage?.annotations) };
+    return { content, reasoning, sources: addUrlCitations([], assistantMessage?.annotations), usage: payload?.usage };
   }
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
@@ -10162,6 +10367,7 @@ async function readChatStream(response, run, responses = false, proxied = false)
   let content = '';
   let reasoning = '';
   const sources = [];
+  let usage = null;
   const readLine = (line) => {
     const trimmed = line.trim();
     if (!trimmed.startsWith('data:')) return false;
@@ -10170,6 +10376,8 @@ async function readChatStream(response, run, responses = false, proxied = false)
     if (!data) return false;
     let payload;
     try { payload = JSON.parse(data); } catch { return false; }
+    if (payload?.usage) usage = payload.usage;
+    if (payload?.type === 'response.completed' && payload.response?.usage) usage = payload.response.usage;
     if (responses) payload = fromResponsesEvent(payload);
     if (!payload) return false;
     if (payload?.error?.message) throw new Error(payload.error.message);
@@ -10206,7 +10414,7 @@ async function readChatStream(response, run, responses = false, proxied = false)
     if (error.name === 'AbortError') {
       if (run.stopped && (content.trim() || reasoning.trim())) {
         updateStreamingMessage(run, content, true, reasoning);
-        return { content, reasoning, sources };
+        return { content, reasoning, sources, usage };
       }
       throw createChatAbortError(run);
     }
@@ -10220,7 +10428,7 @@ async function readChatStream(response, run, responses = false, proxied = false)
     if (run.stopped) throw createChatAbortError(run);
     throw new Error('接口没有返回可显示的内容');
   }
-  return { content, reasoning, sources };
+  return { content, reasoning, sources, usage };
 }
 
 async function parseImageResponse(response, endpoint, isEdit, proxied) {
@@ -12512,8 +12720,8 @@ function confirmClearReferences(label, references, clear) {
 
 function getConnectionProfileFields(kind) {
   const customModels = $(`#${kind}CustomModels`).value.trim();
-  if (kind === 'chat') return { customModels, apiFormat: $('#chatApiFormat').value, baseUrl: $('#chatBaseUrl').value.trim(), apiKey: $('#chatApiKey').value.trim(), model: $('#chatModel').value.trim(), reasoningEffort: $('#reasoningEffort').value || 'auto' };
-  return { customModels, imageProvider: $('#imageProvider').value, baseUrl: $('#imageBaseUrl').value.trim(), apiKey: $('#imageApiKey').value.trim(), model: $('#imageModel').value.trim(), countMode: $('#imageCountModeSetting').value || 'parameter', backgroundMode: $('#imageBackgroundModeSetting').value || 'parameter' };
+  if (kind === 'chat') return { customModels, apiFormat: $('#chatApiFormat').value || 'chat', baseUrl: $('#chatBaseUrl').value.trim(), apiKey: $('#chatApiKey').value.trim(), model: $('#chatModel').value.trim(), reasoningEffort: $('#reasoningEffort').value || 'auto' };
+  return { customModels, imageProvider: $('#imageProvider').value || 'openai', baseUrl: $('#imageBaseUrl').value.trim(), apiKey: $('#imageApiKey').value.trim(), model: $('#imageModel').value.trim(), countMode: $('#imageCountModeSetting').value || 'parameter', backgroundMode: $('#imageBackgroundModeSetting').value || 'parameter' };
 }
 
 function setConnectionProfileFields(kind, profile) {
@@ -12531,7 +12739,7 @@ function setConnectionProfileFields(kind, profile) {
     return;
   }
   $('#imageBaseUrl').value = profile.baseUrl || '';
-  $('#imageProvider').value = profile.imageProvider || $('#imageProvider').value || 'openai';
+  $('#imageProvider').value = profile.imageProvider || 'openai';
   $('#imageApiKey').value = profile.apiKey || '';
   $('#imageModel').value = profile.model || '';
   $('#imageCountModeSetting').value = profile.countMode || 'parameter';
@@ -12555,7 +12763,7 @@ function applyConnectionProfileToSettings(kind, profile) {
     state.settings.imageBaseUrl = profile.baseUrl || '';
     state.settings.imageApiKey = profile.apiKey || '';
     state.settings.imageModel = profile.model || '';
-    state.settings.imageProvider = profile.imageProvider || state.settings.imageProvider || 'openai';
+    state.settings.imageProvider = profile.imageProvider || 'openai';
     state.settings.imageOptions = { ...state.settings.imageOptions, model: state.settings.imageModel };
     state.settings.imageCountMode = profile.countMode || 'parameter';
     state.settings.imageBackgroundMode = profile.backgroundMode || 'parameter';
@@ -12821,6 +13029,7 @@ function fillSettingsForm() {
   $('#conversationSort').value = state.settings.conversationSort || defaultState.settings.conversationSort;
   $('#chatImagePreview').checked = state.settings.chatImagePreview;
   $('#chatSendReasoning').checked = Boolean(state.settings.chatSendReasoning);
+  $('#showChatMetrics').checked = Boolean(state.settings.showChatMetrics);
   $('#imageAgentRetryErrors').checked = state.settings.imageAgentRetryErrors;
   $('#imageAgentRetryMismatch').checked = state.settings.imageAgentRetryMismatch;
   $('#imageAgentErrorRetryLimit').value = state.settings.imageAgentErrorRetryLimit;
@@ -12912,7 +13121,7 @@ function saveSettings() {
     showErrorToast('代理地址尚未通过连接测试');
     return;
   }
-  state.settings = { theme: $('#themeSetting').value, imageProvider: $('#imageProvider').value, chatImageTools: Boolean(state.settings.chatImageTools), imageAgentInstruction: $('#imageAgentInstruction').value.trim(), imageAgentPreview: $('#imageAgentPreview').checked, imageAgentAutoParameters: $('#imageAgentAutoParameters').checked, chatHistoryImages: $('#chatHistoryImages').value, conversationSort: $('#conversationSort').value, chatImagePreview: $('#chatImagePreview').checked, chatSendReasoning: $('#chatSendReasoning').checked, imageAgentRetryErrors: $('#imageAgentRetryErrors').checked, imageAgentRetryMismatch: $('#imageAgentRetryMismatch').checked, imageAgentErrorRetryLimit, imageAgentMismatchRetryLimit, chatApiFormat: $('#chatApiFormat').value, chatBaseUrl: $('#chatBaseUrl').value.trim(), chatApiKey: $('#chatApiKey').value.trim(), chatModel: $('#chatModel').value.trim(), imageBaseUrl: $('#imageBaseUrl').value.trim(), imageApiKey: $('#imageApiKey').value.trim(), imageModel, imageOptions: { ...state.settings.imageOptions, model: imageModel, countMode: imageCountMode, backgroundMode: imageBackgroundMode }, imageCountMode, imageBackgroundMode, imageReturnBase64: $('#imageReturnBase64').checked, imagePreventPromptRewrite: $('#imagePreventPromptRewrite').checked, persistInputContent: $('#persistInputContent').checked, compressRequestImages, requestImageCompressionLimitMb, systemPrompt: $('#systemPrompt').value.trim(), reasoningEffort: $('#reasoningEffort').value, chatWebSearch: Boolean(state.settings.chatWebSearch), chatWebSearchMode: state.settings.chatWebSearchMode, chatStream: Boolean(state.settings.chatStream), imagePolishSystemPrompt: $('#imagePolishSystemPrompt').value.trim(), imagePolishInstruction: state.settings.imagePolishInstruction, imagePromptTemplates: getImagePromptTemplates(), activeImagePromptTemplateId: state.settings.activeImagePromptTemplateId || '', imagePolishTemplates: getPolishTemplates(), activeImagePolishTemplateId: state.settings.activeImagePolishTemplateId || '', proxyUrl, proxyEnabled, imagePrivacyEnabled: $('#imagePrivacyEnabled').checked, imagePrivacyMode: $('#imagePrivacyMode').value, demoMode: $('#demoMode').checked, deleteRetriedRecordOnSuccess: $('#deleteRetriedRecordOnSuccess').checked, clearInputAfterSubmit: $('#clearInputAfterSubmit').checked, alwaysShowRetryButton: $('#alwaysShowRetryButton').checked };
+  state.settings = { theme: $('#themeSetting').value, imageProvider: $('#imageProvider').value, chatImageTools: Boolean(state.settings.chatImageTools), imageAgentInstruction: $('#imageAgentInstruction').value.trim(), imageAgentPreview: $('#imageAgentPreview').checked, imageAgentAutoParameters: $('#imageAgentAutoParameters').checked, chatHistoryImages: $('#chatHistoryImages').value, conversationSort: $('#conversationSort').value, chatImagePreview: $('#chatImagePreview').checked, chatSendReasoning: $('#chatSendReasoning').checked, showChatMetrics: $('#showChatMetrics').checked, imageAgentRetryErrors: $('#imageAgentRetryErrors').checked, imageAgentRetryMismatch: $('#imageAgentRetryMismatch').checked, imageAgentErrorRetryLimit, imageAgentMismatchRetryLimit, chatApiFormat: $('#chatApiFormat').value, chatBaseUrl: $('#chatBaseUrl').value.trim(), chatApiKey: $('#chatApiKey').value.trim(), chatModel: $('#chatModel').value.trim(), imageBaseUrl: $('#imageBaseUrl').value.trim(), imageApiKey: $('#imageApiKey').value.trim(), imageModel, imageOptions: { ...state.settings.imageOptions, model: imageModel, countMode: imageCountMode, backgroundMode: imageBackgroundMode }, imageCountMode, imageBackgroundMode, imageReturnBase64: $('#imageReturnBase64').checked, imagePreventPromptRewrite: $('#imagePreventPromptRewrite').checked, persistInputContent: $('#persistInputContent').checked, compressRequestImages, requestImageCompressionLimitMb, systemPrompt: $('#systemPrompt').value.trim(), reasoningEffort: $('#reasoningEffort').value, chatWebSearch: Boolean(state.settings.chatWebSearch), chatWebSearchMode: state.settings.chatWebSearchMode, chatStream: Boolean(state.settings.chatStream), imagePolishSystemPrompt: $('#imagePolishSystemPrompt').value.trim(), imagePolishInstruction: state.settings.imagePolishInstruction, imagePromptTemplates: getImagePromptTemplates(), activeImagePromptTemplateId: state.settings.activeImagePromptTemplateId || '', imagePolishTemplates: getPolishTemplates(), activeImagePolishTemplateId: state.settings.activeImagePolishTemplateId || '', proxyUrl, proxyEnabled, imagePrivacyEnabled: $('#imagePrivacyEnabled').checked, imagePrivacyMode: $('#imagePrivacyMode').value, demoMode: $('#demoMode').checked, deleteRetriedRecordOnSuccess: $('#deleteRetriedRecordOnSuccess').checked, clearInputAfterSubmit: $('#clearInputAfterSubmit').checked, alwaysShowRetryButton: $('#alwaysShowRetryButton').checked };
   for (const kind of ['chat', 'image']) {
     state.settings[`${kind}CustomModels`] = $(`#${kind}CustomModels`).value.trim();
     state.settings[`${kind}FetchedModels`] = [...modelCatalog[kind]];
@@ -13639,7 +13848,7 @@ async function importWorkspace(file) {
       if (payload.imageDraft && typeof payload.imageDraft === 'object') {
         setImagePromptText(payload.imageDraft.prompt || '');
         await setImageReferencesFromSources(remapImageIds(payload.imageDraft.referenceImageIds, mergedImages.idMap).map((id) => mergedImages.records.get(id)?.src).filter(Boolean));
-        setImageConfig(payload.imageDraft.config || state.settings.imageOptions);
+        setImageConfig(payload.imageDraft.config || state.settings.imageOptions, true);
       }
       stopImageTaskTimerIfIdle();
     }
@@ -14110,6 +14319,7 @@ function bindEvents() {
     closeConversationExportMenu();
     if (button.dataset.conversationAction === 'rename') startConversationRename(id);
     else if (button.dataset.conversationAction === 'copy') duplicateConversation(id);
+    else if (button.dataset.conversationAction === 'archive') toggleConversationArchive(id);
     else if (button.dataset.conversationAction === 'delete') deleteConversation(id);
     else if (button.dataset.conversationAction === 'clipboard') copyConversationMarkdown(id);
     else exportConversationFile(button.dataset.conversationAction, id);

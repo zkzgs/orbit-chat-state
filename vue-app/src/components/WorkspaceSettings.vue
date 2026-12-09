@@ -744,6 +744,17 @@ function onTabKey(event: KeyboardEvent) {
                 v-model="settings.draft.chatSendReasoning"
               /><span class="toggle-ui"></span>
             </label>
+            <label class="toggle-row"
+              ><span
+                ><strong>显示生成速度</strong>
+                <small>在回复下方显示首字延迟和每秒输出 token 数</small></span
+              >
+              <input
+                id="showChatMetrics"
+                type="checkbox"
+                v-model="settings.draft.showChatMetrics"
+              /><span class="toggle-ui"></span>
+            </label>
           </div>
           <div
             class="settings-section"

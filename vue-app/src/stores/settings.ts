@@ -266,14 +266,14 @@ export const useSettingsStore = defineStore('settings-form', () => {
           model: draft.chatModel.trim(),
           customModels: draft.chatCustomModels?.trim() || '',
           reasoningEffort: draft.reasoningEffort,
-          apiFormat: draft.chatApiFormat,
+          apiFormat: draft.chatApiFormat || 'chat',
         }
       : {
           baseUrl: draft.imageBaseUrl.trim(),
           apiKey: draft.imageApiKey.trim(),
           model: draft.imageModel.trim(),
           customModels: draft.imageCustomModels?.trim() || '',
-          imageProvider: draft.imageProvider,
+          imageProvider: draft.imageProvider || 'openai',
           countMode: draft.imageCountMode,
           backgroundMode: draft.imageBackgroundMode,
         }
@@ -314,7 +314,7 @@ export const useSettingsStore = defineStore('settings-form', () => {
         imageApiKey: profile.apiKey,
         imageModel: profile.model,
         imageCustomModels: profile.customModels || '',
-        imageProvider: profile.imageProvider || draft.imageProvider || 'openai',
+        imageProvider: profile.imageProvider || 'openai',
         imageCountMode: profile.countMode || 'parameter',
         imageBackgroundMode: profile.backgroundMode || 'parameter',
       })

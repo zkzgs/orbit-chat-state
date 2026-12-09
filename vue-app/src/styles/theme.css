@@ -257,16 +257,19 @@
 .image-model-quick .model-input-host {
   min-width: 0;
 }
-.image-model-quick .quick-setting:has(#imageProviderQuick) {
+.image-model-quick .quick-setting:has(#imageProviderQuick),
+.image-model-quick .quick-setting:has(.custom-select-host) {
   flex: 0 0 auto;
   max-width: none;
   grid-template-columns: auto 150px;
 }
-.image-model-quick .quick-setting:has(#imageProviderQuick) .custom-select-host {
+.image-model-quick .quick-setting:has(#imageProviderQuick) .custom-select-host,
+.image-model-quick .quick-setting:has(.custom-select-host) .custom-select-host {
   width: 150px;
   flex: 0 0 150px;
 }
-.image-model-quick .quick-setting:has(#imageProviderQuick) .custom-select-trigger {
+.image-model-quick .quick-setting:has(#imageProviderQuick) .custom-select-trigger,
+.image-model-quick .quick-setting:has(.custom-select-host) .custom-select-trigger {
   width: 150px;
 }
 
@@ -282,4 +285,27 @@ video[hidden] {
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
+}
+
+/* 手机端模型与协议等宽，避免协议下拉固定 150px 挤窄模型输入框。 */
+@media (max-width: 780px) {
+  .image-model-quick {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .image-model-quick .quick-setting {
+    max-width: none;
+  }
+  .image-model-quick .quick-setting:has(#imageProviderQuick),
+  .image-model-quick .quick-setting:has(.custom-select-host) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .image-model-quick .quick-setting:has(#imageProviderQuick) .custom-select-host,
+  .image-model-quick .quick-setting:has(.custom-select-host) .custom-select-host,
+  .image-model-quick .quick-setting:has(#imageProviderQuick) .custom-select-trigger,
+  .image-model-quick .quick-setting:has(.custom-select-host) .custom-select-trigger {
+    width: 100%;
+    min-width: 0;
+    flex-basis: auto;
+  }
 }

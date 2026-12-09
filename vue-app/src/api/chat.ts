@@ -39,6 +39,16 @@ interface ChatDelta {
 interface ChatPayload {
   choices?: { delta?: ChatDelta; message?: ChatDelta; text?: string }[]
   error?: { message?: string }
+  usage?: ChatUsage
+  type?: string
+  response?: { usage?: ChatUsage }
+}
+export interface ChatUsage {
+  prompt_tokens?: number
+  completion_tokens?: number
+  total_tokens?: number
+  input_tokens?: number
+  output_tokens?: number
 }
 export function chatText(value: ChatDelta['content']) {
   return Array.isArray(value)
@@ -99,6 +109,7 @@ export async function requestChat(
     !response.body
   ) {
     let payload = (await readApiJson(response, settings.proxyEnabled)) as ChatPayload
+    const usage = payload.usage
     if (responses) payload = fromResponsesOutput(payload) as ChatPayload
     const result = resultText(payload.choices?.[0]?.message)
     if (!result.content && !result.reasoning)
@@ -106,6 +117,7 @@ export async function requestChat(
     onChunk?.(result.content, result.reasoning)
     return {
       ...result,
+      usage,
       sources: addUrlCitations(
         [],
         payload.choices?.[0]?.message?.annotations,
@@ -119,6 +131,7 @@ export async function requestChat(
   let reasoning = ''
   const sources: Source[] = []
   let finished = false
+  let usage: ChatUsage | undefined
   function readLine(line: string) {
     if (!line.trim().startsWith('data:')) return
     const data = line.trim().slice(5).trim()
@@ -133,6 +146,9 @@ export async function requestChat(
     } catch {
       return
     }
+    if (payload.usage) usage = payload.usage
+    if (payload.type === 'response.completed' && payload.response?.usage)
+      usage = payload.response.usage
     if (responses) payload = fromResponsesEvent(payload) as ChatPayload | null
     if (!payload) return
     if (payload.error?.message) throw new Error(payload.error.message)
@@ -162,5 +178,5 @@ export async function requestChat(
     reader.releaseLock()
   }
   if (!content && !reasoning) throw new Error('接口没有返回可显示的内容')
-  return { content, reasoning, sources }
+  return { content, reasoning, sources, usage }
 }

@@ -44,6 +44,7 @@ export function createDefaultSettings(): Settings {
     conversationSort: 'updated',
     chatImagePreview: true,
     chatSendReasoning: true,
+    showChatMetrics: false,
     imageAgentRetryErrors: true,
     imageAgentRetryMismatch: true,
     imageAgentErrorRetryLimit: 5,

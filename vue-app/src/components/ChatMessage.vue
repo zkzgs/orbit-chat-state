@@ -73,6 +73,20 @@ function stepImages(step: AgentStep) {
 function waitLabel(step: AgentStep) {
   return `${agentStepTitle(step)} · ${agentWaitSeconds(step, now.value)} 秒`
 }
+const metricsLabel = computed(() => {
+  const metrics = props.message.metrics
+  if (!workspace.state.settings.showChatMetrics || !metrics) return ''
+  const parts: string[] = []
+  if (Number.isFinite(metrics.firstTokenMs))
+    parts.push(`首字 ${(metrics.firstTokenMs / 1000).toFixed(1)}s`)
+  if (metrics.tps > 0) parts.push(`${metrics.tps.toFixed(1)} tok/s`)
+  return parts.join(' · ')
+})
+const metricsTitle = computed(() => {
+  const metrics = props.message.metrics
+  if (!metrics) return ''
+  return `输出约 ${metrics.outputTokens} tokens${metrics.estimated ? '（估算）' : ''} · 总耗时 ${(metrics.durationMs / 1000).toFixed(1)}s`
+})
 function stepOpen(index: number) {
   return Boolean(props.streaming && index === (props.message.steps?.length || 0) - 1)
 }
@@ -111,7 +125,13 @@ function openStepImage(step: AgentStep, image: StoredImage, index: number) {
         <span class="message-role">{{
           message.role === 'assistant' ? 'Orbit' : '你'
         }}</span
-        ><span class="message-time">{{ formatTime(message.createdAt) }}</span>
+        ><span class="message-time">{{ formatTime(message.createdAt) }}</span
+        ><span
+          v-if="metricsLabel"
+          class="message-metrics"
+          :title="metricsTitle"
+          >{{ metricsLabel }}</span
+        >
       </div>
       <div v-if="hasSteps" class="message-steps">
         <section

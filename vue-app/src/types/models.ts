@@ -66,6 +66,7 @@ export interface Settings {
   conversationSort: 'updated' | 'created'
   chatImagePreview: boolean
   chatSendReasoning: boolean
+  showChatMetrics: boolean
   imageAgentRetryErrors: boolean
   imageAgentRetryMismatch: boolean
   imageAgentErrorRetryLimit: number
@@ -146,6 +147,13 @@ export interface AgentStep {
   batchId?: string
   error?: string
 }
+export interface ChatMetrics {
+  firstTokenMs: number
+  durationMs: number
+  outputTokens: number
+  tps: number
+  estimated?: boolean
+}
 export interface Message {
   files?: ChatFile[]
   error?: string
@@ -168,6 +176,7 @@ export interface Message {
   content: string
   reasoning?: string
   sources?: { url: string; title: string }[]
+  metrics?: ChatMetrics
   imageIds: string[]
   mentionImageIds?: string[]
   createdAt: number
@@ -190,6 +199,8 @@ export interface Conversation {
   title: string
   createdAt: number
   updatedAt?: number
+  archived?: boolean
+  archivedAt?: number
   messages: Message[]
 }
 export interface WorkspaceState {

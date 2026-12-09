@@ -173,7 +173,7 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
     message = '已复制提示词, 参数和原参考图',
   ) {
     const {
-      model: _model,
+      model,
       size: _size,
       countMode: _count,
       backgroundMode: _background,
@@ -181,13 +181,18 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
       referenceCompressionLimitMb: _limit,
       submittedPrompt: _submitted,
       requestType: _requestType,
-      provider: _provider,
+      provider,
       ...options
     } = config
     Object.assign(workspace.state.settings.imageOptions, options, {
       reasoningEffort: config.reasoningEffort || 'auto',
     })
-    // 接口协议与模型沿用当前设置，复用配置只恢复提示词、参数和参考图。
+    // 视频参数依赖原生协议和模型, 复制视频任务时一并恢复; 生图任务沿用当前接口配置。
+    if (config.mediaType === 'video') {
+      if (provider) workspace.state.settings.imageProvider = provider
+      if (model) workspace.state.settings.imageModel = model
+    }
+    // 生图任务沿用当前接口配置，只恢复提示词、参数和参考图。
     prompt.value = text
     references.value = workspace.messageImages(ids).map((image) => ({
       id: createId(),
