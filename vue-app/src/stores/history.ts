@@ -223,6 +223,7 @@ export const useHistoryStore = defineStore('history', () => {
     const linkedTaskIds = new Set<string>()
     workspace.batches.forEach((batch) => {
       const task = taskById.get(batch.taskId) || taskByBatchId.get(batch.id)
+      if (task && workspace.suppressedTaskIds.has(task.id)) return
       if (task) linkedTaskIds.add(task.id)
       const images = viewImages(batch)
       if (
@@ -257,7 +258,11 @@ export const useHistoryStore = defineStore('history', () => {
         .forEach((image) => result.push(make(undefined, undefined, image)))
     }
     workspace.tasks
-      .filter((task) => !linkedTaskIds.has(task.id))
+      .filter(
+        (task) =>
+          !linkedTaskIds.has(task.id) &&
+          !workspace.suppressedTaskIds.has(task.id),
+      )
       .forEach((task) => {
         if (
           library.value === 'history' ||

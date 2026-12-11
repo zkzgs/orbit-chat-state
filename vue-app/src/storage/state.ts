@@ -61,6 +61,12 @@ export function loadState(): WorkspaceState {
         : initial.conversations,
     }
     if (closeAbandonedAgentSteps(state.conversations)) saveState(state)
+    for (const template of state.settings.imagePromptTemplates || []) {
+      const legacy = (template as { previewImageId?: string }).previewImageId
+      if (legacy && !template.previewImageIds?.length)
+        template.previewImageIds = [legacy]
+      delete (template as { previewImageId?: string }).previewImageId
+    }
     return state
   } catch {
     return initial

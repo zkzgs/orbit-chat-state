@@ -746,8 +746,10 @@ function onTabKey(event: KeyboardEvent) {
             </label>
             <label class="toggle-row"
               ><span
-                ><strong>显示生成速度</strong>
-                <small>在回复下方显示首字延迟和每秒输出 token 数</small></span
+                ><strong>性能监控</strong>
+                <small
+                  >在回复下方显示首字延迟、输出速度和总耗时</small
+                ></span
               >
               <input
                 id="showChatMetrics"

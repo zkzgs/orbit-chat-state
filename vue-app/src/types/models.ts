@@ -43,6 +43,8 @@ export interface PromptTemplate {
   name: string
   prompt: string
   referenceImageIds: string[]
+  previewImageIds?: string[]
+  model?: string
   createdAt: number
   updatedAt: number
 }

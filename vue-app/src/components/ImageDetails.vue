@@ -5,6 +5,7 @@ import { useWorkspaceStore } from '../stores/workspace'
 import { useInterfaceStore } from '../stores/interface'
 import { useImageGenerationStore } from '../stores/image-generation'
 import { useChatStore } from '../stores/chat'
+import { usePromptTemplatesStore } from '../stores/prompt-templates'
 import { useImageInfo } from '../composables/useImageInfo'
 import { copyImage, downloadImage } from '../utils/images'
 import {
@@ -28,6 +29,7 @@ const history = useHistoryStore()
 const ui = useInterfaceStore()
 const generator = useImageGenerationStore()
 const chat = useChatStore()
+const templates = usePromptTemplatesStore()
 const batch = computed(() =>
   workspace.batches.find((item) => item.id === ui.details.batchId),
 )
@@ -314,6 +316,20 @@ function reuse() {
       referenceRoles.value,
     )
 }
+async function saveTemplate() {
+  if (!batch.value) return
+  await templates.savePromptFromBatch(
+    batch.value.prompt || task.value?.prompt || '',
+    batch.value.referenceImageIds?.length
+      ? batch.value.referenceImageIds
+      : task.value?.referenceImageIds || [],
+    images.value.length
+      ? images.value.map((item) => item.id)
+      : batch.value.imageIds || [],
+    batch.value.config?.model || task.value?.config?.model || '',
+  )
+}
+
 async function action(kind: 'copy' | 'download' | 'all' | 'chat' | 'edit') {
   const current = image.value
   if (!current) return
@@ -536,6 +552,15 @@ async function action(kind: 'copy' | 'download' | 'all' | 'chat' | 'edit') {
           batch?.prompt || task?.prompt || image?.prompt
         }}</span>
         <div class="lightbox-actions">
+          <button
+            id="lightboxSaveTemplate"
+            v-if="batch"
+            class="secondary-button"
+            data-tooltip="把这条记录保存为关键词模板"
+            @click="saveTemplate"
+          >
+            保存为模板
+          </button>
           <button
             id="lightboxFavorite"
             v-if="image"

@@ -114,6 +114,11 @@ function dropImagesFromWorkspace(
     template.referenceImageIds = template.referenceImageIds.filter(
       (id) => !ids.has(id),
     )
+  for (const template of workspace.state.settings.imagePromptTemplates)
+    if (template.previewImageIds?.length)
+      template.previewImageIds = template.previewImageIds.filter(
+        (id) => !ids.has(id),
+      )
   return ids.size
 }
 
@@ -478,6 +483,10 @@ export function useWorkspaceData() {
           const polish = settings.imagePolishTemplates || []
           ;[...prompts, ...polish].forEach((item) => {
             item.referenceImageIds = remap(item.referenceImageIds)
+          })
+          prompts.forEach((item) => {
+            if (item.previewImageIds?.length)
+              item.previewImageIds = remap(item.previewImageIds).filter(Boolean)
           })
           const imagePromptTemplates = merge
             ? combineNamedRecords(old.imagePromptTemplates, prompts)

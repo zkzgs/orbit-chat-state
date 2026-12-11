@@ -305,6 +305,50 @@ select:not(:disabled):hover { border-color: rgba(var(--interaction-rgb, 116, 212
 .profile-actions button:disabled { cursor: default; opacity: .35; }
 .profile-help { grid-column: 1 / -1; margin-top: -2px; color: var(--muted-2); font-size: 11px; line-height: 1.45; }
 .image-prompt-template-manager { margin-bottom: 11px; padding: 0 0 11px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
+.template-library-dialog { width: min(760px, 100%); }
+.template-library-body { min-height: 0; overflow-y: auto; padding: 16px 20px 20px; }
+.template-library-toolbar { display: flex; align-items: center; gap: 10px; }
+.template-library-toolbar-wrap { padding: 16px 20px 0; }
+.template-library-toolbar input { min-width: 0; flex: 1; padding: 8px 10px; border: 1px solid var(--line); border-radius: 5px; outline: 0; background: var(--color-0d1725, #0d1725); color: var(--ink); font-size: 13px; }
+.template-library-toolbar input:focus { border-color: rgba(var(--interaction-rgb, 116, 212, 203), .55); }
+.template-library-count { flex: 0 0 auto; color: var(--muted-2); font-size: 11px; white-space: nowrap; }
+.template-library-empty { margin: 0; padding: 22px 0; color: var(--muted); font-size: 12px; line-height: 1.6; text-align: center; }
+.template-library-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); gap: 12px; }
+.template-library-card { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: rgba(var(--shade-rgb, 255, 255, 255), 0.025); }
+.template-library-card.active { border-color: var(--accent); }
+.template-library-media { display: flex; flex-wrap: wrap; gap: 6px; }
+.template-library-shot { position: relative; width: 74px; height: 74px; }
+.template-library-shot-open { display: block; width: 100%; height: 100%; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: var(--color-0d1725, #0d1725); cursor: zoom-in; }
+.template-library-shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.template-library-shot-remove { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; padding: 0; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--color-111b29, #111b29); color: var(--ink); font-size: 12px; line-height: 1; cursor: pointer; }
+.template-library-upload { display: flex; align-items: center; justify-content: center; width: 74px; height: 74px; border: 1px dashed var(--line-strong); border-radius: 6px; color: var(--muted); font-size: 11px; cursor: pointer; }
+.template-library-upload:hover { border-color: var(--accent); color: var(--ink); }
+.template-library-upload input { display: none; }
+.template-library-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; }
+.template-library-name { min-width: 0; overflow: hidden; color: var(--ink); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.template-library-meta { flex: 0 0 auto; margin-left: auto; color: var(--muted-2); font-size: 11px; white-space: nowrap; }
+.template-library-model { display: flex; min-width: 0; gap: 5px; overflow: hidden; color: var(--muted); font-size: 11px; line-height: 1.4; text-overflow: ellipsis; white-space: nowrap; }
+.template-library-model span { flex: 0 0 auto; color: var(--muted-2); }
+.prompt-scroll { position: relative; }
+.template-library-prompt { margin: 0; max-height: 9em; padding-right: 12px; color: var(--ink); font-size: 12px; line-height: 1.5; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; overflow-wrap: anywhere; white-space: pre-wrap; }
+.template-library-prompt::-webkit-scrollbar { display: none; }
+.prompt-scroll-thumb { position: absolute; right: 2px; width: 5px; border-radius: 5px; background: rgba(var(--interaction-rgb, 116, 212, 203), 0.5); pointer-events: none; }
+.template-library-actions { display: flex; gap: 6px; margin-top: auto; padding-top: 2px; }
+.template-library-actions .secondary-button { flex: 1; padding-right: 6px; padding-left: 6px; }
+.template-library-refs { display: flex; flex-direction: column; gap: 4px; }
+.template-library-refs-label { color: var(--muted-2); font-size: 10px; letter-spacing: .06em; }
+.template-library-refs-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.template-library-ref { width: 42px; height: 42px; padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 5px; background: var(--color-0d1725, #0d1725); cursor: zoom-in; }
+.template-library-ref img { display: block; width: 100%; height: 100%; object-fit: cover; }
+#imageTemplateEditorBackdrop { z-index: 35; }
+.template-editor-dialog { width: min(560px, 100%); }
+.template-editor-body { display: flex; min-height: 0; flex-direction: column; gap: 14px; overflow-y: auto; padding: 18px 25px 22px; }
+.template-editor-body .field-label { margin-bottom: 0; }
+.template-editor-section { display: flex; flex-direction: column; gap: 8px; }
+.template-editor-section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 8px; }
+.template-editor-section-head span { color: var(--ink); font-size: 12px; font-weight: 600; }
+.template-editor-section-head small { color: var(--muted-2); font-size: 11px; }
+.template-editor-media { display: flex; flex-wrap: wrap; gap: 6px; }
 .mobile-only { display: none; }
 .mobile-only[hidden] { display: none !important; }
 
@@ -910,6 +954,7 @@ select:not(:disabled):hover { border-color: rgba(var(--interaction-rgb, 116, 212
 /* Favorites: preserve the footer spacer and keep compact actions on one line. */
 .favorite-dialog .modal-footer > .favorite-footer-actions { margin-left: auto; }
 #favoriteFolderBackdrop { z-index: 160; }
+#imageTemplateLibraryBackdrop { z-index: 30; }
 #favoriteDeleteBackdrop { z-index: 170; }
 .favorite-folder-actions, .favorite-folder-row-actions { flex-wrap: nowrap !important; min-width: 0; }
 .favorite-folder-actions .history-action-button, .favorite-folder-row-actions .history-action-button { flex: 0 0 25px !important; width: 25px !important; min-width: 25px; }
@@ -2191,7 +2236,7 @@ video[hidden] {
             <div class="image-generator-column">
               <div class="image-generator-panel">
                 <div class="panel-label-row"><span>描述你想要的画面</span><div class="panel-label-actions"><span class="panel-label-hint">支持中文, 可粘贴参考图</span><button class="field-action" id="polishImagePrompt" type="button">润色关键词</button></div></div>
-                <div class="profile-manager image-prompt-template-manager"><label class="profile-select-label">关键词模板<select id="imagePromptTemplateSelect" aria-label="选择生图关键词模板"><option value="">临时关键词(未保存)</option></select></label><div class="profile-actions"><button class="secondary-button" id="saveImagePromptTemplate" type="button">另存为</button><button class="secondary-button" id="updateImagePromptTemplate" type="button" disabled>更新</button><button class="secondary-button profile-delete" id="deleteImagePromptTemplate" type="button" title="删除当前关键词模板" aria-label="删除当前关键词模板" disabled>×</button></div><small class="profile-help">模板保存关键词和生成参考图, 不保存尺寸, 质量等生成参数</small></div>
+                <div class="profile-manager image-prompt-template-manager"><label class="profile-select-label">关键词模板<select id="imagePromptTemplateSelect" aria-label="选择生图关键词模板"><option value="">临时关键词(未保存)</option></select></label><div class="profile-actions"><button class="secondary-button" id="saveImagePromptTemplate" type="button">另存为</button><button class="secondary-button" id="updateImagePromptTemplate" type="button" disabled>更新</button><button class="secondary-button profile-delete" id="deleteImagePromptTemplate" type="button" title="删除当前关键词模板" aria-label="删除当前关键词模板" disabled>×</button><button class="secondary-button" id="openImageTemplateLibrary" type="button">模板库</button></div><small class="profile-help">模板保存关键词和生成参考图, 不保存尺寸, 质量等生成参数</small></div>
                 <div class="image-prompt-wrap"><textarea id="imagePrompt" rows="4" placeholder="例如: 雨后的上海街头, 霓虹倒影, 35mm 胶片质感, 电影感构图"></textarea><div class="image-prompt-mirror" id="imagePromptMirror" aria-hidden="true"></div><div class="image-mention-menu" id="imageMentionMenu" hidden></div></div>
                 <div class="video-extension-bar" id="videoExtensionBar" hidden><video id="videoExtensionThumb" muted playsinline preload="metadata" draggable="false"></video><div class="video-extension-copy"><strong>续写源视频</strong><small id="videoExtensionName"></small></div><button class="secondary-button" id="cancelVideoExtension" type="button">取消续写</button></div>
                 <div class="reference-row"><div class="reference-upload-actions"><label class="reference-upload"><span>⊕</span> 添加参考图<input type="file" id="imageReferenceUpload" accept="image/png,image/jpeg,image/webp" multiple hidden></label><label class="reference-upload" id="videoExtensionUploadLabel" hidden><span>↻</span> <span id="videoExtensionUploadText">续写源视频</span><input type="file" id="videoExtensionUpload" accept="video/mp4,video/webm,video/quicktime" hidden></label><button class="reference-clear" id="clearImageReferences" type="button" disabled>清空</button></div><div class="reference-options"><span class="panel-label-hint" id="imageReferenceCount" hidden></span><div id="imageRequestType" class="image-request-toggle" role="radiogroup" aria-label="请求接口"><label><input type="radio" name="imageRequestType" value="generation" checked><span>生图</span></label><label><input type="radio" name="imageRequestType" value="edit"><span>改图</span></label></div></div></div>
@@ -2274,7 +2319,7 @@ video[hidden] {
     <section class="lightbox-panel" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
       <div class="lightbox-header"><div><div class="eyebrow">Image details</div><h2 id="lightboxTitle">生成详情</h2></div><button class="icon-button" id="closeLightbox" aria-label="关闭详情">×</button></div>
       <div class="lightbox-body"><div class="lightbox-image-wrap" id="lightboxImageWrap"><button class="detail-nav detail-nav-prev" id="lightboxPrevious" type="button" title="上一张" aria-label="上一张">‹</button><video id="lightboxVideo" controls playsinline preload="metadata" hidden></video><img id="lightboxImage" src="" alt="生成图片全图" draggable="false"><div class="lightbox-error-state" id="lightboxErrorState" hidden><span class="lightbox-error-state-symbol">!</span><strong>生成失败</strong><p id="lightboxErrorMessage"></p></div><button class="detail-nav detail-nav-next" id="lightboxNext" type="button" title="下一张" aria-label="下一张">›</button></div><aside class="lightbox-details"><div class="lightbox-reference-section" id="lightboxReferenceSection" hidden><div class="details-section-title">参考图</div><div class="lightbox-reference-thumbnails" id="lightboxReferenceThumbnails"></div></div><div class="lightbox-thumbnails" id="lightboxThumbnails"></div><dl class="image-metadata" id="imageMetadata"></dl></aside></div>
-      <div class="lightbox-footer"><span id="lightboxPrompt"></span><div class="lightbox-actions"><button class="secondary-button" id="lightboxFavorite" data-tooltip="收藏当前图片">收藏</button><button class="secondary-button" id="lightboxReuse" title="恢复提示词、参数和原参考图">复用配置</button><button class="secondary-button" id="lightboxCopyImage" title="复制图片">复制图片</button><button class="secondary-button" id="lightboxDownload" title="下载原图">下载原图</button><button class="secondary-button" id="lightboxDownloadAll" hidden title="下载这一批全部图片">下载全部</button><button class="secondary-button" id="lightboxCopyChat" title="把图片放入当前对话">发到对话</button><button class="primary-button" id="lightboxExtend" title="基于该视频继续生成画面" hidden>续写视频</button><button class="primary-button" id="lightboxEdit" title="把输出图追加到当前参考图列表">编辑输出</button></div></div>
+      <div class="lightbox-footer"><span id="lightboxPrompt"></span><div class="lightbox-actions"><button class="secondary-button" id="lightboxSaveTemplate" title="把这条记录保存为关键词模板" hidden>保存为模板</button><button class="secondary-button" id="lightboxFavorite" data-tooltip="收藏当前图片">收藏</button><button class="secondary-button" id="lightboxReuse" title="恢复提示词、参数和原参考图">复用配置</button><button class="secondary-button" id="lightboxCopyImage" title="复制图片">复制图片</button><button class="secondary-button" id="lightboxDownload" title="下载原图">下载原图</button><button class="secondary-button" id="lightboxDownloadAll" hidden title="下载这一批全部图片">下载全部</button><button class="secondary-button" id="lightboxCopyChat" title="把图片放入当前对话">发到对话</button><button class="primary-button" id="lightboxExtend" title="基于该视频继续生成画面" hidden>续写视频</button><button class="primary-button" id="lightboxEdit" title="把输出图追加到当前参考图列表">编辑输出</button></div></div>
     </section>
   </div>
 
@@ -2300,6 +2345,28 @@ video[hidden] {
       <div class="modal-footer"><button class="secondary-button" id="cancelFavoriteDelete" type="button">取消</button><div><button class="primary-button favorite-delete-confirm" id="confirmFavoriteDelete" type="button">确认删除</button></div></div>
     </section>
   </div>
+
+  <div class="modal-backdrop" id="imageTemplateLibraryBackdrop" hidden>
+    <section class="settings-modal template-library-dialog" role="dialog" aria-modal="true" aria-labelledby="templateLibraryTitle">
+      <div class="modal-header"><div><div class="eyebrow">Templates</div><h2 id="templateLibraryTitle">关键词模板库</h2></div><button class="icon-button" id="closeTemplateLibrary" type="button" aria-label="关闭">×</button></div>
+      <div class="template-library-toolbar-wrap"><div class="template-library-toolbar"><input id="templateLibrarySearch" type="search" placeholder="搜索模板名称或关键词" aria-label="搜索模板"><small class="template-library-count" id="templateLibraryCount"></small></div></div>
+      <div class="template-library-body" id="templateLibraryBody"></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="imageTemplateEditorBackdrop" hidden>
+    <section class="settings-modal template-editor-dialog" role="dialog" aria-modal="true" aria-labelledby="templateEditorTitle">
+      <div class="modal-header"><div><div class="eyebrow">Edit</div><h2 id="templateEditorTitle">编辑关键词模板</h2></div><button class="icon-button" id="closeTemplateEditor" type="button" aria-label="关闭">×</button></div>
+      <div class="template-editor-body">
+        <label class="field-label">名称<input id="templateEditorName" type="text" maxlength="60" placeholder="模板名称"></label>
+        <label class="field-label">关键词<textarea id="templateEditorPrompt" rows="6" placeholder="生成图片用的关键词"></textarea></label>
+        <div class="template-editor-section"><div class="template-editor-section-head"><span>参考图</span><small>使用模板时会追加到生图参考图</small></div><div class="template-editor-media" id="templateEditorReferences"></div></div>
+        <div class="template-editor-section"><div class="template-editor-section-head"><span>效果图</span><small>展示在模板卡片上, 方便选前预览</small></div><div class="template-editor-media" id="templateEditorEffects"></div></div>
+      </div>
+      <div class="modal-footer"><button class="secondary-button" id="cancelTemplateEditor" type="button">取消</button><div><button class="primary-button" id="saveTemplateEditor" type="button">保存</button></div></div>
+    </section>
+  </div>
+
 
   <div class="data-transfer-progress">
     <div class="import-progress transfer-progress-panel" id="importProgress" role="status" aria-live="polite" hidden><div class="import-progress-label"><span id="importProgressLabel"></span><span id="importProgressValue">0%</span></div><div class="import-progress-track" role="progressbar" aria-label="导入进度" aria-valuemin="0" aria-valuemax="100"><span id="importProgressFill"></span></div></div>
@@ -2391,7 +2458,7 @@ video[hidden] {
           <label class="field-label">历史图片<select id="chatHistoryImages"><option value="id">仅保留图片 ID</option><option value="all">每轮携带历史图片</option></select></label>
           <label class="toggle-row"><span><strong>对话发图使用预览图</strong><small>关闭后按图片策略中的压缩设置提交原尺寸图片</small></span><input id="chatImagePreview" type="checkbox"><span class="toggle-ui"></span></label>
           <label class="toggle-row"><span><strong>回传推理内容</strong><small>使用 reasoning_content, 需接口支持</small></span><input id="chatSendReasoning" type="checkbox"><span class="toggle-ui"></span></label>
-          <label class="toggle-row"><span><strong>显示生成速度</strong><small>在回复下方显示首字延迟和每秒输出 token 数</small></span><input id="showChatMetrics" type="checkbox"><span class="toggle-ui"></span></label>
+          <label class="toggle-row"><span><strong>性能监控</strong><small>在回复下方显示首字延迟、输出速度和总耗时</small></span><input id="showChatMetrics" type="checkbox"><span class="toggle-ui"></span></label>
         </div>
         <div class="settings-section" id="settings-panel-images" role="tabpanel" aria-labelledby="settings-tab-images" data-settings-panel="images" tabindex="0" hidden>
           <div class="section-title"><span class="section-number">05</span><div><strong>图片策略</strong></div></div>
@@ -2789,6 +2856,8 @@ let polishReferences = [];
 let activePolishMentionInput = null;
 let currentImage = null;
 let imageTasks = [];
+// 重试请求时先隐藏旧失败记录, 删除落盘完成前仍保留在内存中以便回滚。
+const suppressedTaskIds = new Set();
 let imageTaskTimer = null;
 let imageHistoryRenderTimer = 0;
 let imageHistoryPreserveCards = false;
@@ -2999,6 +3068,8 @@ function normalizeImagePromptTemplates(templates) {
     name: String(template.name).trim(),
     prompt: String(template.prompt).trim(),
     referenceImageIds: Array.isArray(template.referenceImageIds) ? [...new Set(template.referenceImageIds.filter(Boolean))] : [],
+    previewImageIds: Array.isArray(template.previewImageIds) ? [...new Set(template.previewImageIds.filter(Boolean))] : (typeof template.previewImageId === 'string' && template.previewImageId ? [template.previewImageId] : []),
+    model: typeof template.model === 'string' ? template.model.trim() : '',
     createdAt: Number(template.createdAt) || Date.now(),
     updatedAt: Number(template.updatedAt) || Number(template.createdAt) || Date.now()
   }));
@@ -3161,6 +3232,196 @@ function outputImageIds(payload) {
   return ids
 }
 
+// 导入按中央目录记录的偏移和长度读取。导出走流式写入, 本地头里的
+// 大小是 0 并由数据描述符补全, fflate 的流式 Unzip 只能扫描下一个
+// PK\x03\x04 来切分未压缩条目; 图片数据里出现该字节序列时会提前截断,
+// 随后被当成新的本地头, 最终报 invalid zip data。
+const ZIP_END = 0x06054b50
+const ZIP_END64 = 0x06064b50
+const ZIP_LOCATOR64 = 0x07064b50
+const ZIP_CENTRAL = 0x02014b50
+const ZIP_LOCAL = 0x04034b50
+
+function zipU16(bytes, at) {
+  return bytes[at] | (bytes[at + 1] << 8)
+}
+
+function zipU32(bytes, at) {
+  return (
+    (bytes[at] |
+      (bytes[at + 1] << 8) |
+      (bytes[at + 2] << 16) |
+      (bytes[at + 3] << 24)) >>>
+    0
+  )
+}
+
+function zipU64(bytes, at) {
+  return zipU32(bytes, at) + zipU32(bytes, at + 4) * 0x100000000
+}
+
+function checkZipRange(start, length, end) {
+  if (!Number.isSafeInteger(start) || !Number.isSafeInteger(length) ||
+      start < 0 || length < 0 || start > end || length > end - start)
+    throw new Error('压缩包目录与文件大小不一致')
+}
+
+async function zipReadRange(file, start, length) {
+  checkZipRange(start, length, file.size)
+  return new Uint8Array(await file.slice(start, start + length).arrayBuffer())
+}
+
+// 从末尾定位中央目录, 兼容 ZIP64。
+async function zipReadDirectory(file) {
+  if (file.size < 22) throw new Error('压缩包内容不完整')
+  const tail = Math.min(file.size, 22 + 0xffff)
+  const start = file.size - tail
+  const bytes = new Uint8Array(await file.slice(start).arrayBuffer())
+  for (let at = bytes.length - 22; at >= 0; at--) {
+    if (zipU32(bytes, at) !== ZIP_END) continue
+    // 注释长度必须正好补齐到文件末尾, 避免命中注释里的伪签名。
+    if (at + 22 + zipU16(bytes, at + 20) !== bytes.length) continue
+    let count = zipU16(bytes, at + 10)
+    let size = zipU32(bytes, at + 12)
+    let offset = zipU32(bytes, at + 16)
+    let directoryEnd = start + at
+    if (count === 0xffff || size === 0xffffffff || offset === 0xffffffff) {
+      const locator = at - 20
+      if (locator >= 0 && zipU32(bytes, locator) === ZIP_LOCATOR64) {
+        const record = zipU64(bytes, locator + 8)
+        checkZipRange(record, 56, start + locator)
+        const head = await zipReadRange(file, record, 56)
+        if (zipU32(head, 0) === ZIP_END64) {
+          count = zipU64(head, 32)
+          size = zipU64(head, 40)
+          offset = zipU64(head, 48)
+          directoryEnd = record
+        }
+      }
+    }
+    if (!count) throw new Error('压缩包没有文件')
+    checkZipRange(offset, size, directoryEnd)
+    if (!Number.isSafeInteger(count) || count > Math.floor(size / 46))
+      throw new Error('压缩包目录条目数不符')
+    const directory = await zipReadRange(file, offset, size)
+    const entries = []
+    for (let at2 = 0; at2 + 46 <= directory.length;) {
+      if (zipU32(directory, at2) !== ZIP_CENTRAL) break
+      const method = zipU16(directory, at2 + 10)
+      let compressed = zipU32(directory, at2 + 20)
+      let original = zipU32(directory, at2 + 24)
+      const nameLength = zipU16(directory, at2 + 28)
+      const extraLength = zipU16(directory, at2 + 30)
+      const commentLength = zipU16(directory, at2 + 32)
+      checkZipRange(at2 + 46, nameLength + extraLength + commentLength, directory.length)
+      let local = zipU32(directory, at2 + 42)
+      const name = new TextDecoder().decode(
+        directory.subarray(at2 + 46, at2 + 46 + nameLength),
+      )
+      const extra = directory.subarray(
+        at2 + 46 + nameLength,
+        at2 + 46 + nameLength + extraLength,
+      )
+      for (let field = 0; field + 4 <= extra.length;) {
+        const id = zipU16(extra, field)
+        const length = zipU16(extra, field + 2)
+        if (id === 0x0001) {
+          let value = field + 4
+          const end = Math.min(extra.length, field + 4 + length)
+          if (original === 0xffffffff && value + 8 <= end) {
+            original = zipU64(extra, value)
+            value += 8
+          }
+          if (compressed === 0xffffffff && value + 8 <= end) {
+            compressed = zipU64(extra, value)
+            value += 8
+          }
+          if (local === 0xffffffff && value + 8 <= end)
+            local = zipU64(extra, value)
+        }
+        field += 4 + length
+      }
+      checkZipRange(local, 30, offset)
+      checkZipRange(local + 30, compressed, offset)
+      if (!Number.isSafeInteger(original)) throw new Error('压缩包文件大小不正确')
+      entries.push({ name, method, compressed, original, local, directoryOffset: offset })
+      at2 += 46 + nameLength + extraLength + commentLength
+    }
+    if (entries.length !== count) throw new Error('压缩包目录条目数不符')
+    return entries
+  }
+  throw new Error('压缩包格式不正确')
+}
+
+async function zipReadEntry(zip, file, entry, pause) {
+  const header = await zipReadRange(file, entry.local, 30)
+  if (zipU32(header, 0) !== ZIP_LOCAL) throw new Error('压缩包目录与文件不一致')
+  const start = entry.local + 30 + zipU16(header, 26) + zipU16(header, 28)
+  checkZipRange(start, entry.compressed, entry.directoryOffset)
+  if (entry.method === 0) {
+    if (entry.compressed !== entry.original)
+      throw new Error(`压缩包文件大小不符: ${entry.name}`)
+    return file.slice(start, start + entry.compressed)
+  }
+  const parts = []
+  let decoder
+  let failure
+  if (entry.method === 8) {
+    decoder = new zip.UnzipInflate()
+    decoder.ondata = (error, data) => {
+      if (error) failure = error
+      else if (data.length) parts.push(new Blob([data]))
+    }
+  } else
+    throw new Error(`不支持的压缩方式 ${entry.method}`)
+  const step = 512 * 1024
+  for (let read = 0; read < entry.compressed; read += step) {
+    const length = Math.min(step, entry.compressed - read)
+    const data = new Uint8Array(
+      await file.slice(start + read, start + read + length).arrayBuffer(),
+    )
+    decoder.push(data, read + length >= entry.compressed)
+    if (failure) throw failure
+    await pause()
+  }
+  if (decoder && !entry.compressed) decoder.push(new Uint8Array(), true)
+  if (failure) throw failure
+  const blob = new Blob(parts)
+  if (blob.size !== entry.original)
+    throw new Error(`压缩包文件大小不符: ${entry.name}`)
+  return blob
+}
+
+// 只读取清单、图片和 PDF, 其它条目跳过, 与导出结构一致。
+async function zipReadArchive(zip, file, onProgress, pause) {
+  const entries = await zipReadDirectory(file)
+  const targets = []
+  const names = new Set()
+  for (const entry of entries) {
+    if (
+      entry.name !== 'manifest.json' &&
+      !/^(?:images|inputs|outputs)\/\d+(?:\.[a-z0-9]+)?$/i.test(entry.name) &&
+      !/^files\/\d+\.pdf$/i.test(entry.name)
+    )
+      continue
+    if (names.has(entry.name)) throw new Error('压缩包包含重复文件')
+    names.add(entry.name)
+    targets.push(entry)
+  }
+  if (!names.has('manifest.json')) throw new Error('压缩包缺少 manifest.json')
+  const files = new Map()
+  let manifest
+  for (const entry of targets) {
+    const blob = await zipReadEntry(zip, file, entry, pause)
+    if (entry.name === 'manifest.json') manifest = blob
+    else files.set(entry.name, blob)
+    onProgress(
+      Math.min(0.9, ((entry.local + entry.compressed) / file.size) * 0.9),
+    )
+  }
+  return { manifest, files }
+}
+
 // 两个入口共用 ZIP 格式, 图片逐个读写, 不在内存构造整库 Base64。
 function createWorkspaceArchive(
   zip,
@@ -3303,53 +3564,16 @@ function createWorkspaceArchive(
     const session = `import/${Date.now()}-${Math.random().toString(36).slice(2)}/`
     const staged = []
     const files = new Map()
-    let manifest
-    let failure
     let pending = []
     const dispose = () => storage.deleteAssets(staged)
-    const reader = new zip.Unzip((entry) => {
-      if (files.has(entry.name)) {
-        failure = new Error('压缩包包含重复文件')
-        return
-      }
-      if (
-        entry.name !== 'manifest.json' &&
-        !/^(?:images|inputs|outputs)\/\d+(?:\.[a-z0-9]+)?$/i.test(entry.name) &&
-        !/^files\/\d+\.pdf$/i.test(entry.name)
-      )
-        return
-      files.set(entry.name, null)
-      let parts = []
-      entry.ondata = (error, data, final) => {
-        if (error) {
-          failure = error
-          return
-        }
-        parts.push(new Blob([data]))
-        if (!final) return
-        const blob = new Blob(parts)
-        parts = []
-        if (entry.name === 'manifest.json') manifest = blob
-        else files.set(entry.name, blob)
-      }
-      entry.start()
-    })
-    reader.register(zip.UnzipInflate)
     try {
-      for (let offset = 0; offset < file.size; offset += 128 * 1024) {
-        reader.push(
-          new Uint8Array(
-            await file.slice(offset, offset + 128 * 1024).arrayBuffer(),
-          ),
-          offset + 128 * 1024 >= file.size,
-        )
-        if (failure) throw failure
-        onProgress(Math.min(0.9, ((offset + 128 * 1024) / file.size) * 0.9))
-        await pause()
-      }
-      if (!manifest) throw new Error('压缩包缺少 manifest.json')
+      const { manifest, files: fileBlobs } = await zipReadArchive(
+        zip,
+        file,
+        onProgress,
+        pause,
+      )
       const payload = await readJson(new File([manifest], 'manifest.json'))
-      const fileBlobs = new Map(files)
       const mimeByFile = new Map()
       for (const image of payload.images || [])
         if (image.file)
@@ -3362,10 +3586,10 @@ function createWorkspaceArchive(
           for (const file of message.files || [])
             if (file.archiveFile)
               mimeByFile.set(file.archiveFile, 'application/pdf')
-      files.clear()
       for (const [name, blob] of fileBlobs) {
         if (name === 'manifest.json' || !blob) continue
-        const type = mimeByFile.get(name) || blob.type || 'application/octet-stream'
+        const type =
+          mimeByFile.get(name) || blob.type || 'application/octet-stream'
         const data = blob.type === type ? blob : blob.slice(0, blob.size, type)
         const id = session + name
         staged.push(id)
@@ -6880,12 +7104,13 @@ function getHistoryBatchImages(batch) {
 
 function getGenerationTimelineEntries() {
   const linkedBatchIds = new Set();
-  const records = imageTasks.map((task) => {
+  const records = imageTasks.filter((task) => !suppressedTaskIds.has(task.id)).map((task) => {
     const batch = imageHistory.find((item) => item.id === task.batchId || item.taskId === task.id) || null;
     if (batch) linkedBatchIds.add(batch.id);
     return { task, batch, timestamp: task.startedAt || batch?.startedAt || batch?.createdAt || 0 };
   });
   imageHistory.forEach((batch) => {
+    if (suppressedTaskIds.has(batch.taskId)) return;
     if (!linkedBatchIds.has(batch.id)) records.push({ task: null, batch, timestamp: batch.startedAt || batch.createdAt || 0 });
   });
   const visibleRecords = records.filter((record) => !getBatchImages(record.batch).length || getHistoryBatchImages(record.batch).length);
@@ -7117,6 +7342,7 @@ function getReferencedImageIds(excludedBatchIds = new Set()) {
   });
   getImagePromptTemplates().forEach((template) => {
     (template.referenceImageIds || []).filter(Boolean).forEach((id) => ids.add(id));
+    (template.previewImageIds || []).filter(Boolean).forEach((id) => ids.add(id));
   });
   getPolishTemplates().forEach((template) => {
     (template.referenceImageIds || []).filter(Boolean).forEach((id) => ids.add(id));
@@ -8950,6 +9176,7 @@ function openLightbox(src, prompt = '', item = null) {
   $('#lightboxEdit').hidden = isErrorTask || isVideo;
   $('#lightboxExtend').hidden = isErrorTask || !isVideo;
   $('#lightboxFavorite').hidden = isErrorTask || !currentImage?.id;
+  $('#lightboxSaveTemplate').hidden = isErrorTask || !(currentImage?.batch || currentImage?.batchId);
   $('#lightboxReuse').textContent = isErrorTask ? '恢复配置' : '复用配置';
   $('#imageLightbox').hidden = false;
   if (isErrorTask) {
@@ -10089,6 +10316,7 @@ function renderChatMetrics(message) {
   const parts = [];
   if (Number.isFinite(metrics.firstTokenMs)) parts.push(`首字 ${(metrics.firstTokenMs / 1000).toFixed(1)}s`);
   if (metrics.tps > 0) parts.push(`${metrics.tps.toFixed(1)} tok/s`);
+  if (Number.isFinite(metrics.durationMs)) parts.push(`耗时 ${(metrics.durationMs / 1000).toFixed(1)}s`);
   if (!parts.length) return '';
   const title = `输出约 ${metrics.outputTokens} tokens${metrics.estimated ? '（估算）' : ''} · 总耗时 ${(metrics.durationMs / 1000).toFixed(1)}s`;
   return `<span class="message-metrics" title="${escapeHtml(title)}">${parts.join(' · ')}</span>`;
@@ -10540,11 +10768,13 @@ async function fetchImageRequest(endpoint, fetchOptions, isEdit, hasReference, o
 }
 
 async function removeRetriedGenerationRecord(oldTaskId, newTaskId, generation) {
+  const restoreSuppressed = () => { suppressedTaskIds.delete(oldTaskId); renderImageHistory(true); };
   const oldTask = imageTasks.find((task) => task.id === oldTaskId);
   const newTask = imageTasks.find((task) => task.id === newTaskId);
-  if (!oldTask || !newTask || oldTask.status !== 'error' || generation !== localDataGeneration) return;
+  if (!oldTask || !newTask || oldTask.status !== 'error' || generation !== localDataGeneration) { restoreSuppressed(); return; }
   const batches = imageHistory.filter((batch) => batch.taskId === oldTaskId || batch.id === oldTask.batchId);
   if (oldTask.favoriteFolderIds?.length || batches.some((batch) => getBatchImages(batch).some((image) => image.favoriteFolderIds?.length))) {
+    restoreSuppressed();
     showToast('原记录含收藏内容，已保留');
     return;
   }
@@ -10552,7 +10782,7 @@ async function removeRetriedGenerationRecord(oldTaskId, newTaskId, generation) {
   try {
     // 先保存新请求和参考图引用, 再清理旧失败记录。
     await saveImageHistory(createStoredImageTask(newTask));
-    if (generation !== localDataGeneration) return;
+    if (generation !== localDataGeneration) { restoreSuppressed(); return; }
     const db = await openImageDb();
     try {
       await new Promise((resolve, reject) => {
@@ -10564,10 +10794,11 @@ async function removeRetriedGenerationRecord(oldTaskId, newTaskId, generation) {
         transaction.onabort = () => reject(transaction.error);
       });
     } finally { db.close(); }
-  } catch { showErrorToast('本地存储未完成，已保留旧记录'); return; }
-  if (generation !== localDataGeneration) return;
+  } catch { restoreSuppressed(); showErrorToast('本地存储未完成，已保留旧记录'); return; }
+  if (generation !== localDataGeneration) { restoreSuppressed(); return; }
   imageTasks = imageTasks.filter((task) => !removed.has(task.id));
   imageHistory = imageHistory.filter((batch) => !removed.has(batch.id));
+  suppressedTaskIds.delete(oldTaskId);
   removed.forEach((id) => storedImages.delete(id));
   await removeUnreferencedImages(); // Keeps resources still used in chat/templates/drafts/favorites.
   selectedHistoryKeys.clear();
@@ -10612,6 +10843,13 @@ async function generateImage(options = {}) {
   const referenceRoles = {};
   const referenceRoleList = [];
   const requestTotal = countMode === 'parallel' ? config.count : 1;
+  // 新任务卡片一出现就隐藏旧失败记录; 真正的删除仍等请求发出后再做。
+  let retryHidden = false;
+  if (removeOldRetry) {
+    const retryBatches = imageHistory.filter((batch) => batch.taskId === retryTask.id || batch.id === retryTask.batchId);
+    const hasFavorites = Boolean(retryTask.favoriteFolderIds?.length) || retryBatches.some((batch) => getBatchImages(batch).some((image) => image.favoriteFolderIds?.length));
+    if (!hasFavorites) { suppressedTaskIds.add(retryTask.id); retryHidden = true; }
+  }
   imageTasks.unshift({ id: taskId, title: prompt.slice(0, 48) || (extensionSource ? '视频续写' : config.mediaType === 'video' ? '视频生成' : '图片生成'), detail: references.length ? '保存原始参考图' : '准备请求', prompt, config: { ...config }, referenceImageIds, referenceRoles, requestPhases: Array(requestTotal).fill('preparing'), responses: [], startedAt, status: 'running' });
   if (!retryTask && !options.prompt && settings.clearInputAfterSubmit) setImagePromptText('');
   startImageTaskTimer();
@@ -10769,6 +11007,8 @@ async function generateImage(options = {}) {
   } finally {
     clearTimeout(timeout);
     options.signal?.removeEventListener('abort', abort);
+    // 请求还没发出就结束(取消或数据被重置)时恢复旧失败记录。
+    if (retryHidden && !retryCleanup && retryTask) { suppressedTaskIds.delete(retryTask.id); renderImageHistory(true); }
     stopImageTaskTimerIfIdle();
     await retryCleanup;
   }
@@ -11631,6 +11871,303 @@ function renderImagePromptTemplates() {
   renderCustomSelectMenu(select);
   $('#updateImagePromptTemplate').disabled = !hasActiveTemplate;
   $('#deleteImagePromptTemplate').disabled = !hasActiveTemplate;
+  if ($('#imageTemplateLibraryBackdrop') && !$('#imageTemplateLibraryBackdrop').hidden) renderImageTemplateLibrary();
+}
+
+function imageTemplateEffectImages(template) {
+  return (template.previewImageIds || []).map((id) => storedImages.get(id)).filter((image) => image?.src && image.mediaType !== 'video');
+}
+
+function imageTemplateReferenceImages(template) {
+  return (template.referenceImageIds || []).map((id) => storedImages.get(id)).filter((image) => image?.src && image.mediaType !== 'video');
+}
+
+function renderImageTemplateLibrary() {
+  const body = $('#templateLibraryBody');
+  if (!body) return;
+  const templates = getImagePromptTemplates();
+  const activeId = state.settings.activeImagePromptTemplateId || '';
+  const keyword = ($('#templateLibrarySearch')?.value || '').trim().toLowerCase();
+  const filtered = keyword ? templates.filter((template) => (template.name || '').toLowerCase().includes(keyword) || (template.prompt || '').toLowerCase().includes(keyword)) : templates;
+  const count = $('#templateLibraryCount');
+  if (count) count.textContent = `${filtered.length} / ${templates.length}`;
+  if (!templates.length) {
+    body.innerHTML = '<p class="template-library-empty">还没有关键词模板。先在生图页“另存为”，或在生成记录里“保存为关键词模板”。</p>';
+    return;
+  }
+  if (!filtered.length) {
+    body.innerHTML = `<p class="template-library-empty">没有匹配“${escapeHtml(keyword)}”的模板。</p>`;
+    return;
+  }
+  body.innerHTML = `<div class="template-library-grid">${filtered.map((template) => {
+    const effects = imageTemplateEffectImages(template);
+    const references = imageTemplateReferenceImages(template);
+    const referenceCount = (template.referenceImageIds || []).length;
+    return `<article class="template-library-card${template.id === activeId ? ' active' : ''}" data-template-id="${escapeHtml(template.id)}">
+      <div class="template-library-media">${effects.map((image, index) => `<div class="template-library-shot" data-template-image-id="${escapeHtml(image.id)}"><button type="button" class="template-library-shot-open" data-template-image-index="${index}" aria-label="查看效果图 ${index + 1}"><img src="${DEFERRED_IMAGE_PLACEHOLDER}" data-image-id="${escapeHtml(image.id)}" alt="" draggable="false" loading="lazy"></button><button type="button" class="template-library-shot-remove" data-template-image-remove="${escapeHtml(image.id)}" aria-label="删除效果图">×</button></div>`).join('')}<label class="template-library-upload"><span>＋ 效果图</span><input type="file" accept="image/png,image/jpeg,image/webp" multiple data-template-upload="${escapeHtml(template.id)}"></label></div>
+      ${references.length ? `<div class="template-library-refs"><span class="template-library-refs-label">参考图</span><div class="template-library-refs-row">${references.map((image, index) => `<button type="button" class="template-library-ref" data-template-reference-index="${index}" aria-label="查看参考图 ${index + 1}"><img src="${DEFERRED_IMAGE_PLACEHOLDER}" data-image-id="${escapeHtml(image.id)}" alt="" draggable="false" loading="lazy"></button>`).join('')}</div></div>` : ''}
+      <div class="template-library-head"><strong class="template-library-name">${escapeHtml(template.name)}</strong><small class="template-library-meta">${referenceCount ? `${referenceCount} 张参考图` : '纯提示词'}</small></div>
+      ${template.model ? `<div class="template-library-model" title="${escapeHtml(template.model)}"><span>模型</span>${escapeHtml(template.model)}</div>` : ''}
+      <div class="prompt-scroll"><p class="template-library-prompt">${escapeHtml(template.prompt || '')}</p><span class="prompt-scroll-thumb" hidden></span></div>
+      <div class="template-library-actions"><button type="button" class="secondary-button" data-template-action="use" data-template-id="${escapeHtml(template.id)}">使用</button><button type="button" class="secondary-button" data-template-action="edit" data-template-id="${escapeHtml(template.id)}">编辑</button><button type="button" class="secondary-button profile-delete" data-template-action="delete" data-template-id="${escapeHtml(template.id)}">删除</button></div>
+    </article>`;
+  }).join('')}</div>`;
+  hydrateDeferredImages(body);
+  syncTemplatePromptScrolls(body);
+}
+
+function syncTemplatePromptScroll(prompt) {
+  const thumb = prompt.parentElement?.querySelector('.prompt-scroll-thumb');
+  if (!thumb) return;
+  const max = prompt.scrollHeight - prompt.clientHeight;
+  if (max <= 1) {
+    thumb.hidden = true;
+    return;
+  }
+  thumb.hidden = false;
+  const track = prompt.clientHeight;
+  const height = Math.max(24, Math.round(track * (prompt.clientHeight / prompt.scrollHeight)));
+  thumb.style.height = `${height}px`;
+  thumb.style.top = `${Math.round((prompt.scrollTop / max) * (track - height))}px`;
+}
+
+function syncTemplatePromptScrolls(body = $('#templateLibraryBody')) {
+  if (!body) return;
+  body.querySelectorAll('.template-library-prompt').forEach((prompt) => {
+    if (!prompt.dataset.scrollBound) {
+      prompt.dataset.scrollBound = '1';
+      prompt.addEventListener('scroll', () => syncTemplatePromptScroll(prompt), { passive: true });
+    }
+    syncTemplatePromptScroll(prompt);
+  });
+}
+
+function openImageTemplateLibrary() {
+  const search = $('#templateLibrarySearch');
+  if (search) search.value = '';
+  renderImageTemplateLibrary();
+  $('#imageTemplateLibraryBackdrop').hidden = false;
+  syncTemplatePromptScrolls();
+  requestAnimationFrame(() => syncTemplatePromptScrolls());
+}
+
+function closeImageTemplateLibrary() {
+  $('#imageTemplateLibraryBackdrop').hidden = true;
+}
+
+async function addImageTemplateEffectImages(templateId, files) {
+  const template = getImagePromptTemplates().find((item) => item.id === templateId);
+  if (!template) return;
+  const generation = localDataGeneration;
+  const added = [];
+  for (const file of files.filter((item) => item.type.startsWith('image/'))) {
+    const data = await fileToDataUrl(file);
+    const id = await saveImageResource(data, file.name || 'template-effect', 'image', generation);
+    if (id) added.push(id);
+  }
+  if (!added.length) return;
+  template.previewImageIds = [...(template.previewImageIds || []), ...added];
+  template.updatedAt = Date.now();
+  persist();
+  renderImageTemplateLibrary();
+  showToast(`已添加 ${added.length} 张效果图`);
+}
+
+async function removeImageTemplateEffectImage(templateId, imageId) {
+  const template = getImagePromptTemplates().find((item) => item.id === templateId);
+  if (!template || !(template.previewImageIds || []).includes(imageId)) return;
+  template.previewImageIds = template.previewImageIds.filter((id) => id !== imageId);
+  template.updatedAt = Date.now();
+  persist();
+  renderImageTemplateLibrary();
+  await removeUnreferencedImages();
+}
+
+async function deleteImagePromptTemplateById(templateId) {
+  const template = getImagePromptTemplates().find((item) => item.id === templateId);
+  if (!template || !window.confirm(`删除关键词模板“${template.name}”?`)) return;
+  state.settings.imagePromptTemplates = getImagePromptTemplates().filter((item) => item.id !== templateId);
+  if (state.settings.activeImagePromptTemplateId === templateId) state.settings.activeImagePromptTemplateId = '';
+  persist();
+  renderImagePromptTemplates();
+  renderImageTemplateLibrary();
+  await removeUnreferencedImages();
+  showToast('关键词模板已删除');
+}
+
+async function handleImageTemplateLibraryClick(event) {
+  const body = $('#templateLibraryBody');
+  if (!body) return;
+  const removeButton = event.target.closest('[data-template-image-remove]');
+  if (removeButton) {
+    const card = removeButton.closest('[data-template-id]');
+    if (card) await removeImageTemplateEffectImage(card.dataset.templateId, removeButton.dataset.templateImageRemove);
+    return;
+  }
+  const shot = event.target.closest('[data-template-image-index]');
+  if (shot) {
+    const card = shot.closest('[data-template-id]');
+    const template = getImagePromptTemplates().find((item) => item.id === card?.dataset.templateId);
+    const images = template ? imageTemplateEffectImages(template) : [];
+    const image = images[Number(shot.dataset.templateImageIndex)];
+    if (image) openLightbox(image.src, template.prompt || '', image);
+    return;
+  }
+  const reference = event.target.closest('[data-template-reference-index]');
+  if (reference) {
+    const card = reference.closest('[data-template-id]');
+    const template = getImagePromptTemplates().find((item) => item.id === card?.dataset.templateId);
+    const images = template ? imageTemplateReferenceImages(template) : [];
+    const index = Number(reference.dataset.templateReferenceIndex);
+    if (images[index]) openChatImageViewer(images[index].src, images.map((image) => image.src), index);
+    return;
+  }
+  const action = event.target.closest('[data-template-action]');
+  if (!action) return;
+  const templateId = action.dataset.templateId;
+  if (action.dataset.templateAction === 'use') {
+    await selectImagePromptTemplate(templateId);
+    closeImageTemplateLibrary();
+  } else if (action.dataset.templateAction === 'edit') {
+    openImageTemplateEditor(templateId);
+  } else if (action.dataset.templateAction === 'delete') {
+    await deleteImagePromptTemplateById(templateId);
+  }
+}
+
+async function handleImageTemplateLibraryUpload(event) {
+  const input = event.target.closest('[data-template-upload]');
+  if (!input) return;
+  const files = Array.from(input.files || []);
+  input.value = '';
+  if (files.length) await addImageTemplateEffectImages(input.dataset.templateUpload, files);
+}
+
+let imageTemplateDraft = null;
+let imageTemplateEditorBusy = false;
+
+function setImageTemplateEditorBusy(busy) {
+  imageTemplateEditorBusy = busy;
+  $('#imageTemplateEditorBackdrop').querySelectorAll('button, input[type="file"]').forEach((control) => {
+    control.disabled = busy;
+  });
+}
+
+function imageTemplateDraftImages(kind) {
+  if (!imageTemplateDraft) return [];
+  const ids = kind === 'reference' ? imageTemplateDraft.referenceImageIds : imageTemplateDraft.previewImageIds;
+  return ids.map((id) => storedImages.get(id)).filter((image) => image?.src && image.mediaType !== 'video');
+}
+
+function imageTemplateEditorMediaHtml(images, kind, label) {
+  return `${images.map((image, index) => `<div class="template-library-shot" data-template-editor-${kind}-id="${escapeHtml(image.id)}"><button type="button" class="template-library-shot-open" data-template-editor-preview="${kind}" data-template-editor-preview-index="${index}" aria-label="查看${label} ${index + 1}"><img src="${DEFERRED_IMAGE_PLACEHOLDER}" data-image-id="${escapeHtml(image.id)}" alt="" draggable="false" loading="lazy"></button><button type="button" class="template-library-shot-remove" data-template-editor-remove="${kind}" data-template-editor-image-id="${escapeHtml(image.id)}" aria-label="删除${label}">×</button></div>`).join('')}<label class="template-library-upload"><span>＋ ${label}</span><input type="file" accept="image/png,image/jpeg,image/webp" multiple data-template-editor-upload="${kind}"></label>`;
+}
+
+function renderImageTemplateEditorMedia() {
+  if (!imageTemplateDraft) return;
+  const references = $('#templateEditorReferences');
+  const effects = $('#templateEditorEffects');
+  references.innerHTML = imageTemplateEditorMediaHtml(imageTemplateDraftImages('reference'), 'reference', '参考图');
+  effects.innerHTML = imageTemplateEditorMediaHtml(imageTemplateDraftImages('effect'), 'effect', '效果图');
+  hydrateDeferredImages(references);
+  hydrateDeferredImages(effects);
+}
+
+function openImageTemplateEditor(templateId) {
+  const template = getImagePromptTemplates().find((item) => item.id === templateId);
+  if (!template) return;
+  imageTemplateDraft = {
+    id: template.id,
+    name: template.name,
+    prompt: template.prompt || '',
+    referenceImageIds: [...(template.referenceImageIds || [])],
+    previewImageIds: [...(template.previewImageIds || [])],
+  };
+  $('#templateEditorName').value = imageTemplateDraft.name;
+  $('#templateEditorPrompt').value = imageTemplateDraft.prompt;
+  renderImageTemplateEditorMedia();
+  $('#imageTemplateEditorBackdrop').hidden = false;
+  $('#templateEditorName').focus();
+}
+
+async function closeImageTemplateEditor() {
+  if (imageTemplateEditorBusy) return;
+  imageTemplateDraft = null;
+  $('#imageTemplateEditorBackdrop').hidden = true;
+  await removeUnreferencedImages();
+  renderImageTemplateLibrary();
+}
+
+async function saveImageTemplateEditor() {
+  const draft = imageTemplateDraft;
+  if (!draft || imageTemplateEditorBusy) return;
+  const templates = getImagePromptTemplates();
+  const template = templates.find((item) => item.id === draft.id);
+  if (!template) return;
+  const name = ($('#templateEditorName').value || '').trim();
+  if (!name) { showErrorToast('模板名称不能为空'); return; }
+  const prompt = ($('#templateEditorPrompt').value || '').trim();
+  if (!prompt) { showErrorToast('关键词不能为空'); return; }
+  const clash = templates.find((item) => item.id !== template.id && item.name.toLowerCase() === name.toLowerCase());
+  if (clash) { showErrorToast(`已有同名模板“${clash.name}”`); return; }
+  const available = (ids) => ids.filter((id) => storedImages.has(id));
+  template.name = name;
+  template.prompt = prompt;
+  template.referenceImageIds = available(draft.referenceImageIds);
+  template.previewImageIds = available(draft.previewImageIds);
+  template.updatedAt = Date.now();
+  imageTemplateDraft = null;
+  $('#imageTemplateEditorBackdrop').hidden = true;
+  persist();
+  renderImagePromptTemplates();
+  renderImageTemplateLibrary();
+  await removeUnreferencedImages();
+  showToast('关键词模板已保存');
+}
+
+function handleImageTemplateEditorClick(event) {
+  if (!imageTemplateDraft || imageTemplateEditorBusy) return;
+  const remove = event.target.closest('[data-template-editor-remove]');
+  if (remove) {
+    const key = remove.dataset.templateEditorRemove === 'reference' ? 'referenceImageIds' : 'previewImageIds';
+    imageTemplateDraft[key] = imageTemplateDraft[key].filter((id) => id !== remove.dataset.templateEditorImageId);
+    renderImageTemplateEditorMedia();
+    return;
+  }
+  const preview = event.target.closest('[data-template-editor-preview]');
+  if (preview) {
+    const kind = preview.dataset.templateEditorPreview;
+    const images = imageTemplateDraftImages(kind);
+    const index = Number(preview.dataset.templateEditorPreviewIndex);
+    if (images[index]) openChatImageViewer(images[index].src, images.map((image) => image.src), index);
+  }
+}
+
+async function handleImageTemplateEditorUpload(event) {
+  const input = event.target.closest('[data-template-editor-upload]');
+  const draft = imageTemplateDraft;
+  if (!input || !draft || imageTemplateEditorBusy) return;
+  const key = input.dataset.templateEditorUpload === 'reference' ? 'referenceImageIds' : 'previewImageIds';
+  const generation = localDataGeneration;
+  const files = Array.from(input.files || []).filter((file) => file.type.startsWith('image/'));
+  input.value = '';
+  if (!files.length) return;
+  setImageTemplateEditorBusy(true);
+  try {
+    for (const file of files) {
+      if (key === 'referenceImageIds' && draft[key].length >= 16) break;
+      const data = await fileToDataUrl(file);
+      if (generation !== localDataGeneration) break;
+      const id = await saveImageResource(data, file.name || 'template-image', 'image', generation);
+      if (generation !== localDataGeneration) break;
+      if (id && !draft[key].includes(id)) draft[key].push(id);
+    }
+  } catch (error) {
+    showErrorToast(error.message || '模板图片读取失败');
+  } finally {
+    renderImageTemplateEditorMedia();
+    setImageTemplateEditorBusy(false);
+  }
 }
 
 function restoreActiveImagePromptTemplate() {
@@ -11663,11 +12200,17 @@ async function selectImagePromptTemplate(templateId) {
   const template = getImagePromptTemplates().find((item) => item.id === templateId);
   state.settings.activeImagePromptTemplateId = template?.id || '';
   if (template) {
-    const templateImageIds = template.referenceImageIds.filter((imageId) => storedImages.has(imageId));
-    const templateImageCount = template.referenceImageIds.length;
-    const shouldApplyTemplateImages = templateImageCount > 0 && (!imageReferences.length || window.confirm(`当前已有 ${imageReferences.length} 张参考图, 此模板包含 ${templateImageCount} 张参考图。是否用模板图片覆盖当前列表?\n\n选择“取消”会保留当前图片, 仍应用模板关键词。`));
     setImagePromptText(template.prompt);
-    if (shouldApplyTemplateImages) setImagePromptReferencesFromIds(templateImageIds);
+    // 模板参考图直接追加, 不覆盖当前列表, 也不打断已有输入。
+    const existing = new Set(imageReferences.map((reference) => reference.imageId).filter(Boolean));
+    const additions = template.referenceImageIds.filter((imageId) => storedImages.has(imageId) && !existing.has(imageId));
+    const room = Math.max(0, 16 - imageReferences.length);
+    const appended = additions.slice(0, room);
+    if (appended.length) {
+      imageReferences = [...imageReferences, ...appended.map((imageId, index) => ({ imageId, data: storedImages.get(imageId).src, name: `image-prompt-reference-${index + 1}.png`, file: null }))];
+      renderImageReferences();
+    }
+    if (additions.length > appended.length) showToast('参考图最多 16 张，模板图片已部分追加');
   }
   persist();
   renderImagePromptTemplates();
@@ -11686,7 +12229,7 @@ async function saveImagePromptTemplate() {
   if (existing && !window.confirm(`关键词模板 "${existing.name}" 已存在, 覆盖它吗?`)) return;
   const now = Date.now();
   const referenceImageIds = await getStoredImagePromptReferenceIds();
-  const template = { id: existing?.id || createId(), name: cleanName, prompt, referenceImageIds, createdAt: existing?.createdAt || now, updatedAt: now };
+  const template = { id: existing?.id || createId(), name: cleanName, prompt, referenceImageIds, model: (state.settings.imageModel || '').trim(), createdAt: existing?.createdAt || now, updatedAt: now };
   if (existing) templates[templates.indexOf(existing)] = template;
   else templates.push(template);
   state.settings.activeImagePromptTemplateId = template.id;
@@ -11694,6 +12237,32 @@ async function saveImagePromptTemplate() {
   await removeUnreferencedImages();
   renderImagePromptTemplates();
   showToast(existing ? '关键词模板已覆盖' : '关键词模板已保存');
+}
+
+async function saveImagePromptTemplateFromBatch(batch) {
+  const task = imageTasks.find((item) => item.id === batch?.taskId || item.batchId === batch?.id);
+  const prompt = (batch?.prompt || task?.prompt || '').trim();
+  if (!prompt) { showErrorToast('这条记录没有可保存的关键词'); return; }
+  const templates = getImagePromptTemplates();
+  const name = window.prompt('请输入关键词模板名称', `关键词模板 ${templates.length + 1}`);
+  if (name === null) return;
+  const cleanName = name.trim();
+  if (!cleanName) { showErrorToast('模板名称不能为空'); return; }
+  const existing = templates.find((template) => template.name.toLowerCase() === cleanName.toLowerCase());
+  if (existing && !window.confirm(`关键词模板 "${existing.name}" 已存在, 覆盖它吗?`)) return;
+  const sourceIds = (batch?.referenceImageIds?.length ? batch.referenceImageIds : task?.referenceImageIds) || [];
+  const available = sourceIds.filter((id) => storedImages.has(id));
+  const includeReferences = available.length > 0 && window.confirm(`这条记录有 ${available.length} 张参考图, 是否一并保存到模板?\n\n选择“取消”只保存关键词。`);
+  const previewImageIds = getBatchImages(batch).map((image) => image.id).filter((id) => storedImages.has(id) && storedImages.get(id)?.mediaType !== 'video');
+  const model = String(batch?.config?.model || task?.config?.model || '').trim();
+  const now = Date.now();
+  const template = { id: existing?.id || createId(), name: cleanName, prompt, referenceImageIds: includeReferences ? available : [], previewImageIds, model, createdAt: existing?.createdAt || now, updatedAt: now };
+  if (existing) templates[templates.indexOf(existing)] = template;
+  else templates.push(template);
+  persist();
+  await removeUnreferencedImages();
+  renderImagePromptTemplates();
+  showToast(`${existing ? '关键词模板已覆盖' : '已保存为关键词模板'}, 可在关键词模板中选择`);
 }
 
 async function updateImagePromptTemplate() {
@@ -11704,6 +12273,7 @@ async function updateImagePromptTemplate() {
   if (!prompt) { showErrorToast('请先填写生图关键词'); return; }
   template.prompt = prompt;
   template.referenceImageIds = await getStoredImagePromptReferenceIds();
+  template.model = (state.settings.imageModel || '').trim();
   template.updatedAt = Date.now();
   persist();
   await removeUnreferencedImages();
@@ -13198,7 +13768,10 @@ function getPolishTemplateImageIds(settings = state.settings) {
 
 function getImagePromptTemplateImageIds(settings = state.settings) {
   const ids = new Set();
-  (settings.imagePromptTemplates || []).forEach((template) => (template.referenceImageIds || []).filter(Boolean).forEach((id) => ids.add(id)));
+  (settings.imagePromptTemplates || []).forEach((template) => {
+    (template.referenceImageIds || []).filter(Boolean).forEach((id) => ids.add(id));
+    (template.previewImageIds || []).filter(Boolean).forEach((id) => ids.add(id));
+  });
   return ids;
 }
 
@@ -13413,6 +13986,9 @@ function dropMissingImages(ids) {
   favoriteFolders.forEach((folder) => { if (folder.coverImageId && ids.has(folder.coverImageId)) folder.coverImageId = null; });
   [...(state.settings.imagePromptTemplates || []), ...(state.settings.imagePolishTemplates || [])].forEach((template) => {
     if (Array.isArray(template.referenceImageIds)) template.referenceImageIds = template.referenceImageIds.filter((id) => !ids.has(id));
+  });
+  (state.settings.imagePromptTemplates || []).forEach((template) => {
+    if (Array.isArray(template.previewImageIds)) template.previewImageIds = template.previewImageIds.filter((id) => !ids.has(id));
   });
   return ids.size;
 }
@@ -13771,7 +14347,7 @@ async function importWorkspace(file) {
       const rawSettings = payload.apiConfig.settings;
       const importedSettings = rawSettings && typeof rawSettings === 'object' ? migrateRetryLimits(rawSettings) : null;
       if (importedSettings && typeof importedSettings === 'object') {
-        const importedPromptTemplates = normalizeImagePromptTemplates(importedSettings.imagePromptTemplates).map((template) => ({ ...template, referenceImageIds: remapImageIds(template.referenceImageIds, mergedImages.idMap) }));
+        const importedPromptTemplates = normalizeImagePromptTemplates(importedSettings.imagePromptTemplates).map((template) => ({ ...template, referenceImageIds: remapImageIds(template.referenceImageIds, mergedImages.idMap), previewImageIds: remapImageIds(template.previewImageIds, mergedImages.idMap).filter(Boolean) }));
         const imagePromptTemplates = merge ? mergeNamedRecords(state.settings.imagePromptTemplates, importedPromptTemplates) : importedPromptTemplates;
         const importedTemplates = Array.isArray(importedSettings.imagePolishTemplates) ? normalizePolishTemplates(importedSettings.imagePolishTemplates).map((template) => ({ ...template, referenceImageIds: remapImageIds(template.referenceImageIds, mergedImages.idMap) })) : [];
         const imagePolishTemplates = merge ? mergeNamedRecords(state.settings.imagePolishTemplates, importedTemplates) : importedTemplates;
@@ -14355,6 +14931,21 @@ function bindEvents() {
   $('#saveImagePromptTemplate').addEventListener('click', saveImagePromptTemplate);
   $('#updateImagePromptTemplate').addEventListener('click', updateImagePromptTemplate);
   $('#deleteImagePromptTemplate').addEventListener('click', deleteImagePromptTemplate);
+  $('#openImageTemplateLibrary').addEventListener('click', openImageTemplateLibrary);
+  $('#closeTemplateLibrary').addEventListener('click', closeImageTemplateLibrary);
+  $('#imageTemplateLibraryBackdrop').addEventListener('click', (event) => { if (event.target === event.currentTarget) closeImageTemplateLibrary(); });
+  $('#templateLibraryBody').addEventListener('click', handleImageTemplateLibraryClick);
+  $('#templateLibraryBody').addEventListener('change', handleImageTemplateLibraryUpload);
+  $('#templateLibrarySearch').addEventListener('input', renderImageTemplateLibrary);
+  $('#closeTemplateEditor').addEventListener('click', closeImageTemplateEditor);
+  $('#cancelTemplateEditor').addEventListener('click', closeImageTemplateEditor);
+  $('#saveTemplateEditor').addEventListener('click', saveImageTemplateEditor);
+  $('#imageTemplateEditorBackdrop').addEventListener('click', (event) => { if (event.target === event.currentTarget) closeImageTemplateEditor(); });
+  $('.template-editor-body').addEventListener('click', handleImageTemplateEditorClick);
+  $('.template-editor-body').addEventListener('change', handleImageTemplateEditorUpload);
+  window.addEventListener('resize', () => {
+    if (!$('#imageTemplateLibraryBackdrop').hidden) syncTemplatePromptScrolls();
+  });
   $('#polishImagePrompt').addEventListener('click', openPromptPolish);
   $('#polishTemplateSelect').addEventListener('change', (event) => selectPolishTemplate(event.target.value));
   $('#savePolishTemplate').addEventListener('click', savePolishTemplate);
@@ -14403,6 +14994,10 @@ function bindEvents() {
   $('#lightboxPrevious').addEventListener('click', (event) => { event.stopPropagation(); navigateHistoryImage(-1); });
   $('#lightboxNext').addEventListener('click', (event) => { event.stopPropagation(); navigateHistoryImage(1); });
   $('#lightboxReuse').addEventListener('click', () => currentImage && applyImageConfig(currentImage));
+  $('#lightboxSaveTemplate').addEventListener('click', () => {
+    const batch = currentImage?.batch || imageHistory.find((item) => item.id === currentImage?.batchId);
+    if (batch) saveImagePromptTemplateFromBatch(batch);
+  });
   $('#lightboxCopyImage').addEventListener('click', () => currentImage && copyImageToClipboard(currentImage.src));
   $('#lightboxDownload').addEventListener('click', () => currentImage && downloadImageOriginal(currentImage, currentImage.batch));
   $('#lightboxDownloadAll').addEventListener('click', () => currentImage?.batch && downloadBatch(currentImage.batch, currentImage.images));
@@ -14562,8 +15157,10 @@ function bindEvents() {
     if (!$('#favoriteDeleteBackdrop').hidden) { event.preventDefault(); event.stopPropagation(); closeFavoriteDeleteDialog(); return; }
     if (!$('#favoriteFolderBackdrop').hidden) { event.preventDefault(); event.stopPropagation(); closeFavoriteFolderDialog(); return; }
     if (!$('#chatImageViewer').hidden) { event.preventDefault(); event.stopPropagation(); closeChatImageViewer(); return; }
-    if (!$('#taskAuditBackdrop').hidden) { event.preventDefault(); event.stopPropagation(); closeImageTaskAudit(); return; }
     if (!$('#imageLightbox').hidden) { event.preventDefault(); event.stopPropagation(); closeLightbox(); return; }
+    if (!$('#imageTemplateEditorBackdrop').hidden) { event.preventDefault(); event.stopPropagation(); closeImageTemplateEditor(); return; }
+    if (!$('#imageTemplateLibraryBackdrop').hidden) { event.preventDefault(); event.stopPropagation(); closeImageTemplateLibrary(); return; }
+    if (!$('#taskAuditBackdrop').hidden) { event.preventDefault(); event.stopPropagation(); closeImageTaskAudit(); return; }
     if (!$('#promptPolishBackdrop').hidden) { event.preventDefault(); event.stopPropagation(); closePromptPolish(); return; }
     if (!$('#imageSizeBackdrop').hidden) { event.preventDefault(); event.stopPropagation(); closeImageSize(); return; }
     if (!$('#agentImageSettingsBackdrop').hidden) { event.preventDefault(); event.stopPropagation(); closeAgentImageSettings(); return; }

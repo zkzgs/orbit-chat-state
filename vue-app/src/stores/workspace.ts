@@ -26,6 +26,8 @@ export const useWorkspaceStore = defineStore('workspace', () => {
   const imageFavoriteFolders = reactive(new Map<string, string[]>())
   const batches = ref<GenerationBatch[]>([])
   const tasks = ref<GenerationTask[]>([])
+  // 重试请求时先隐藏旧失败记录, 删除落盘完成前仍保留在内存中以便回滚。
+  const suppressedTaskIds = reactive(new Set<string>())
   const imageDraftIds = ref<string[]>([])
   const chatDraftIds = ref<string[]>([])
   const chatFileDraftIds = ref<string[]>([])
@@ -261,10 +263,11 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     tasks.value.forEach((item) =>
       item.referenceImageIds.forEach((id) => used.add(id)),
     )
-    for (const template of [
-      ...state.settings.imagePromptTemplates,
-      ...state.settings.imagePolishTemplates,
-    ])
+    for (const template of state.settings.imagePromptTemplates) {
+      template.referenceImageIds.forEach((id) => used.add(id))
+      template.previewImageIds?.forEach((id) => used.add(id))
+    }
+    for (const template of state.settings.imagePolishTemplates)
       template.referenceImageIds.forEach((id) => used.add(id))
     const deleted = images.value
       .filter(
@@ -288,6 +291,7 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     images,
     batches,
     tasks,
+    suppressedTaskIds,
     imageDraftIds,
     chatDraftIds,
     chatFileDraftIds,

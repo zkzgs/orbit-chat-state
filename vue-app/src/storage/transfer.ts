@@ -55,9 +55,14 @@ export function collectImageIds(
     ...tasks.flatMap((item) => item.referenceImageIds || []),
     ...(settings
       ? [
-          ...settings.imagePromptTemplates,
-          ...settings.imagePolishTemplates,
-        ].flatMap((item) => item.referenceImageIds)
+          ...settings.imagePromptTemplates.flatMap((item) => [
+            ...item.referenceImageIds,
+            ...(item.previewImageIds || []),
+          ]),
+          ...settings.imagePolishTemplates.flatMap(
+            (item) => item.referenceImageIds,
+          ),
+        ]
       : []),
   ])
 }

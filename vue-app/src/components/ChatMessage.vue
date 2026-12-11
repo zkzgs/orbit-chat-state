@@ -80,6 +80,8 @@ const metricsLabel = computed(() => {
   if (Number.isFinite(metrics.firstTokenMs))
     parts.push(`首字 ${(metrics.firstTokenMs / 1000).toFixed(1)}s`)
   if (metrics.tps > 0) parts.push(`${metrics.tps.toFixed(1)} tok/s`)
+  if (Number.isFinite(metrics.durationMs))
+    parts.push(`耗时 ${(metrics.durationMs / 1000).toFixed(1)}s`)
   return parts.join(' · ')
 })
 const metricsTitle = computed(() => {

@@ -9,7 +9,7 @@ import {
   type ChatRequestMessage,
   type ImagePart,
 } from '../api/chat'
-import type { ReferenceImage } from '../types/models'
+import type { PromptTemplate, ReferenceImage } from '../types/models'
 import { createId } from '../utils/id'
 import { errorMessage } from '../utils/format'
 import { prepareReferences, readReference } from '../utils/images'
@@ -76,19 +76,185 @@ export const usePromptTemplatesStore = defineStore('prompt-templates', () => {
       (item) => item.id === id,
     )
     if (template) {
-      const templateImageCount = template.referenceImageIds.length
-      const shouldApplyImages =
-        templateImageCount > 0 &&
-        (!image.references.length ||
-          window.confirm(
-            `当前已有 ${image.references.length} 张参考图, 此模板包含 ${templateImageCount} 张参考图。是否用模板图片覆盖当前列表?\n\n选择“取消”会保留当前图片, 仍应用模板关键词。`,
-          ))
+      const existing = new Set(
+        image.references
+          .map((item) => item.imageId)
+          .filter((value): value is string => Boolean(value)),
+      )
+      const additions = template.referenceImageIds.filter(
+        (imageId) => !existing.has(imageId) && workspace.imageMap.get(imageId),
+      )
       image.prompt = template.prompt
-      if (shouldApplyImages)
-        image.references = referencesFromIds(template.referenceImageIds)
+      // 模板参考图直接追加, 不覆盖当前列表, 也不打断已有输入。
+      const room = Math.max(0, 16 - image.references.length)
+      const appended = additions.slice(0, room)
+      if (appended.length)
+        image.references = [
+          ...image.references,
+          ...referencesFromIds(appended),
+        ]
+      if (additions.length > appended.length)
+        ui.notify('参考图最多 16 张，模板图片已部分追加', 'warning')
       await nextTick()
       document.getElementById('imagePrompt')?.focus()
     }
+  }
+  async function savePromptFromBatch(
+    prompt: string,
+    referenceImageIds: string[] = [],
+    previewImageIds: string[] = [],
+    model = '',
+  ) {
+    const text = prompt.trim()
+    if (!text) {
+      ui.notify('这条记录没有可保存的关键词', 'error')
+      return
+    }
+    const templates = workspace.state.settings.imagePromptTemplates
+    const name = window.prompt(
+      '请输入关键词模板名称',
+      `关键词模板 ${templates.length + 1}`,
+    )
+    if (name === null) return
+    const cleanName = name.trim()
+    if (!cleanName) {
+      ui.notify('模板名称不能为空', 'error')
+      return
+    }
+    const existing = templates.find(
+      (item) => item.name.toLowerCase() === cleanName.toLowerCase(),
+    )
+    if (
+      existing &&
+      !window.confirm(`关键词模板 "${existing.name}" 已存在, 覆盖它吗?`)
+    )
+      return
+    const available = referenceImageIds.filter((imageId) =>
+      workspace.imageMap.get(imageId),
+    )
+    const includeReferences =
+      available.length > 0 &&
+      window.confirm(
+        `这条记录有 ${available.length} 张参考图, 是否一并保存到模板?\n\n选择“取消”只保存关键词。`,
+      )
+    const effectImages = previewImageIds.filter((imageId) => {
+      const image = workspace.imageMap.get(imageId)
+      return image && image.mediaType !== 'video'
+    })
+    const now = Date.now()
+    const values = {
+      prompt: text,
+      referenceImageIds: includeReferences ? available : [],
+      previewImageIds: effectImages,
+      model: model.trim(),
+      updatedAt: now,
+    }
+    if (existing)
+      Object.assign(existing, { ...values, name: cleanName, updatedAt: now })
+    else
+      templates.push({
+        id: createId(),
+        name: cleanName,
+        createdAt: now,
+        ...values,
+      })
+    await workspace.collectUnusedImages()
+    ui.notify(
+      `${existing ? '关键词模板已覆盖' : '已保存为关键词模板'}, 可在关键词模板中选择`,
+    )
+  }
+  async function updatePromptTemplate(
+    templateId: string,
+    values: {
+      name: string
+      prompt: string
+      referenceImageIds: string[]
+      previewImageIds: string[]
+    },
+  ) {
+    const templates = workspace.state.settings.imagePromptTemplates
+    const template = templates.find((item) => item.id === templateId)
+    if (!template) return false
+    const name = values.name.trim()
+    if (!name) {
+      ui.notify('模板名称不能为空', 'error')
+      return false
+    }
+    const prompt = values.prompt.trim()
+    if (!prompt) {
+      ui.notify('关键词不能为空', 'error')
+      return false
+    }
+    const clash = templates.find(
+      (item) =>
+        item.id !== templateId &&
+        item.name.toLowerCase() === name.toLowerCase(),
+    )
+    if (clash) {
+      ui.notify(`已有同名模板“${clash.name}”`, 'error')
+      return false
+    }
+    const available = (ids: string[]) =>
+      ids.filter((id) => workspace.imageMap.get(id))
+    Object.assign(template, {
+      name,
+      prompt,
+      referenceImageIds: available(values.referenceImageIds),
+      previewImageIds: available(values.previewImageIds),
+      updatedAt: Date.now(),
+    })
+    await workspace.collectUnusedImages()
+    ui.notify('关键词模板已保存')
+    return true
+  }
+  function effectImages(template: PromptTemplate) {
+    return (template.previewImageIds || []).flatMap((id) => {
+      const image = workspace.imageMap.get(id)
+      return image && image.mediaType !== 'video' ? [image] : []
+    })
+  }
+  async function addEffectImages(templateId: string, files: File[]) {
+    const template = workspace.state.settings.imagePromptTemplates.find(
+      (item) => item.id === templateId,
+    )
+    if (!template) return
+    const images = files.filter((file) => file.type.startsWith('image/'))
+    if (!images.length) return
+    const added: string[] = []
+    for (const file of images) {
+      const reference = await readReference(file)
+      const id = await workspace.saveImage(reference.data, reference.name)
+      if (id) added.push(id)
+    }
+    if (!added.length) return
+    template.previewImageIds = [...(template.previewImageIds || []), ...added]
+    template.updatedAt = Date.now()
+    ui.notify(`已添加 ${added.length} 张效果图`)
+  }
+  async function removeEffectImage(templateId: string, imageId: string) {
+    const template = workspace.state.settings.imagePromptTemplates.find(
+      (item) => item.id === templateId,
+    )
+    if (!template?.previewImageIds?.includes(imageId)) return
+    template.previewImageIds = template.previewImageIds.filter(
+      (id) => id !== imageId,
+    )
+    template.updatedAt = Date.now()
+    await workspace.collectUnusedImages()
+  }
+  async function deletePromptById(templateId: string) {
+    const template = workspace.state.settings.imagePromptTemplates.find(
+      (item) => item.id === templateId,
+    )
+    if (!template || !confirm(`删除关键词模板“${template.name}”?`)) return
+    workspace.state.settings.imagePromptTemplates =
+      workspace.state.settings.imagePromptTemplates.filter(
+        (item) => item.id !== templateId,
+      )
+    if (workspace.state.settings.activeImagePromptTemplateId === templateId)
+      workspace.state.settings.activeImagePromptTemplateId = ''
+    await workspace.collectUnusedImages()
+    ui.notify('关键词模板已删除')
   }
   async function savePrompt(update = false) {
     if (!image.prompt.trim()) {
@@ -131,6 +297,7 @@ export const usePromptTemplatesStore = defineStore('prompt-templates', () => {
     const values = {
       prompt: image.prompt,
       referenceImageIds: await referenceIds(image.references),
+      model: workspace.state.settings.imageModel || '',
       updatedAt: now,
     }
     if (existing) {
@@ -482,7 +649,13 @@ export const usePromptTemplatesStore = defineStore('prompt-templates', () => {
     polish,
     selectPrompt,
     savePrompt,
+    savePromptFromBatch,
+    updatePromptTemplate,
+    effectImages,
+    addEffectImages,
+    removeEffectImage,
     deletePrompt,
+    deletePromptById,
     selectPolish,
     savePolish,
     deletePolish,

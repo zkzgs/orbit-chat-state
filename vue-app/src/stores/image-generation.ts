@@ -347,11 +347,31 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
       return
     }
     const generation = workspace.generation
+    const retriedTask = override?.retryOf
+      ? workspace.tasks.find((task) => task.id === override.retryOf)
+      : undefined
     const removeOldRetry =
       workspace.state.settings.deleteRetriedRecordOnSuccess &&
-      workspace.tasks.some(
-        (task) => task.id === override?.retryOf && task.status === 'error',
+      Boolean(retriedTask && retriedTask.status === 'error')
+    // 新任务卡片一出现就隐藏旧失败记录; 真正的删除仍等请求发出后再做。
+    let retryHidden = false
+    if (removeOldRetry && retriedTask) {
+      const retriedBatches = workspace.batches.filter(
+        (batch) =>
+          batch.taskId === retriedTask.id || batch.id === retriedTask.batchId,
       )
+      const hasFavorites =
+        Boolean(retriedTask.favoriteFolderIds?.length) ||
+        retriedBatches.some((batch) =>
+          workspace
+            .batchImages(batch)
+            .some((image) => image.favoriteFolderIds?.length),
+        )
+      if (!hasFavorites) {
+        workspace.suppressedTaskIds.add(retriedTask.id)
+        retryHidden = true
+      }
+    }
     const id = createId()
     const startedAt = Date.now()
     const originals = extension ? [] : [...selectedReferences]
@@ -670,6 +690,9 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
       clearTimeout(timeout)
       controllers.delete(id)
       override?.signal?.removeEventListener('abort', abort)
+      // 请求还没发出就结束(取消或数据被重置)时恢复旧失败记录。
+      if (retryHidden && !retryCleanup && retriedTask)
+        workspace.suppressedTaskIds.delete(retriedTask.id)
       await retryCleanup
     }
   }
@@ -692,8 +715,10 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
       !oldTask ||
       oldTask.status !== 'error' ||
       generation !== workspace.generation
-    )
+    ) {
+      workspace.suppressedTaskIds.delete(taskId)
       return
+    }
     const batches = workspace.batches.filter(
       (batch) => batch.taskId === taskId || batch.id === oldTask.batchId,
     )
@@ -705,16 +730,22 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
           .some((image) => image.favoriteFolderIds?.length),
       )
     ) {
+      workspace.suppressedTaskIds.delete(taskId)
       ui.notify('原记录含收藏内容，已保留')
       return
     }
     if (!(await workspace.persistRecords([newTask]))) {
+      workspace.suppressedTaskIds.delete(taskId)
       ui.notify('新请求记录未能保存到本地，旧记录已保留', 'warning')
       return
     }
-    if (generation !== workspace.generation) return
+    if (generation !== workspace.generation) {
+      workspace.suppressedTaskIds.delete(taskId)
+      return
+    }
     const removed = new Set([taskId, ...batches.map((batch) => batch.id)])
     if (!(await workspace.persistRecords([], [...removed]))) {
+      workspace.suppressedTaskIds.delete(taskId)
       ui.notify('旧记录无法从本地存储移除，已保留', 'warning')
       return
     }
@@ -723,6 +754,7 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
     workspace.batches = workspace.batches.filter(
       (batch) => !removed.has(batch.id),
     )
+    workspace.suppressedTaskIds.delete(taskId)
     // GC retains images used by chat, templates, drafts, favorites or the new result.
     await workspace.collectUnusedImages()
   }

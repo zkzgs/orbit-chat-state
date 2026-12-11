@@ -8,12 +8,14 @@ import ReferenceImages from '../components/ReferenceImages.vue'
 import PromptEditor from '../components/PromptEditor.vue'
 import CustomSelect from '../components/CustomSelect.vue'
 import ModelInput from '../components/ModelInput.vue'
+import ImageTemplateLibrary from '../components/ImageTemplateLibrary.vue'
 import { useWorkspaceStore } from '../stores/workspace'
 const workspace = useWorkspaceStore()
 const image = useImageGenerationStore()
 const templates = usePromptTemplatesStore()
 const size = useImageSizeStore()
 const promptEditor = ref<InstanceType<typeof PromptEditor> | null>(null)
+const libraryOpen = ref(false)
 const isVideoMode = computed(
   () =>
     workspace.state.settings.imageProvider === 'xai' &&
@@ -108,6 +110,14 @@ watch(
           >
             ×
           </button>
+          <button
+            class="secondary-button"
+            id="openImageTemplateLibrary"
+            type="button"
+            @click="libraryOpen = true"
+          >
+            模板库</button
+          >
         </div>
         <small class="profile-help"
           >模板保存关键词和生成参考图, 不保存尺寸, 质量等生成参数</small
@@ -508,5 +518,6 @@ watch(
         </button>
       </div>
     </div>
+    <ImageTemplateLibrary v-model:open="libraryOpen" />
   </div>
 </template>
