@@ -145,6 +145,51 @@ for (const [version, url] of [
   ['HTML', '/index.html'],
   ['Vue', '/vue-app/dist/index.html'],
 ]) {
+  test(`${version} ZIP 媒体脱离原文件后逐个写入缓存`, async ({ page }) => {
+    await seed(page, url)
+    await page.locator('#topbarSettings').click()
+    const { contents, payload } = await exportScope(page, 'workspace')
+
+    await page.evaluate(() => {
+      const archiveSlices = new WeakSet<Blob>()
+      const slice = Blob.prototype.slice
+      Blob.prototype.slice = function (start, end, type) {
+        const result = slice.call(this, start, end, type)
+        if (archiveSlices.has(this) || (this instanceof File && this.name === 'workspace.zip'))
+          archiveSlices.add(result)
+        return result
+      }
+      const put = IDBObjectStore.prototype.put
+      let active = 0
+      IDBObjectStore.prototype.put = function (value, key) {
+        if (this.name === 'image-assets' && value.id.startsWith('import/')) {
+          // 模拟拒绝把文件选择器提供的 ZIP 切片直接存进 IndexedDB 的浏览器。
+          if (archiveSlices.has(value.blob))
+            throw new DOMException('Failed to write blobs (InvalidBlob)', 'DataError')
+          if (active) throw new Error('不应同时暂存多个 ZIP 媒体')
+          active++
+          this.transaction.addEventListener('complete', () => active--, { once: true })
+        }
+        return put.call(this, value, key)
+      }
+    })
+    page.on('dialog', (dialog) =>
+      dialog.accept(dialog.type() === 'prompt' ? '覆盖' : undefined),
+    )
+    await page.locator('#settings-tab-data').click()
+    await page.locator('#workspaceImportFile').setInputFiles({
+      name: 'workspace.zip',
+      mimeType: 'application/zip',
+      buffer: Buffer.from(contents),
+    })
+    await expect(page.locator('#toast')).toContainText('覆盖导入', { timeout: 10_000 })
+
+    const { payload: restored } = await exportScope(page, 'workspace')
+    const sources = (backup: typeof payload) =>
+      Object.fromEntries(backup.images.map((image: { id: string; src: string }) => [image.id, image.src]))
+    expect(sources(restored)).toEqual(sources(payload))
+  })
+
   test(`${version} 流式导入大图片 JSON, 不读取整文件字符串或整体克隆`, async ({
     page,
   }) => {

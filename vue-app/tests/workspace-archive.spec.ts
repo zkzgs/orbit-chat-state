@@ -26,13 +26,14 @@ function buildArchive(
   return new Blob(parts, { type: 'application/zip' })
 }
 
-function createArchive() {
+function createArchive(beforePut = (_blob: Blob) => {}) {
   const assets = new Map<string, Blob>()
   const storage = {
     isSource: (source: string) => source.startsWith('asset:'),
     dataUrl: async (source: string) => source,
     readBlob: async (source: string) => assets.get(source),
     putAsset: async (id: string, blob: Blob) => {
+      beforePut(blob)
       const source = `asset:${id}`
       assets.set(source, blob)
       return source
@@ -148,5 +149,24 @@ test('中央目录越过压缩包边界时拒绝导入且不写入素材', async
   await expect(
     archive.importFile(new File([bytes], 'damaged.zip'), () => {}),
   ).rejects.toThrow('压缩包目录与文件大小不一致')
+  expect(assets.size).toBe(0)
+})
+
+test('暂存媒体失败时删除已写入的条目, 不写后续条目', async () => {
+  const paths = ['outputs/0.png', 'outputs/1.png', 'outputs/2.png']
+  const file = new File(
+    [buildArchive([
+      ...paths.map((name) => ({ name, data: new Uint8Array([1, 2, 3]) })),
+      { name: 'manifest.json', data: zip.strToU8(JSON.stringify(manifest(paths))) },
+    ])],
+    'backup.zip',
+  )
+  let writes = 0
+  const { archive, assets } = createArchive(() => {
+    if (++writes === 2) throw new Error('本地缓存写入失败')
+  })
+
+  await expect(archive.importFile(file)).rejects.toThrow('本地缓存写入失败')
+  expect(writes).toBe(2)
   expect(assets.size).toBe(0)
 })

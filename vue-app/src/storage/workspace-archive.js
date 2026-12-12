@@ -135,7 +135,7 @@ async function zipReadDirectory(file) {
   throw new Error('压缩包格式不正确')
 }
 
-async function zipReadEntry(zip, file, entry, pause) {
+async function zipReadEntry(zip, file, entry, pause, type = '') {
   const header = await zipReadRange(file, entry.local, 30)
   if (zipU32(header, 0) !== ZIP_LOCAL) throw new Error('压缩包目录与文件不一致')
   const start = entry.local + 30 + zipU16(header, 26) + zipU16(header, 28)
@@ -143,8 +143,12 @@ async function zipReadEntry(zip, file, entry, pause) {
   if (entry.method === 0) {
     if (entry.compressed !== entry.original)
       throw new Error(`压缩包文件大小不符: ${entry.name}`)
-    return file.slice(start, start + entry.compressed)
+  } else if (entry.method !== 8) {
+    throw new Error(`不支持的压缩方式 ${entry.method}`)
   }
+
+  // 文件选择器返回的切片仍引用原 ZIP，部分浏览器无法将它直接写入 IndexedDB。
+  // 分块读取实际字节，只在内存组装当前条目，且不转码原始媒体。
   const parts = []
   let decoder
   let failure
@@ -154,31 +158,28 @@ async function zipReadEntry(zip, file, entry, pause) {
       if (error) failure = error
       else if (data.length) parts.push(new Blob([data]))
     }
-  } else
-    throw new Error(`不支持的压缩方式 ${entry.method}`)
+  }
   const step = 512 * 1024
   for (let read = 0; read < entry.compressed; read += step) {
     const length = Math.min(step, entry.compressed - read)
-    const data = new Uint8Array(
-      await file.slice(start + read, start + read + length).arrayBuffer(),
-    )
-    decoder.push(data, read + length >= entry.compressed)
+    const data = await zipReadRange(file, start + read, length)
+    if (decoder) decoder.push(data, read + length >= entry.compressed)
+    else parts.push(new Blob([data]))
     if (failure) throw failure
-    await pause()
+    if (decoder) await pause()
   }
   if (decoder && !entry.compressed) decoder.push(new Uint8Array(), true)
   if (failure) throw failure
-  const blob = new Blob(parts)
+  const blob = new Blob(parts, { type })
   if (blob.size !== entry.original)
     throw new Error(`压缩包文件大小不符: ${entry.name}`)
   return blob
 }
 
 // 只读取清单、图片和 PDF, 其它条目跳过, 与导出结构一致。
-async function zipReadArchive(zip, file, onProgress, pause) {
+async function zipArchiveEntries(file) {
   const entries = await zipReadDirectory(file)
-  const targets = []
-  const names = new Set()
+  const targets = new Map()
   for (const entry of entries) {
     if (
       entry.name !== 'manifest.json' &&
@@ -186,22 +187,11 @@ async function zipReadArchive(zip, file, onProgress, pause) {
       !/^files\/\d+\.pdf$/i.test(entry.name)
     )
       continue
-    if (names.has(entry.name)) throw new Error('压缩包包含重复文件')
-    names.add(entry.name)
-    targets.push(entry)
+    if (targets.has(entry.name)) throw new Error('压缩包包含重复文件')
+    targets.set(entry.name, entry)
   }
-  if (!names.has('manifest.json')) throw new Error('压缩包缺少 manifest.json')
-  const files = new Map()
-  let manifest
-  for (const entry of targets) {
-    const blob = await zipReadEntry(zip, file, entry, pause)
-    if (entry.name === 'manifest.json') manifest = blob
-    else files.set(entry.name, blob)
-    onProgress(
-      Math.min(0.9, ((entry.local + entry.compressed) / file.size) * 0.9),
-    )
-  }
-  return { manifest, files }
+  if (!targets.has('manifest.json')) throw new Error('压缩包缺少 manifest.json')
+  return targets
 }
 
 // 两个入口共用 ZIP 格式, 图片逐个读写, 不在内存构造整库 Base64。
@@ -346,15 +336,16 @@ export function createWorkspaceArchive(
     const session = `import/${Date.now()}-${Math.random().toString(36).slice(2)}/`
     const staged = []
     const files = new Map()
-    let pending = []
     const dispose = () => storage.deleteAssets(staged)
     try {
-      const { manifest, files: fileBlobs } = await zipReadArchive(
+      const entries = await zipArchiveEntries(file)
+      const manifest = await zipReadEntry(
         zip,
         file,
-        onProgress,
+        entries.get('manifest.json'),
         pause,
       )
+      entries.delete('manifest.json')
       const payload = await readJson(new File([manifest], 'manifest.json'))
       const mimeByFile = new Map()
       for (const image of payload.images || [])
@@ -368,19 +359,21 @@ export function createWorkspaceArchive(
           for (const file of message.files || [])
             if (file.archiveFile)
               mimeByFile.set(file.archiveFile, 'application/pdf')
-      for (const [name, blob] of fileBlobs) {
-        if (name === 'manifest.json' || !blob) continue
-        const type =
-          mimeByFile.get(name) || blob.type || 'application/octet-stream'
-        const data = blob.type === type ? blob : blob.slice(0, blob.size, type)
+      const totalBytes = [...entries.values()].reduce(
+        (sum, entry) => sum + entry.compressed,
+        0,
+      )
+      let writtenBytes = 0
+      for (const [name, entry] of entries) {
+        const type = mimeByFile.get(name) || 'application/octet-stream'
+        const data = await zipReadEntry(zip, file, entry, pause, type)
         const id = session + name
         staged.push(id)
-        pending.push(
-          storage.putAsset(id, data).then((source) => files.set(name, source)),
-        )
+        files.set(name, await storage.putAsset(id, data))
+        writtenBytes += entry.compressed
+        onProgress((0.9 * writtenBytes) / Math.max(1, totalBytes))
+        await pause()
       }
-      await Promise.all(pending)
-      pending = []
       for (const conversation of payload.conversations || [])
         for (const message of conversation.messages || [])
           for (const file of message.files || []) {
