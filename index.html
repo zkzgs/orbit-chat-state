@@ -9535,8 +9535,16 @@ function openImageContextMenu(event) {
   if (card) {
     const buttons = [...card.querySelectorAll('.history-actions button')];
     if (!buttons.length) return;
-    imageContextTarget = { kind: 'history', buttons };
+    const thumbnail = card.classList.contains('single-card')
+      ? card.querySelector('.history-image-button img[data-image-id]')
+      : element.closest('.history-image-button img[data-image-id]');
+    const imageId = thumbnail?.dataset.imageId;
+    const image = imageId && (storedImages.get(imageId) || storedImages.get(Number(imageId)));
+    imageContextTarget = { kind: 'history', buttons, image };
     actions = buttons.map((button, index) => [String(index), button.getAttribute('aria-label') || button.dataset.tooltip || button.textContent]);
+    if (image?.src && image.mediaType !== 'video' && card.dataset.mediaType !== 'video') {
+      actions.unshift(['copy', '复制原图']);
+    }
   } else {
     const thumbnail = element?.closest('.message-image[data-image-id]');
     const imageId = thumbnail?.dataset.imageId;
@@ -9553,7 +9561,7 @@ function openImageContextMenu(event) {
     button.setAttribute('role', 'menuitem');
     button.dataset.imageAction = action;
     button.textContent = label;
-    if (imageContextTarget.kind === 'history') {
+    if (imageContextTarget.kind === 'history' && action !== 'copy') {
       const original = imageContextTarget.buttons[Number(action)];
       button.disabled = original.disabled;
       button.classList.toggle('is-favorite', original.classList.contains('is-favorite'));
@@ -9571,6 +9579,7 @@ async function runImageContextAction(action) {
   const target = imageContextTarget;
   closeImageContextMenu();
   if (!target) return;
+  if (action === 'copy' && target.image?.src) return copyImageToClipboard(target.image.src);
   if (target.kind === 'history') { target.buttons[Number(action)]?.click(); return; }
   if (action === 'details') openMessageImage(target.image);
   else if (action === 'reference') {
@@ -9582,7 +9591,6 @@ async function runImageContextAction(action) {
     input.setSelectionRange(input.value.length, input.value.length);
     input.dispatchEvent(new Event('input', { bubbles: true }));
   }
-  else if (action === 'copy') await copyImageToClipboard(target.image.src);
   else if (action === 'download') await downloadImageOriginal(target.image);
 }
 

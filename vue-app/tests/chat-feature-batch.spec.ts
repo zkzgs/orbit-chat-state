@@ -206,6 +206,86 @@ const conversations = {
 }
 
 for (const [version, url] of versions) {
+  test(`${version} 生图右键复制选中的原图，单图可从卡片复制`, async ({
+    page,
+  }) => {
+    const [task, batch, image] = generationRecords()
+    const sources = await page.evaluate(() =>
+      [640, 960].map((width) => {
+        const canvas = document.createElement('canvas')
+        canvas.width = width
+        canvas.height = 480
+        return canvas.toDataURL()
+      }),
+    )
+    await seedImageWorkspace(page, url, { settings: { demoMode: true } }, [
+      task,
+      { ...batch, imageIds: ['img-1', 'img-2'], imageCount: 2 },
+      { ...image, src: sources[0] },
+      { ...image, id: 'img-2', src: sources[1] },
+    ])
+    const copied: number[] = []
+    await page.exposeFunction('recordWidth', (width: number) =>
+      copied.push(width),
+    )
+    await page.evaluate(() => {
+      Object.defineProperty(navigator.clipboard, 'write', {
+        async value([item]: ClipboardItem[]) {
+          const bitmap = await createImageBitmap(
+            await item.getType('image/png'),
+          )
+          await (
+            window as Window & { recordWidth: (width: number) => Promise<void> }
+          ).recordWidth(bitmap.width)
+          bitmap.close()
+        },
+      })
+    })
+    const menu = page.locator('.image-context-menu')
+    const copy = menu.getByRole('menuitem', { name: '复制原图' })
+    await page
+      .locator('.group-card .history-item-info')
+      .click({ button: 'right' })
+    await expect(menu).toBeVisible()
+    await expect(copy).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await page.locator('.group-card img[data-image-id="img-2"]').click({
+      button: 'right',
+      position: { x: 12, y: 40 },
+    })
+    await expect(copy).toBeVisible()
+    await copy.click()
+    await expect.poll(() => copied).toEqual([960])
+    await expect(menu).toBeHidden()
+    await page.locator('[data-history-view="single"]').click()
+    const card = page
+      .locator('.single-card')
+      .filter({ has: page.locator('[data-image-id="img-1"]') })
+    await card.locator('.history-item-info').click({ button: 'right' })
+    await expect(menu.getByText('下载原图')).toBeVisible()
+    await copy.click()
+    await expect.poll(() => copied).toEqual([960, 640])
+  })
+
+  test(`${version} 视频和失败任务没有复制原图操作`, async ({ page }) => {
+    const [task, batch, image] = generationRecords()
+    const config = { ...taskConfig, mediaType: 'video' }
+    await seedImageWorkspace(page, url, { settings: { demoMode: true } }, [
+      { ...task, config },
+      { ...batch, config },
+      image,
+      ...failedTaskRecords(),
+    ])
+    const menu = page.locator('.image-context-menu')
+    for (const selector of ['.history-item', '.generation-task-card.error']) {
+      await page.locator(selector).first().click({ button: 'right' })
+      await expect(menu).toBeVisible()
+      await expect(menu.getByText('复制原图')).toHaveCount(0)
+      await page.keyboard.press('Escape')
+      await expect(menu).toBeHidden()
+    }
+  })
+
   test(`${version} 归档对话从最近对话移出并可取消归档`, async ({ page }) => {
     await seed(page, url, {
       settings: { demoMode: true, chatStream: true },

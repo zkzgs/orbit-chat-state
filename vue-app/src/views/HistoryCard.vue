@@ -88,6 +88,7 @@ const elapsedText = computed(() => {
     :data-history-key="card.key"
     :data-task-id="card.taskId"
     :data-history-id="card.batchId"
+    :data-media-type="card.mediaType"
     :data-search-text="`${card.title} ${card.detail}`.toLocaleLowerCase()"
     :data-status="card.status"
     @click="card.kind === 'task' && emit('open')"

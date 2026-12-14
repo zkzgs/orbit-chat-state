@@ -11,6 +11,7 @@ import type { StoredImage } from '../types/models'
 type ContextTarget =
   | {
       kind: 'history'
+      image?: StoredImage
       buttons: { label: string; element: HTMLButtonElement }[]
     }
   | { kind: 'chat'; image: StoredImage }
@@ -41,7 +42,20 @@ async function open(event: MouseEvent) {
         '',
     }))
     if (!buttons.length) return
-    target.value = { kind: 'history', buttons }
+    const selector = '.history-image-button img[data-image-id]'
+    const thumbnail = card.classList.contains('single-card')
+      ? card.querySelector<HTMLImageElement>(selector)
+      : element.closest<HTMLImageElement>(selector)
+    const id = thumbnail?.dataset.imageId
+    const image =
+      id && card.dataset.mediaType !== 'video'
+        ? workspace.imageMap.get(id)
+        : undefined
+    target.value = {
+      kind: 'history',
+      buttons,
+      image: image?.src && image.mediaType !== 'video' ? image : undefined,
+    }
   } else {
     const thumbnail = element.closest<HTMLImageElement>(
       '.message-image[data-image-id]',
@@ -79,7 +93,7 @@ function historyAction(button: HTMLButtonElement) {
 async function action(kind: 'details' | 'reference' | 'copy' | 'download') {
   const current = target.value
   target.value = null
-  if (!current || current.kind !== 'chat') return
+  if (!current?.image || (current.kind === 'history' && kind !== 'copy')) return
   try {
     if (kind === 'details') viewer.open([current.image.src])
     else if (kind === 'reference') await chat.referenceImage(current.image.id)
@@ -116,6 +130,9 @@ onBeforeUnmount(() => {
     @contextmenu.prevent
   >
     <template v-if="target.kind === 'history'">
+      <button v-if="target.image" role="menuitem" @click="action('copy')">
+        复制原图
+      </button>
       <button
         v-for="(button, index) in target.buttons"
         :key="index"
