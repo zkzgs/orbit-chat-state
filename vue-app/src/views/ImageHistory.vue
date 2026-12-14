@@ -101,7 +101,7 @@ async function handleCardAction(
           <circle cx="10" cy="10" r="6" />
           <path d="m15 15 5 5" /></svg
         ><input
-          id="historySearch"
+          id="historySearch" aria-label="搜索记录或收藏夹"
           class="history-search"
           v-model="history.query"
           type="search"
@@ -168,13 +168,8 @@ async function handleCardAction(
             : history.cards.length > 0
         "
       >
-        <div v-if="history.library === 'history'" class="image-copy">
-          <div class="welcome-kicker">
-            <span class="sparkle">✦</span> Image studio
-          </div>
-          <h2>把描述, 变成<br /><em>一张画面</em></h2>
-        </div>
-        <p>
+        <div class="tide-empty" v-if="history.library === 'history' && !history.cards.length && !history.query.trim() && history.status === 'all' && history.media === 'all'"><span class="sky-emblem" aria-hidden="true"></span><strong>还没有生成记录</strong><span>生成的图片和视频会显示在这里</span></div>
+        <p v-else>
           {{
             history.isFolderIndex
               ? '没有匹配的收藏夹'

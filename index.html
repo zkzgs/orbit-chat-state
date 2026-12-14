@@ -2172,14 +2172,263 @@ video[hidden] {
 }
 </style>
 <script>try { const theme = localStorage.getItem('orbit-theme-v1'); document.documentElement.dataset.theme = theme === 'light' || (theme === 'system' && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark'; } catch {}</script>
+<style>
+/* Orbit / Tide. Keep the canvas neutral; reserve colour for art and action. */
+:root {
+  --sea:#81dccc; --paper:#10212b; --field:#1b303b; --desk:#0c1b25;
+  --ink:#eff7fa; --muted:#b5c7d0; --muted-2:#94abb9;
+  --line:#2b414d; --line-strong:#405865; --accent-ink:#092e31;
+  --interaction-rgb:129,220,204; --accent-rgb:129,220,204;
+  --color-f1fc88:#9deada; --color-0d1623:var(--paper);
+  --brand:#86e2d2; --hover:#223a46;
+}
+:root[data-theme='light'] {
+  --sea:#006f6b; --paper:#fff; --field:#f4f7f8; --desk:#f0f5f6;
+  --ink:#112d36; --muted:#4d6570; --muted-2:#5e737c;
+  --line:#d9e4e6; --line-strong:#bfd0d4; --accent-ink:white;
+  --interaction-rgb:0,111,107; --accent-rgb:0,111,107;
+  --color-f1fc88:#005a57; --color-0d1623:var(--paper);
+  --brand:#006b67; --hover:#e6f2f1;
+}
+:root[data-theme] {
+  --topbar-height:66px; --accent:var(--sea); --cyan:var(--sea);
+  --panel:var(--paper); --panel-soft:var(--paper); --panel-lift:var(--field);
+  --color-e6f36b:var(--sea); --color-74d4cb:var(--sea);
+  --color-101927:var(--desk); --color-0e1622:var(--desk); --color-0d1725:var(--field);
+  --color-101a28:var(--field); --color-111a28:var(--paper); --color-151f2e:var(--paper);
+  --color-1a2738:var(--field); --color-ecf2f9:var(--ink); --color-8c9aae:var(--muted);
+  --color-5f6c7d:var(--muted-2); --color-c5d2e0:var(--ink);
+  --ring:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg transform='rotate(-29 24 24)'%3E%3Ccircle cx='24' cy='24' r='14.5' fill='black'/%3E%3Cellipse cx='24' cy='24' rx='22' ry='6' fill='none' stroke='black' stroke-width='2.8'/%3E%3C/g%3E%3C/svg%3E");
+}
+body {height:100dvh; background:var(--desk);font-family:'Avenir Next','PingFang SC','Microsoft YaHei',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,textarea {touch-action:manipulation}
+.reference-upload:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+:root[data-theme] body input[type=checkbox] {accent-color:var(--sea)}
+@media (forced-colors:none){
+  .data-scope-option input[type=checkbox] {appearance:none;width:16px;height:16px;border-radius:4px;border:1px solid var(--muted-2);background:var(--field);display:grid;place-content:center;cursor:pointer}
+  .data-scope-option input[type=checkbox]:checked {background:var(--sea);border-color:var(--sea)}
+  .data-scope-option input[type=checkbox]:checked:before {content:'';width:8px;height:4px;border:solid var(--accent-ink);border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+  .data-scope-option:has(:checked) {color:var(--ink);border-color:color-mix(in srgb,var(--sea) 50%,var(--line));background:rgba(var(--accent-rgb),.08)}
+  .data-scope-option input:focus-visible {outline:none}
+  .data-scope-option:has(input:focus-visible) {border-color:var(--sea);box-shadow:inset 0 0 0 1px var(--sea)}
+}
+body .topbar {background:var(--paper);padding:0 clamp(18px,3vw,54px);gap:22px;height:var(--topbar-height);flex-basis:var(--topbar-height)}
+.topbar .topbar-brand {width:auto;flex:none;gap:8px}
+.brand-caption,.mode-tab small,.topbar .eyebrow,.topbar-context:has(#workspaceTitle:empty),.topbar:has([data-view=image].active) .topbar-context {display:none}
+.topbar .brand-name {font-size:22px;font-weight:750;letter-spacing:-1px}
+.brand-name span {font-weight:500;letter-spacing:-.9px}
+.topbar .brand-mark,.sky-emblem {width:38px;height:38px;background:var(--brand);border-radius:0;box-shadow:none;mask:var(--ring) center/contain no-repeat;position:relative}
+.topbar .brand-mark:after,.sky-emblem:after {content:'';position:absolute;inset:37% 4%;transform:rotate(-29deg);border:2.5px solid var(--paper);clip-path:inset(50% 18% 0);border-radius:50%}
+.topbar .sidebar-toggle {position:static;order:1;margin:0;font-size:19px}
+.topbar .mode-switcher {padding:0;margin:0;position:absolute;left:50%;transform:translateX(-50%);height:100%;gap:26px}
+:root .topbar .mode-tab {padding:0 8px;color:var(--muted);gap:8px;white-space:nowrap}
+.topbar .mode-tab span {font-size:15px;font-weight:550}
+:root .topbar .mode-tab:is(:hover,.active) {color:var(--sea)}
+.topbar .mode-tab.active:after {height:3px;border-radius:3px 3px 0 0;inset:auto 6px 0}
+.mode-tab:before,#topbarSettings:before,#openImageTemplateLibrary:before,#polishImagePrompt:before,.reference-upload:first-child:before,.composer-icon:before {content:'';display:inline-block;width:18px;height:18px;background:currentColor;mask:var(--icon) center/contain no-repeat;flex:none}
+.mode-tab[data-view=image],.composer-icon:not(.file-upload-button) {--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Crect x='3' y='3' width='18' height='18' rx='4'/%3E%3Ccircle cx='9' cy='9' r='1.5'/%3E%3Cpath d='M4 18l5-5 3 3 5-6 4 4'/%3E%3C/svg%3E")}
+.mode-tab[data-view=chat] {--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-linejoin='round' stroke-width='1.8'%3E%3Cpath d='M21 11a9 8.5 0 0 1-12 8l-6 2 1.7-5A9 8.5 0 1 1 21 11Z'/%3E%3Cpath d='M8 11h2m1 0h2m1 0h2'/%3E%3C/svg%3E")}
+.topbar .topbar-context {margin:0;flex:0 1 min(18vw,calc(50vw - 360px))}
+.topbar .workspace-title {margin:0;color:var(--muted);font-weight:500}
+.topbar .connection-pill {border:0;font-size:12px;gap:8px;padding:0 14px 0 0;border-right:1px solid var(--line);border-radius:0}
+.connection-pill .connection-dot {height:7px;width:7px;background:var(--warm);border-radius:50%}
+#topbarSettings {--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M3 7h4m5 0h9M3 17h10m5 0h3'/%3E%3Ccircle cx='9' cy='7' r='2.6'/%3E%3Ccircle cx='15' cy='17' r='2.6'/%3E%3C/svg%3E");display:flex;align-items:center;justify-content:center;gap:7px;background:transparent;width:auto;min-width:40px;height:40px;color:var(--ink);font-size:0;letter-spacing:0;border-radius:8px}
+#topbarSettings:before {width:21px;height:21px}
+#topbarSettings:after {content:'设置';font-size:14px}
+#topbarSettings:hover {color:var(--sea)}
+#skyJump {display:none}
+.image-mode .image-view {width:min(1600px,100%);padding:clamp(16px,2.6vh,30px) clamp(16px,2.7vw,50px)}
+.image-mode .image-workspace {grid-template-columns:clamp(365px,34vw,488px) minmax(0,1fr);gap:clamp(20px,2.7vw,50px)}
+.image-generator-column {padding:0;background:var(--paper);border-radius:18px;border:1px solid var(--line);scroll-padding:16px;overscroll-behavior:contain}
+.image-generator-panel {border:none;border-radius:0;padding:clamp(16px,1.65vw,27px);background:transparent}
+.image-generator-panel .panel-label-row,.history-heading {align-items:center;min-height:36px;margin:0 0 12px;padding:0;border:0}
+.panel-label-row>span,.history-heading h3 {font-size:19px;font-weight:650;letter-spacing:-.5px;color:var(--ink);margin:0;white-space:nowrap}
+.panel-label-actions .panel-label-hint,.image-prompt-template-manager .profile-help,.image-prompt-template-manager .profile-actions button:disabled,#clearImageReferences:disabled {display:none}
+#polishImagePrompt,#openImageTemplateLibrary {border:none;background:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--sea);font-size:13px;font-weight:550;min-height:36px;padding:0 6px}
+#polishImagePrompt {--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-linejoin='round' stroke-width='1.7'%3E%3Cpath d='m3 17 12-12 4 4L7 21H3zM12 8l4 4M6 3v6M3 6h6m10 8v7m-3.5-3.5h7'/%3E%3C/svg%3E");padding-right:0}
+#openImageTemplateLibrary {--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Crect x='3' y='3' width='7' height='7' rx='1'/%3E%3Crect x='14' y='3' width='7' height='7' rx='1'/%3E%3Crect x='3' y='14' width='7' height='7' rx='1'/%3E%3Crect x='14' y='14' width='7' height='7' rx='1'/%3E%3C/svg%3E");background:var(--hover);padding:0 12px}
+#polishImagePrompt:hover,#openImageTemplateLibrary:hover {text-decoration:underline;text-underline-offset:4px}
+.image-generator-panel>.image-prompt-wrap :is(textarea,.image-prompt-mirror) {padding:14px;border-radius:12px;font-size:15px;line-height:1.65;letter-spacing:0}
+.image-generator-panel #imagePrompt {height:clamp(115px,17.8vh,220px);min-height:106px;background:var(--field);border-color:var(--line)}
+:root[data-theme] body :is(input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=hidden]),textarea,select):focus,
+:root[data-theme] body :is(.custom-select-trigger,.size-button):is(:focus-visible,[aria-expanded=true]) {outline:0;border-color:var(--sea)!important;box-shadow:inset 0 0 0 1px var(--sea)}
+:root[data-theme] .composer-box #messageInput:focus {outline:none;box-shadow:none;border-color:transparent!important}
+.image-generator-panel .image-prompt-template-manager {align-items:center;grid-template-columns:minmax(0,1fr) auto;gap:8px;border:none;background:transparent;padding:0;margin:10px 0}
+.image-prompt-template-manager .profile-select-label {font-size:0;gap:0;display:block;line-height:0}
+.image-prompt-template-manager .profile-actions {display:flex;gap:6px}
+.image-prompt-template-manager .profile-actions button,.image-generator-panel .reference-upload,.image-generator-panel .reference-clear {min-height:36px;font-size:13px;line-height:1.4;border-radius:8px;font-weight:500;color:var(--ink);border-color:var(--line)}
+.image-generator-panel .reference-row {flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.image-generator-panel .reference-upload {padding:0 12px;gap:6px;white-space:nowrap}
+.image-generator-panel .reference-upload[hidden] {display:none}
+.image-generator-panel #videoExtensionUploadLabel span {font-size:inherit}
+#imageModelQuick::placeholder,#chatModelQuick::placeholder,.history-search::placeholder {color:var(--muted-2);font-size:13px}
+.reference-upload:first-child:before {--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-linecap='round' stroke-width='1.9'%3E%3Cpath d='M12 4v16M4 12h16'/%3E%3C/svg%3E")}
+.reference-upload:first-child>span:first-child,.composer-icon>span {display:none}
+.image-generator-panel .reference-options {margin-left:auto}
+.image-generator-panel .reference-upload-actions {flex-wrap:wrap}
+.sky-options {font-weight:650;font-size:16px;padding-top:18px;margin:20px 0 12px;border-top:1px solid var(--line)}
+.image-generator-panel .image-model-quick {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
+.image-model-quick .quick-setting,.image-generator-panel .image-model-quick .quick-setting:has(#imageProviderQuick) {max-width:none;grid-template-columns:minmax(0,1fr);gap:5px}
+.image-generator-panel .image-model-quick .quick-setting:has(#imageProviderQuick) :is(.custom-select-host,.custom-select-trigger) {width:100%;min-width:0}
+.image-generator-panel .select-control,.image-model-quick .quick-setting>span {color:var(--muted);font-size:12px;font-weight:500}
+.image-generator-panel .image-controls {grid-template-columns:repeat(3,minmax(0,1fr));gap:11px 12px;padding-top:11px;align-items:end}
+.image-controls .image-size-control {grid-column:span 2}
+.image-generator-panel :is(.custom-select-trigger,.size-button,input[type=number],#imageModelQuick),.image-generator-panel .profile-select-label .custom-select-trigger,.history-filterbar :is(input,.custom-select-trigger) {background:var(--field);border:1px solid var(--line);border-radius:8px;min-height:37px;height:37px;color:var(--ink);font-weight:500;font-size:13px;line-height:1.3;padding-block:0;padding-left:10px;min-width:0;max-width:100%}
+.image-generator-panel :is(.custom-select-trigger,.size-button,input[type=number],#imageModelQuick):is(:hover,:focus-visible,[aria-expanded=true]),.image-generator-panel .reference-upload:hover {border-color:var(--sea)}
+.custom-select-trigger:after,.quick-setting .custom-select-trigger:after {content:'';width:6px;height:6px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);right:12px}
+.custom-select-trigger[aria-expanded=true]:after {transform:translateY(2px) rotate(225deg)}
+.conversation-row-menu,.toolbar-more-menu {border-radius:12px;background:var(--paper)}
+:root[data-theme] body :is(.custom-select-menu,.model-dropdown) {border:1px solid var(--line-strong);border-radius:12px;background:var(--paper);box-shadow:0 10px 28px rgba(3,20,28,.18);padding:4px;color:var(--ink);font-size:13px}
+:root[data-theme] :is(.custom-select-menu,.model-dropdown) :is(.custom-select-option,.model-option) {min-height:36px;padding:8px 10px;line-height:1.45;font-size:13px;font-weight:500;border-radius:8px;color:var(--ink);white-space:normal;overflow-wrap:anywhere}
+:root[data-theme] .custom-select-menu .custom-select-option.template-group-child {padding-inline-start:24px}
+:root[data-theme] body :is(.custom-select-option,.model-option):is(:hover,:focus-visible) {background:var(--hover);outline:0}
+:root[data-theme] body :is(.custom-select-option,.model-option):is(.selected,[aria-selected=true]) {background:rgba(var(--accent-rgb),.13);color:var(--sea)}
+:root[data-theme] body :is(.custom-select-option,.model-option):focus-visible {box-shadow:inset 0 0 0 1px var(--sea)}
+.image-generator-panel .image-controls-foot {padding:20px 0 0}
+#generateImage {flex:1;min-height:48px;border-radius:11px;font-size:16px;font-weight:600;display:flex;gap:8px;align-items:center;justify-content:center;letter-spacing:.02em}
+#generateImage:active {transform:translateY(1px)}
+.history-heading {align-items:center;gap:10px;flex-wrap:wrap}
+.history-heading>div:first-child {min-width:0;max-width:100%;overflow:auto}
+.history-heading-actions {margin-left:auto}
+.history-count {font-size:12px;color:var(--muted);font-weight:550;padding:3px 8px}
+.history-library-toggle,.history-view-toggle,.image-request-toggle {border:0;background:rgba(var(--shade-rgb,255,255,255),.06);padding:3px;border-radius:9px;gap:0}
+:root .history-heading-actions :is(.history-library-toggle,.history-view-toggle) button,.image-generator-panel .image-request-toggle span {white-space:nowrap;padding:0 13px;min-height:31px;line-height:31px;color:var(--muted);font-size:13px;border-radius:7px}
+:root .history-heading-actions :is(.history-library-toggle,.history-view-toggle) button.active,.image-generator-panel .image-request-toggle input:checked+span {background:var(--paper);color:var(--sea);font-weight:600;box-shadow:0 1px 4px #0b29351a}
+.history-filterbar {padding:0;gap:10px}
+.history-filterbar input.history-search {padding-left:36px;background:var(--paper);width:100%}
+.history-search-wrap svg {width:18px;height:18px;left:11px}
+.history-filterbar .custom-select-trigger {background:var(--paper)}
+.image-mode .image-history {gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(185px,100%),1fr));padding:18px 0 10px}
+.image-mode .image-history :is(.history-item,.generation-task-card,.favorite-folder-card) {border-radius:13px;background:var(--paper)}
+.image-mode .history-item-prompt {font-size:13px;font-weight:550}
+.image-mode .history-empty.is-studio-empty {min-height:clamp(220px,54dvh,510px);display:grid;place-content:center;padding:12px;width:100%;min-width:0}
+.image-mode .history-empty.is-studio-empty[hidden] {display:none}
+.history-empty p {padding:60px 0;color:var(--muted);font-size:14px}
+.sky-emblem {margin:0 auto;width:82px;height:82px}
+.sky-emblem:after {border-width:5px;border-color:var(--desk)}
+.tide-empty {display:grid;justify-items:center;gap:6px;text-align:center;font-size:14px;color:var(--muted);line-height:1.55}
+.tide-empty .sky-emblem {width:54px;height:54px;margin:0 auto 10px;opacity:.66}
+.tide-empty .sky-emblem:after {border-width:3px}
+.tide-empty strong {font-weight:600;font-size:18px;color:var(--ink)}
+.chat-view:not([hidden]):has(.welcome-panel:not([hidden]):not([style*='display: none'])) {display:grid;align-content:center;padding-block:26px}
+.chat-view .welcome-panel {text-align:center;padding:0}
+.chat-view .welcome-panel h1 {font-size:clamp(26px,2.7vw,40px);line-height:1.35;letter-spacing:-.04em;font-weight:600;margin:16px auto 24px}
+.chat-view .quick-actions {justify-content:center;margin:0;gap:12px}
+.chat-view .quick-action {padding:0 16px;min-height:44px;border-radius:22px;background:var(--paper);font-size:14px}
+.quick-action .quick-icon {color:var(--sea);font-size:16px}
+.sidebar .new-chat-button,:root[data-theme] .sidebar .new-chat-button {background:var(--hover);color:var(--sea);border:0;border-radius:10px}
+.sidebar .shortcut-hint {color:var(--muted-2)}
+.sidebar .sidebar-section-heading {letter-spacing:0;font-size:13px}
+.composer-wrap .composer-box {border-radius:19px;padding:18px 18px 12px;background:var(--paper);box-shadow:0 5px 24px #0b2c3808}
+.composer-wrap .composer-box:focus-within {border-color:var(--sea);box-shadow:inset 0 0 0 1px var(--sea)}
+.composer-actions .send-button {border-radius:50%;width:40px;height:40px}
+.composer-icon.file-upload-button {--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M20 12l-8 8a6 6 0 0 1-8-8l9-9a4 4 0 0 1 6 6L10 18a2 2 0 0 1-3-3l8-8'/%3E%3C/svg%3E")}
+.composer-actions .composer-icon {width:38px;height:38px;cursor:pointer}
+.composer-actions .composer-icon:before {width:21px;height:21px}
+.context-toolbar {padding-bottom:12px}
+.context-toolbar :is(.quick-setting input:not([type=checkbox]),.quick-setting .custom-select-trigger,.toolbar-more-button,.agent-settings-button) {min-height:34px;border-radius:8px;background:var(--paper);font-size:13px}
+.modal-backdrop :is(.settings-modal,.template-library-dialog,.image-size-modal) {border-radius:18px;background:var(--paper)}
+.settings-modal .settings-tabs button,.modal-backdrop .secondary-button,.modal-backdrop .primary-button {border-radius:8px;min-height:37px}
+.settings-modal .settings-section {border-radius:12px}
+.template-library-card {background:var(--field);border-radius:12px}
+.template-library-toolbar .history-search {background:var(--field);font-size:14px}
+@media(min-width:781px) and (max-height:879px){
+  .image-generator-panel {padding:15px 18px}
+  .image-generator-panel #imagePrompt {height:115px}
+  .image-generator-panel .image-controls {row-gap:7px;padding-top:8px}
+  .sky-options {margin:12px 0 9px;padding-top:11px}
+  .image-generator-panel .image-controls-foot {padding-top:14px}
+  .image-generator-panel .panel-label-row {margin-bottom:6px}
+}
+@media(max-width:1080px){
+  .history-filterbar {flex-wrap:wrap;gap:8px}
+  .history-filterbar .history-search-wrap {flex:1 1 110px;min-width:100px}
+  .history-filterbar>.custom-select-host {flex:0 0 98px;width:98px}
+  .image-mode .image-history {grid-template-columns:repeat(auto-fill,minmax(min(163px,100%),1fr));gap:10px}
+  .image-prompt-template-manager:has(#updateImagePromptTemplate:enabled) {grid-template-columns:1fr}
+  .image-prompt-template-manager:has(#updateImagePromptTemplate:enabled) #openImageTemplateLibrary {margin-left:auto}
+}
+@media(max-width:780px){
+  :root[data-theme] :is(.custom-select-menu,.model-dropdown) :is(.custom-select-option,.model-option) {min-height:42px}
+  .sidebar:not(.open) {box-shadow:none}
+  :root[data-theme] {--topbar-height:56px}
+  body .topbar {gap:4px;padding:0 12px}
+  .topbar .mobile-brand-row,.topbar .brand-name,#topbarSettings:after {display:none}
+  .topbar .topbar-brand {display:flex}
+  .topbar .brand-mark {width:34px;height:34px}
+  .topbar .mode-switcher {gap:6px;left:48%}
+  :root .topbar .mode-tab {gap:5px;padding:0 7px}
+  .topbar .mode-tab span {font-size:14px}
+  .topbar .topbar-actions {gap:0}
+  #topbarSettings {gap:0}
+  .topbar:has(.mode-tab[data-view=image].active) #skyJump {display:flex;justify-content:center;align-items:center;border:0;min-width:42px;height:42px;background:transparent;color:var(--sea);font-size:14px;font-weight:600;padding:0}
+  .image-mode .image-view {padding:12px 12px max(env(safe-area-inset-bottom),20px)}
+  .image-mode .image-workspace {grid-template-columns:minmax(0,1fr);gap:20px}
+  .image-generator-column {overflow:visible;border-radius:15px}
+  .image-generator-panel {border-radius:15px;padding:14px}
+  .image-generator-panel .panel-label-row {margin:0 0 6px}
+  .panel-label-row>span,.history-heading h3 {font-size:17px}
+  .image-generator-panel #imagePrompt {height:120px}
+  .image-generator-panel>.image-prompt-wrap :is(textarea,.image-prompt-mirror) {font-size:16px;padding:12px}
+  .image-generator-panel :is(#imageModelQuick,input[type=number]) {font-size:16px}
+  .image-generator-panel .image-controls,.image-generator-panel .image-model-quick {gap:9px}
+  .image-generator-panel .image-controls {padding-top:9px}
+  .image-generator-panel :is(.custom-select-trigger,.size-button,input[type=number],#imageModelQuick),.image-generator-panel .profile-select-label .custom-select-trigger,.history-filterbar :is(input,.custom-select-trigger),.image-generator-panel .reference-upload,.image-prompt-template-manager .profile-actions button,#openImageTemplateLibrary {min-height:40px}
+  .image-generator-panel .image-controls-foot {padding-top:15px}
+  .sky-options {padding-top:13px;margin:13px 0 9px}
+  .image-mode .image-history-section {min-height:calc(100dvh - var(--topbar-height) - 20px);overflow:visible!important}
+  .image-mode .image-history {padding-top:14px;overflow:visible}
+  .history-heading {margin-bottom:10px;align-items:center}
+  .history-filterbar .history-search-wrap {flex-basis:100%}
+  .history-filterbar>.custom-select-host {flex:1 1 40%;width:auto}
+  .history-filterbar input.history-search {font-size:16px}
+  .chat-view .quick-actions {width:min(260px,100%);margin:auto;gap:9px}
+  .chat-view .quick-action {border-radius:12px;justify-content:flex-start;padding:0 20px;min-height:48px}
+  .composer-wrap {padding:4px 12px max(12px,env(safe-area-inset-bottom))}
+  .composer-wrap .composer-box {padding:14px 12px 10px}
+  .context-toolbar {padding-bottom:9px}
+  .context-toolbar :is(.quick-setting input:not([type=checkbox]),.quick-setting .custom-select-trigger,.toolbar-more-button) {min-height:38px}
+  .modal-backdrop .settings-modal {border-radius:14px}
+}
+@media(max-width:365px){
+  body .topbar {padding:0 6px}
+  .topbar:has([data-view=chat].active) .topbar-brand {display:none}
+  .topbar .mode-switcher {left:44%}
+  .image-mode .image-view {padding-inline:8px}
+  .image-generator-panel {padding:10px}
+  .image-generator-panel .image-controls {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .image-controls .image-size-control {grid-column:span 1}
+  .image-prompt-template-manager .profile-actions button,#openImageTemplateLibrary {padding-inline:7px}
+  .image-mode .image-history {grid-template-columns:1fr}
+}
+@media(min-width:781px) and (max-height:765px){
+  :root[data-theme] {--topbar-height:54px}
+  .image-mode .image-view {padding-block:12px}
+  .image-generator-panel {padding-block:10px}
+  .image-generator-panel #imagePrompt {height:94px;min-height:86px}
+  .sky-options {margin:9px 0 6px;padding-top:8px}
+  .image-generator-panel .image-controls-foot {padding-top:10px}
+  .image-generator-panel .image-controls {row-gap:6px;padding-top:6px}
+  .image-generator-panel .image-prompt-template-manager {margin:7px 0}
+  .image-generator-panel .reference-row {margin-top:7px}
+  #generateImage {min-height:42px}
+}
+@media(min-width:781px) and (min-height:490px){
+  .image-generator-column {scroll-padding-bottom:90px}
+  .image-generator-panel:has(#imageReferencePreview img) #imagePrompt {height:clamp(110px,12.5vh,165px)}
+  .image-generator-panel .image-controls-foot {position:sticky;bottom:0;z-index:3;background:var(--paper);padding:12px 0 14px;margin-bottom:-14px}
+}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+</style>
 </head>
 <body>
   <header class="topbar">
     <button class="icon-button sidebar-toggle" id="openSidebar" aria-label="收起侧栏" aria-controls="sidebar" aria-expanded="true" hidden>☰</button>
     <div class="topbar-brand">
-      <div class="brand-mark">O</div>
+      <div class="brand-mark" aria-hidden="true"></div>
       <div>
-        <div class="brand-name">Orbit Chat</div>
+        <div class="brand-name">Orbit<span> Chat</span></div>
         <div class="brand-caption">个人 AI 工作台</div>
       </div>
     </div>
@@ -2195,7 +2444,7 @@ video[hidden] {
       <div class="eyebrow">当前工作区</div>
       <div class="workspace-title" id="workspaceTitle">生图工作区</div>
     </div>
-    <div class="topbar-actions">
+    <div class="topbar-actions"><button type="button" id="skyJump" aria-label="查看记录">记录</button>
       <div class="connection-pill" id="connectionPill"><span class="connection-dot"></span><span id="connectionText">演示模式</span></div>
       <button class="avatar-button" id="topbarSettings" title="打开设置" aria-label="打开设置">ME</button>
     </div>
@@ -2218,8 +2467,7 @@ video[hidden] {
       <section class="content-stage">
         <div class="chat-view" id="chatView" hidden>
           <div class="welcome-panel" id="welcomePanel">
-            <div class="welcome-kicker"><span class="sparkle">✦</span> Personal AI workspace</div>
-            <h1>把想法, 变成<br><em>下一步行动</em></h1>
+            <div class="sky-emblem" aria-hidden="true"></div><h1>今天想聊点什么？</h1>
             <div class="quick-actions">
               <button class="quick-action" data-prompt="帮我把下面这段内容整理成一份清晰的行动清单:"><span class="quick-icon">↗</span><span>整理成行动清单</span></button>
               <button class="quick-action" data-prompt="用产品经理的视角, 帮我分析这个想法的优先级, 风险和下一步:"><span class="quick-icon">◒</span><span>分析一个想法</span></button>
@@ -2235,12 +2483,12 @@ video[hidden] {
           <div class="image-workspace">
             <div class="image-generator-column">
               <div class="image-generator-panel">
-                <div class="panel-label-row"><span>描述你想要的画面</span><div class="panel-label-actions"><span class="panel-label-hint">支持中文, 可粘贴参考图</span><button class="field-action" id="polishImagePrompt" type="button">润色关键词</button></div></div>
-                <div class="profile-manager image-prompt-template-manager"><label class="profile-select-label">关键词模板<select id="imagePromptTemplateSelect" aria-label="选择生图关键词模板"><option value="">临时关键词(未保存)</option></select></label><div class="profile-actions"><button class="secondary-button" id="saveImagePromptTemplate" type="button">另存为</button><button class="secondary-button" id="updateImagePromptTemplate" type="button" disabled>更新</button><button class="secondary-button profile-delete" id="deleteImagePromptTemplate" type="button" title="删除当前关键词模板" aria-label="删除当前关键词模板" disabled>×</button><button class="secondary-button" id="openImageTemplateLibrary" type="button">模板库</button></div><small class="profile-help">模板保存关键词和生成参考图, 不保存尺寸, 质量等生成参数</small></div>
-                <div class="image-prompt-wrap"><textarea id="imagePrompt" rows="4" placeholder="例如: 雨后的上海街头, 霓虹倒影, 35mm 胶片质感, 电影感构图"></textarea><div class="image-prompt-mirror" id="imagePromptMirror" aria-hidden="true"></div><div class="image-mention-menu" id="imageMentionMenu" hidden></div></div>
+                <div class="panel-label-row"><span>画面描述</span><div class="panel-label-actions"><span class="panel-label-hint">支持中文, 可粘贴参考图</span><button class="field-action" id="polishImagePrompt" type="button">润色关键词</button></div></div>
+                <div class="image-prompt-wrap"><textarea id="imagePrompt" aria-label="画面描述" rows="4" placeholder="描述想要的画面，也可以粘贴参考图…"></textarea><div class="image-prompt-mirror" id="imagePromptMirror" aria-hidden="true"></div><div class="image-mention-menu" id="imageMentionMenu" hidden></div></div>
                 <div class="video-extension-bar" id="videoExtensionBar" hidden><video id="videoExtensionThumb" muted playsinline preload="metadata" draggable="false"></video><div class="video-extension-copy"><strong>续写源视频</strong><small id="videoExtensionName"></small></div><button class="secondary-button" id="cancelVideoExtension" type="button">取消续写</button></div>
+                <div class="profile-manager image-prompt-template-manager"><label class="profile-select-label">关键词模板<select id="imagePromptTemplateSelect" aria-label="选择生图关键词模板"><option value="">选择模板</option></select></label><div class="profile-actions"><button class="secondary-button" id="saveImagePromptTemplate" type="button">另存为</button><button class="secondary-button" id="updateImagePromptTemplate" type="button" disabled>更新</button><button class="secondary-button profile-delete" id="deleteImagePromptTemplate" type="button" title="删除当前关键词模板" aria-label="删除当前关键词模板" disabled>×</button><button class="secondary-button" id="openImageTemplateLibrary" type="button">模板库</button></div><small class="profile-help">模板保存关键词和生成参考图, 不保存尺寸, 质量等生成参数</small></div>
                 <div class="reference-row"><div class="reference-upload-actions"><label class="reference-upload"><span>⊕</span> 添加参考图<input type="file" id="imageReferenceUpload" accept="image/png,image/jpeg,image/webp" multiple hidden></label><label class="reference-upload" id="videoExtensionUploadLabel" hidden><span>↻</span> <span id="videoExtensionUploadText">续写源视频</span><input type="file" id="videoExtensionUpload" accept="video/mp4,video/webm,video/quicktime" hidden></label><button class="reference-clear" id="clearImageReferences" type="button" disabled>清空</button></div><div class="reference-options"><span class="panel-label-hint" id="imageReferenceCount" hidden></span><div id="imageRequestType" class="image-request-toggle" role="radiogroup" aria-label="请求接口"><label><input type="radio" name="imageRequestType" value="generation" checked><span>生图</span></label><label><input type="radio" name="imageRequestType" value="edit"><span>改图</span></label></div></div></div>
-                <div class="image-reference-preview" id="imageReferencePreview" hidden></div><div class="image-model-quick"><label class="quick-setting"><span>模型</span><input id="imageModelQuick" type="text" aria-label="当前生图模型"></label><label class="quick-setting"><span>协议</span><select id="imageProviderQuick" aria-label="当前生图协议"><option value="openai">OpenAI 兼容</option><option value="xai">xAI / Grok</option><option value="gemini">Gemini</option></select></label></div><input type="file" id="imageReferenceReplaceUpload" accept="image/png,image/jpeg,image/webp" hidden>
+                <div class="image-reference-preview" id="imageReferencePreview" hidden></div><div class="sky-options">生成参数</div><div class="image-model-quick"><label class="quick-setting"><span>模型</span><input id="imageModelQuick" placeholder="选择或输入模型" type="text" aria-label="当前生图模型"></label><label class="quick-setting"><span>协议</span><select id="imageProviderQuick" aria-label="当前生图协议"><option value="openai">OpenAI 兼容</option><option value="xai">xAI / Grok</option><option value="gemini">Gemini</option></select></label></div><input type="file" id="imageReferenceReplaceUpload" accept="image/png,image/jpeg,image/webp" hidden>
 <div class="image-controls native-media-controls" id="nativeMediaControls" hidden>
 <label class="select-control" id="nativeMediaTypeControl"><span>类型</span><select id="mediaType"><option value="image">图片</option><option value="video">视频</option></select></label>
 <label class="select-control"><span>比例</span><select id="nativeRatio"><option value="auto">自动</option><option>1:1</option><option>16:9</option><option>9:16</option><option>4:3</option><option>3:4</option><option>3:2</option><option>2:3</option><option>21:9</option></select></label>
@@ -2264,7 +2512,7 @@ video[hidden] {
             </div>
             <section class="image-history-section" id="imageHistorySection">
               <div class="history-heading"><div><h3 id="imageHistoryTitle">生成记录 <span class="history-count">0</span></h3></div><div class="history-heading-actions"><div class="history-library-toggle" id="historyLibraryToggle"><button type="button" data-history-library="history" class="active">生成记录</button><button type="button" data-history-library="favorites">收藏夹</button></div><button class="secondary-button favorite-folder-back" id="favoriteFolderBack" type="button" hidden>返回收藏夹</button><button class="secondary-button favorite-folder-new" id="newFavoriteFolder" type="button" hidden>新建收藏夹</button><div class="history-view-toggle" id="historyViewToggle" hidden><button type="button" data-history-view="group" class="active">按组</button><button type="button" data-history-view="single">按单图</button></div></div></div>
-              <div class="history-filterbar" id="historyFilterbar"><label class="history-search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><input class="history-search" id="historySearch" type="search" placeholder="搜索提示词" autocomplete="off"></label><select class="history-filter-select" id="historyStatusFilter" aria-label="按状态筛选"><option value="all">全部状态</option><option value="success">已完成</option><option value="partial">部分完成</option><option value="error">失败</option><option value="running">进行中</option></select><select class="history-filter-select" id="historyTypeFilter" aria-label="按类型筛选"><option value="all">全部类型</option><option value="image">图片</option><option value="video">视频</option></select></div>
+              <div class="history-filterbar" id="historyFilterbar"><label class="history-search-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><input class="history-search" id="historySearch" aria-label="搜索记录或收藏夹" type="search" placeholder="搜索提示词" autocomplete="off"></label><select class="history-filter-select" id="historyStatusFilter" aria-label="按状态筛选"><option value="all">全部状态</option><option value="success">已完成</option><option value="partial">部分完成</option><option value="error">失败</option><option value="running">进行中</option></select><select class="history-filter-select" id="historyTypeFilter" aria-label="按类型筛选"><option value="all">全部类型</option><option value="image">图片</option><option value="video">视频</option></select></div>
               <div class="image-history" id="imageHistory" aria-live="polite"></div>
               <div class="history-selection-bar" id="historySelectionBar" hidden><span class="selection-count" id="historySelectionCount">已选择 0 项</span><div class="selection-actions"><div class="selection-action-group"><button type="button" class="selection-clear" id="historyClearSelection">取消选择</button><button type="button" id="historySelectAll">全选</button><button type="button" id="historyInvertSelection">反选</button></div><div class="selection-action-group selection-file-actions"><button type="button" id="historyFavoriteSelected">收藏</button><button type="button" id="historyDownloadSelected">下载</button><button type="button" class="danger-action" id="historyDeleteSelected">删除</button></div></div></div>
             </section>
@@ -2288,7 +2536,7 @@ video[hidden] {
               <label class="search-toggle toolbar-bar-agent" title="允许对话模型按需调用独立生图接口"><input type="checkbox" id="chatImageTools"><span>Agent 生图</span></label>
               <button id="agentImageSettings" class="agent-settings-button" type="button" aria-haspopup="dialog" aria-controls="agentImageSettingsBackdrop">生图参数</button>
             </div>
-            <label class="quick-setting"><span>模型</span><input id="chatModelQuick" list="chatModelOptions" type="text" aria-label="当前对话模型"></label>
+            <label class="quick-setting"><span>模型</span><input id="chatModelQuick" placeholder="选择模型" list="chatModelOptions" type="text" aria-label="当前对话模型"></label>
             <label class="quick-setting toolbar-bar-reasoning"><span>思考</span><select id="reasoningEffortQuick" aria-label="当前对话思考程度"><option value="auto">自动</option><option value="none">关闭</option><option value="minimal">最小</option><option value="low">轻度</option><option value="medium">中</option><option value="high">高</option><option value="xhigh">极高</option><option value="max">Ultra</option></select></label>
           </div>
           <div class="toolbar-more-host" id="toolbarMoreHost" hidden>
@@ -2520,7 +2768,34 @@ video[hidden] {
 
   <div class="image-context-menu" id="imageContextMenu" role="menu" hidden></div>
   <div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-icon" aria-hidden="true">✓</span><span class="toast-message"></span><button class="toast-close" id="closeToast" type="button" aria-label="关闭提示">×</button></div>
-  <script src="https://cdn.jsdelivr.net/npm/@panzoom/panzoom@4.6.0/dist/panzoom.min.js" integrity="sha384-p/V9q47QHNmBI0EG7lJPLVHC5WN1mgpLtNpFykf0IX8iJ4xDCYPWEXcigFOvYW52" crossorigin="anonymous"></script>
+  <script>/*Copyright 2016-2019 Timmy Willison
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+*/
+/**
+* Panzoom 4.6.0 for panning and zooming elements using CSS transforms
+* Copyright Timmy Willison and other contributors
+* https://github.com/timmywil/panzoom/blob/main/MIT-License.txt
+*/
+((t,e)=>{"object"==typeof exports&&"undefined"!=typeof module?module.exports=e():"function"==typeof define&&define.amd?define(e):(t="undefined"!=typeof globalThis?globalThis:t||self).Panzoom=e()})(this,function(){var a,X=function(){return(X=Object.assign||function(t){for(var e,n=1,o=arguments.length;n<o;n++)for(var r in e=arguments[n])Object.prototype.hasOwnProperty.call(e,r)&&(t[r]=e[r]);return t}).apply(this,arguments)},i=("undefined"!=typeof window&&(window.NodeList&&!NodeList.prototype.forEach&&(NodeList.prototype.forEach=Array.prototype.forEach),"function"!=typeof window.CustomEvent)&&(window.CustomEvent=function(t,e){e=e||{bubbles:!1,cancelable:!1,detail:null};var n=document.createEvent("CustomEvent");return n.initCustomEvent(t,e.bubbles,e.cancelable,e.detail),n}),"undefined"!=typeof document&&!!document.documentMode);var c=["webkit","moz","ms"],l={};function Y(t){if(l[t])return l[t];var e=a=a||document.createElement("div").style;if(t in e)return l[t]=t;for(var n=t[0].toUpperCase()+t.slice(1),o=c.length;o--;){var r="".concat(c[o]).concat(n);if(r in e)return l[t]=r}}function o(t,e){return parseFloat(e[Y(t)])||0}function s(t,e,n){void 0===n&&(n=window.getComputedStyle(t));t="border"===e?"Width":"";return{left:o("".concat(e,"Left").concat(t),n),right:o("".concat(e,"Right").concat(t),n),top:o("".concat(e,"Top").concat(t),n),bottom:o("".concat(e,"Bottom").concat(t),n)}}function C(t,e,n){t.style[Y(e)]=n}function N(t){var e=t.parentNode,n=window.getComputedStyle(t),o=window.getComputedStyle(e),r=t.getBoundingClientRect(),a=e.getBoundingClientRect();return{elem:{style:n,width:r.width,height:r.height,top:r.top,bottom:r.bottom,left:r.left,right:r.right,margin:s(t,"margin",n),border:s(t,"border",n)},parent:{style:o,width:a.width,height:a.height,top:a.top,bottom:a.bottom,left:a.left,right:a.right,padding:s(e,"padding",o),border:s(e,"border",o)}}}var T={down:"mousedown",move:"mousemove",up:"mouseup mouseleave"};function L(t,e,n,o){T[t].split(" ").forEach(function(t){e.addEventListener(t,n,o)})}function V(t,e,n){T[t].split(" ").forEach(function(t){e.removeEventListener(t,n)})}function G(t,e){for(var n=t.length;n--;)if(t[n].pointerId===e.pointerId)return n;return-1}function I(t,e){if(e.touches)for(var n=0,o=0,r=e.touches;o<r.length;o++){var a=r[o];a.pointerId=n++,I(t,a)}else-1<(n=G(t,e))&&t.splice(n,1),t.push(e)}function R(t){for(var e,n=(t=t.slice(0)).pop();e=t.pop();)n={clientX:(e.clientX-n.clientX)/2+n.clientX,clientY:(e.clientY-n.clientY)/2+n.clientY};return n}function W(t){var e;return t.length<2?0:(e=t[0],t=t[1],Math.sqrt(Math.pow(Math.abs(t.clientX-e.clientX),2)+Math.pow(Math.abs(t.clientY-e.clientY),2)))}"undefined"!=typeof window&&("function"==typeof window.PointerEvent?T={down:"pointerdown",move:"pointermove",up:"pointerup pointerleave pointercancel"}:"function"==typeof window.TouchEvent&&(T={down:"touchstart",move:"touchmove",up:"touchend touchcancel"}));var Z=/^http:[\w\.\/]+svg$/;var q={animate:!1,canvas:!1,cursor:"move",disablePan:!1,disableZoom:!1,disableXAxis:!1,disableYAxis:!1,duration:200,easing:"ease-in-out",exclude:[],excludeClass:"panzoom-exclude",handleStartEvent:function(t){t.preventDefault(),t.stopPropagation()},maxScale:4,minScale:.125,overflow:"hidden",panOnlyWhenZoomed:!1,pinchAndPan:!1,relative:!1,setTransform:function(t,e,n){var o=e.x,r=e.y,a=e.isSVG;C(t,"transform","scale(".concat(e.scale,") translate(").concat(o,"px, ").concat(r,"px)")),a&&i&&(e=window.getComputedStyle(t).getPropertyValue("transform"),t.setAttribute("transform",e))},startX:0,startY:0,startScale:1,step:.3,touchAction:"none"};function t(u,f){if(!u)throw new Error("Panzoom requires an element as an argument");if(1!==u.nodeType)throw new Error("Panzoom requires an element with a nodeType of 1");if(!(t=>{for(var e=t;e&&e.parentNode;){if(e.parentNode===document)return 1;e=e.parentNode instanceof ShadowRoot?e.parentNode.host:e.parentNode}})(u))throw new Error("Panzoom should be called on elements that have been attached to the DOM");f=X(X({},q),f);t=u;var t,l=Z.test(t.namespaceURI)&&"svg"!==t.nodeName.toLowerCase(),n=u.parentNode;n.style.overflow=f.overflow,n.style.userSelect="none",n.style.touchAction=f.touchAction,(f.canvas?n:u).style.cursor=f.cursor,u.style.userSelect="none",u.style.touchAction=f.touchAction,C(u,"transformOrigin","string"==typeof f.origin?f.origin:l?"0 0":"50% 50%");var r,a,i,c,s,d,m=0,h=0,v=1,p=!1;function g(t,e,n){n.silent||(n=new CustomEvent(t,{detail:e}),u.dispatchEvent(n))}function y(o,r,t){var a={x:m,y:h,scale:v,isSVG:l,originalEvent:t};return requestAnimationFrame(function(){var t,e,n;"boolean"==typeof r.animate&&(r.animate?(t=u,e=r,n=Y("transform"),C(t,"transition","".concat(n," ").concat(e.duration,"ms ").concat(e.easing))):C(u,"transition","none")),r.setTransform(u,a,r),g(o,a,r),g("panzoomchange",a,r)}),a}function w(t,e,n,o){var r,a,i,c,l,s,d,o=X(X({},f),o),p={x:m,y:h,opts:o};return!o.force&&(o.disablePan||o.panOnlyWhenZoomed&&v===o.startScale)||(t=parseFloat(t),e=parseFloat(e),o.disableXAxis||(p.x=(o.relative?m:0)+t),o.disableYAxis||(p.y=(o.relative?h:0)+e),o.contain&&(e=((r=(e=(t=N(u)).elem.width/v)*n)-e)/2,i=((a=(i=t.elem.height/v)*n)-i)/2,"inside"===o.contain?(c=(-t.elem.margin.left-t.parent.padding.left+e)/n,l=(t.parent.width-r-t.parent.padding.left-t.elem.margin.left-t.parent.border.left-t.parent.border.right+e)/n,p.x=Math.max(Math.min(p.x,l),c),s=(-t.elem.margin.top-t.parent.padding.top+i)/n,d=(t.parent.height-a-t.parent.padding.top-t.elem.margin.top-t.parent.border.top-t.parent.border.bottom+i)/n,p.y=Math.max(Math.min(p.y,d),s)):"outside"===o.contain&&(c=(-(r-t.parent.width)-t.parent.padding.left-t.parent.border.left-t.parent.border.right+e)/n,l=(e-t.parent.padding.left)/n,p.x=Math.max(Math.min(p.x,l),c),s=(-(a-t.parent.height)-t.parent.padding.top-t.parent.border.top-t.parent.border.bottom+i)/n,d=(i-t.parent.padding.top)/n,p.y=Math.max(Math.min(p.y,d),s))),o.roundPixels&&(p.x=Math.round(p.x),p.y=Math.round(p.y))),p}function b(t,e){var n,o,r,a,e=X(X({},f),e),i={scale:v,opts:e};return!e.force&&e.disableZoom||(n=f.minScale,o=f.maxScale,e.contain&&(a=(e=N(u)).elem.width/v,r=e.elem.height/v,1<a)&&1<r&&(a=(e.parent.width-e.parent.border.left-e.parent.border.right)/a,e=(e.parent.height-e.parent.border.top-e.parent.border.bottom)/r,"inside"===f.contain?o=Math.min(o,a,e):"outside"===f.contain&&(n=Math.max(n,a,e))),i.scale=Math.min(Math.max(t,n),o)),i}function x(t,e,n,o){t=w(t,e,v,n);return m!==t.x||h!==t.y?(m=t.x,h=t.y,y("panzoompan",t.opts,o)):{x:m,y:h,scale:v,isSVG:l,originalEvent:o}}function S(t,e,n){var o,r,e=b(t,e),a=e.opts;if(a.force||!a.disableZoom)return t=e.scale,e=m,o=h,a.focal&&(e=((r=a.focal).x/t-r.x/v+m*t)/t,o=(r.y/t-r.y/v+h*t)/t),r=w(e,o,t,{relative:!1,force:!0}),m=r.x,h=r.y,v=t,y("panzoomzoom",a,n)}function e(t,e){e=X(X(X({},f),{animate:!0}),e);return S(v*Math.exp((t?1:-1)*e.step),e)}function E(t,e,n,o){var r=N(u),a=r.parent.width-r.parent.padding.left-r.parent.padding.right-r.parent.border.left-r.parent.border.right,i=r.parent.height-r.parent.padding.top-r.parent.padding.bottom-r.parent.border.top-r.parent.border.bottom,c=e.clientX-r.parent.left-r.parent.padding.left-r.parent.border.left-r.elem.margin.left,e=e.clientY-r.parent.top-r.parent.padding.top-r.parent.border.top-r.elem.margin.top,r=(l||(c-=r.elem.width/v/2,e-=r.elem.height/v/2),{x:c/a*(a*t),y:e/i*(i*t)});return S(t,X(X({},n),{animate:!1,focal:r}),o)}S(f.startScale,{animate:!1,force:!0}),setTimeout(function(){x(f.startX,f.startY,{animate:!1,force:!0})});var M=[];function o(t){((t,e)=>{for(var n,o,r=t;null!=r;r=r.parentNode)if(n=r,o=e.excludeClass,1===n.nodeType&&-1<" ".concat((n.getAttribute("class")||"").trim()," ").indexOf(" ".concat(o," "))||-1<e.exclude.indexOf(r))return 1})(t.target,f)||(I(M,t),p=!0,f.handleStartEvent(t),g("panzoomstart",{x:r=m,y:a=h,scale:v,isSVG:l,originalEvent:t},f),t=R(M),i=t.clientX,c=t.clientY,s=v,d=W(M))}function A(t){var e,n,o;p&&void 0!==r&&void 0!==a&&void 0!==i&&void 0!==c&&(I(M,t),e=R(M),n=1<M.length,o=v,n&&(0===d&&(d=W(M)),E(o=b((W(M)-d)*f.step/80+s).scale,e,{animate:!1},t)),n&&!f.pinchAndPan||x(r+(e.clientX-i)/o,a+(e.clientY-c)/o,{animate:!1},t))}function P(t){1===M.length&&g("panzoomend",{x:m,y:h,scale:v,isSVG:l,originalEvent:t},f);var e=M;if(t.touches)for(;e.length;)e.pop();else{t=G(e,t);-1<t&&e.splice(t,1)}p&&(p=!1,r=a=i=c=void 0)}var O=!1;function z(){O||(O=!0,L("down",f.canvas?n:u,o),L("move",document,A,{passive:!0}),L("up",document,P,{passive:!0}))}return f.noBind||z(),{bind:z,destroy:function(){O=!1,V("down",f.canvas?n:u,o),V("move",document,A),V("up",document,P)},eventNames:T,getPan:function(){return{x:m,y:h}},getScale:function(){return v},getOptions:function(){var t,e=f,n={};for(t in e)e.hasOwnProperty(t)&&(n[t]=e[t]);return n},handleDown:o,handleMove:A,handleUp:P,pan:x,reset:function(t){var t=X(X(X({},f),{animate:!0,force:!0}),t),e=(v=b(t.startScale,t).scale,w(t.startX,t.startY,v,t));return m=e.x,h=e.y,y("panzoomreset",t)},resetStyle:function(){n.style.overflow="",n.style.userSelect="",n.style.touchAction="",n.style.cursor="",u.style.cursor="",u.style.userSelect="",u.style.touchAction="",C(u,"transformOrigin","")},setOptions:function(t){for(var e in t=void 0===t?{}:t)t.hasOwnProperty(e)&&(f[e]=t[e]);(t.hasOwnProperty("cursor")||t.hasOwnProperty("canvas"))&&(n.style.cursor=u.style.cursor="",(f.canvas?n:u).style.cursor=f.cursor),t.hasOwnProperty("overflow")&&(n.style.overflow=t.overflow),t.hasOwnProperty("touchAction")&&(n.style.touchAction=t.touchAction,u.style.touchAction=t.touchAction)},setStyle:function(t,e){return C(u,t,e)},zoom:S,zoomIn:function(t){return e(!0,t)},zoomOut:function(t){return e(!1,t)},zoomToPoint:E,zoomWithWheel:function(t,e){t.preventDefault();var e=X(X(X({},f),e),{animate:!1}),n=0===t.deltaY&&t.deltaX?t.deltaX:t.deltaY;return E(b(v*Math.exp((n<0?1:-1)*e.step/3),e).scale,t,e,t)}}}return t.defaultOptions=q,t});
+</script>
   <script id="imageWorkerSource" type="text/plain">
 'use strict';
 
@@ -6672,7 +6947,12 @@ async function renderImageHistoryNow(preserveCards = false) {
   let empty = list.querySelector('.history-empty');
   if (!empty) { empty = document.createElement('div'); empty.className = 'history-empty'; list.appendChild(empty); }
   empty.className = 'history-empty ' + (isFavorites ? '' : 'is-studio-empty');
-  empty.innerHTML = (isFavorites ? '' : '<div class="image-copy"><div class="welcome-kicker"><span class="sparkle">✦</span> Image studio</div><h2>把描述, 变成<br><em>一张画面</em></h2></div>') + '<p>' + (isFolderIndex ? '没有匹配的收藏夹' : isFavorites ? '这个收藏夹里还没有内容' : '没有匹配的生成记录') + '</p>';
+  const showSky = !isFavorites && !historyGridItems.length && !$('#historySearch').value.trim() && $('#historyStatusFilter').value === 'all' && $('#historyTypeFilter').value === 'all';
+  if (showSky) {
+    empty.innerHTML = '<div class="tide-empty"><span class="sky-emblem" aria-hidden="true"></span><strong>还没有生成记录</strong><span>生成的图片和视频会显示在这里</span></div>';
+  } else {
+    empty.innerHTML = '<p>' + (isFolderIndex ? '没有匹配的收藏夹' : isFavorites ? '这个收藏夹里还没有内容' : '没有匹配的生成记录') + '</p>';
+  }
   empty.hidden = historyGridItems.length > 0;
   renderHistoryWindow();
   $$('.history-view-toggle button').forEach((button) => button.classList.toggle('active', button.dataset.historyView === imageHistoryView));
@@ -11559,21 +11839,21 @@ function enhanceModelInput(input, kind) {
 }
 
 function positionModelDropdown(input, dropdown) {
-  const anchor = input.closest('.model-combo-host') || input;
+  const anchor = input;
   const rect = anchor.getBoundingClientRect();
   const spaceAbove = Math.max(0, rect.top - 8);
   const spaceBelow = Math.max(0, window.innerHeight - rect.bottom - 8);
   const desiredHeight = Math.min(210, dropdown.scrollHeight);
   const opensUpward = spaceBelow < desiredHeight && spaceAbove > spaceBelow;
   const availableHeight = opensUpward ? spaceAbove : spaceBelow;
-  const width = Math.min(Math.max(rect.width, 360), window.innerWidth - 16);
+  const width = Math.min(rect.width, window.innerWidth - 16);
   const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
 
   dropdown.style.left = `${left}px`;
   dropdown.style.width = `${width}px`;
   dropdown.style.maxHeight = `${Math.max(1, Math.min(210, availableHeight))}px`;
-  dropdown.style.top = opensUpward ? 'auto' : `${Math.max(0, rect.bottom - 2)}px`;
-  dropdown.style.bottom = opensUpward ? `${Math.max(0, window.innerHeight - rect.top + 2)}px` : 'auto';
+  dropdown.style.top = opensUpward ? 'auto' : `${Math.max(0, rect.bottom + 4)}px`;
+  dropdown.style.bottom = opensUpward ? `${Math.max(0, window.innerHeight - rect.top + 4)}px` : 'auto';
 }
 
 function positionOpenModelDropdowns() {
@@ -11596,7 +11876,7 @@ function renderModelDropdown(kind, activeInput = null, showAll = false) {
     const settingsField = inputId === `${kind}Model`;
     const loading = settingsField && modelLoading[kind];
     const status = settingsField && modelStatus[kind];
-    const options = models.length ? models.map((model) => `<button type="button" class="model-option" data-model-value="${escapeHtml(model)}" title="${escapeHtml(model)}">${escapeHtml(model)}</button>`).join('') : '';
+    const options = models.length ? models.map((model) => `<button type="button" class="model-option" aria-selected="${model === input.value}" data-model-value="${escapeHtml(model)}" title="${escapeHtml(model)}">${escapeHtml(model)}</button>`).join('') : '';
     const feedback = loading ? '<div class="model-menu-status" role="status"><span class="model-spinner" aria-hidden="true"></span>正在获取模型…</div>' : options ? '' : status ? `<div class="model-menu-status" role="status">${escapeHtml(status)}${status === '获取模型失败' ? '<button type="button" class="secondary-button" data-retry-models>重试</button>' : ''}</div>` : '<div class="model-option" role="status">暂无匹配模型，可直接输入模型名</div>';
     dropdown.innerHTML = `<div class="model-options">${options}${feedback}</div>`;
     const retry = dropdown.querySelector('[data-retry-models]');
@@ -11867,7 +12147,7 @@ function renderImagePromptTemplates() {
   const activeId = state.settings.activeImagePromptTemplateId || '';
   const hasActiveTemplate = templates.some((template) => template.id === activeId);
   const select = $('#imagePromptTemplateSelect');
-  select.innerHTML = `<option value="">临时关键词(未保存)</option>${templates.map((template) => `<option value="${escapeHtml(template.id)}">${escapeHtml(template.name)}</option>`).join('')}`;
+  select.innerHTML = `<option value="">选择模板</option>${templates.map((template) => `<option value="${escapeHtml(template.id)}">${escapeHtml(template.name)}</option>`).join('')}`;
   select.value = hasActiveTemplate ? activeId : '';
   renderCustomSelectMenu(select);
   $('#updateImagePromptTemplate').disabled = !hasActiveTemplate;
@@ -15176,6 +15456,34 @@ bindEvents();
 render();
 applyHashRoute();
 imageHistoryReady = loadImageHistory();
+
+</script>
+<script type="module">
+// Keep both parts mounted. Switching panes must preserve draft, options and scroll.
+function bindSkyJump() {
+  const jump = document.getElementById('skyJump')
+  const stage = document.querySelector('.content-stage')
+  const gallery = document.getElementById('imageHistorySection')
+  const inGallery = () => gallery.getBoundingClientRect().top < stage.getBoundingClientRect().top + Math.min(200,stage.clientHeight * .4)
+  const update = () => {
+    if (!jump.offsetWidth) return
+    const back = inGallery()
+    if (jump.dataset.back === String(back)) return
+    jump.dataset.back = String(back)
+    jump.textContent = back ? '创作' : '记录'
+    jump.setAttribute('aria-label',back ? '返回创作' : '查看记录')
+  }
+  jump.addEventListener('click', () => {
+    stage.scrollTop = inGallery() ? 0 : stage.scrollTop + gallery.getBoundingClientRect().top - stage.getBoundingClientRect().top - 8
+    update()
+  })
+  stage.addEventListener('scroll', update, {passive:true})
+  const observer = new ResizeObserver(update)
+  for (const el of [stage, gallery, jump]) observer.observe(el)
+  update()
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',bindSkyJump,{once:true})
+else queueMicrotask(bindSkyJump)
 
 </script>
 </body>

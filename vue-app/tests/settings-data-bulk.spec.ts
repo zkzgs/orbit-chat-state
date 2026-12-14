@@ -199,8 +199,12 @@ for (const [version, url] of versions) {
     await expect(options).toHaveText(['对话', '生图', '配置'])
     for (const width of [576, 320]) {
       await page.setViewportSize({ width, height: 844 })
-      const boxes = await Promise.all((await options.all()).map((option) => option.boundingBox()))
-      expect(boxes.every((box) => box && box.y === boxes[0]?.y && box.x + box.width <= width)).toBe(true)
+      await expect.poll(() => options.evaluateAll((items, width) => {
+        const boxes = items.map(item => item.getBoundingClientRect())
+        return innerWidth === width && boxes.length === 3 && boxes.every(box =>
+          box.width > 0 && box.y === boxes[0].y && box.left >= 0 && box.right <= width,
+        )
+      }, width)).toBe(true)
     }
   })
   test(`${version}: API edits clear old models; templates preserve model and list`, async ({
@@ -418,7 +422,10 @@ for (const [version, url] of versions) {
     await expect(option).toBeVisible()
     await expect(option).toHaveCSS('white-space', 'normal')
     const box = (await menu.boundingBox())!
-    expect(box.width).toBeGreaterThanOrEqual(350)
+    const field = (await quick.boundingBox())!
+    expect(box.width).toBeCloseTo(field.width, 0)
+    expect(box.x).toBeCloseTo(field.x, 0)
+    expect(await option.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
     expect(box.x + box.width).toBeLessThanOrEqual(390)
     await option.click()
     await expect(quick).toHaveValue(long)
@@ -442,12 +449,18 @@ for (const [version, url] of versions) {
       await page.setViewportSize({ width, height: 900 })
       const input = (await quick.boundingBox())!
       const row = (await page.locator('.image-model-quick').boundingBox())!
-      expect(input.width).toBeCloseTo(190, 0)
+      const protocol = (await page.locator('.image-model-quick .custom-select-trigger').boundingBox())!
+      expect(input.width).toBeCloseTo(protocol.width, 0)
+      expect(input.y).toBeCloseTo(protocol.y, 0)
+      expect(input.width).toBeGreaterThan(120)
       expect(input.width).toBeLessThan(row.width - 50)
       expect(input.x + input.width).toBeLessThanOrEqual(width)
     }
     await quick.click()
     await expect(options).toHaveText(['preferred-image'])
+    const menu = (await page.locator('.model-dropdown:visible').boundingBox())!
+    expect(menu.width).toBeCloseTo((await quick.boundingBox())!.width, 0)
+    await expect(quick).toHaveCSS('outline-style', 'none')
     await options.click()
     await expect(quick).toHaveValue('preferred-image')
     await settings(page, 'image')
@@ -855,8 +868,13 @@ for (const [version, url] of versions) {
     page,
   }) => {
     await seed(page, url)
+    const selectFirst = async () => {
+      const first = page.locator('.history-select').first()
+      await first.locator('..').hover()
+      await first.check()
+    }
     for (let i = 0; i < 2; i++) {
-      await page.locator('.history-select').first().check({ force: true })
+      await selectFirst()
       await page.locator('#historySelectAll').click()
       await page.locator('#historyFavoriteSelected').click()
       await page.getByRole('checkbox', { name: '收藏到 目标收藏夹' }).check()
@@ -875,7 +893,7 @@ for (const [version, url] of versions) {
       .filter({ hasText: '目标收藏夹' })
       .locator('.favorite-folder-open')
       .click()
-    await page.locator('.history-select').first().check({ force: true })
+    await selectFirst()
     await page.locator('#historySelectAll').click()
     await expect(page.locator('#historyFavoriteSelected')).toHaveText(
       '从当前收藏夹移除',

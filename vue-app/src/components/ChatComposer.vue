@@ -229,7 +229,7 @@ onUnmounted(() => {
           ><span>模型</span
           ><ModelInput
             v-model="workspace.state.settings.chatModel"
-            id="chatModelQuick"
+            id="chatModelQuick" placeholder="选择模型"
             label="当前对话模型"
             :models="workspace.modelChoices('chat')"
         /></label>

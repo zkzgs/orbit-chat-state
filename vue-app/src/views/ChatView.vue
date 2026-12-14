@@ -18,10 +18,7 @@ async function quickPrompt(text: string) {
 <template>
   <div class="chat-view" id="chatView">
     <div class="welcome-panel" id="welcomePanel" v-show="!messages.length">
-      <div class="welcome-kicker">
-        <span class="sparkle">✦</span> Personal AI workspace
-      </div>
-      <h1>把想法, 变成<br /><em>下一步行动</em></h1>
+      <div class="sky-emblem" aria-hidden="true"></div><h1>今天想聊点什么？</h1>
       <div class="quick-actions">
         <button
           class="quick-action"

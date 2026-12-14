@@ -12,3 +12,6 @@ createApp(App)
 import './styles/theme.css'
 
 import './styles/chat.css'
+
+import './styles/sky.css'
+import './sky.js'

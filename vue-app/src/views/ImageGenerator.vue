@@ -56,7 +56,7 @@ watch(
   <div class="image-generator-column">
     <div class="image-generator-panel" @dragover.prevent @drop="drop">
       <div class="panel-label-row">
-        <span>描述你想要的画面</span>
+        <span>画面描述</span>
         <div class="panel-label-actions">
           <span class="panel-label-hint">支持中文, 可粘贴参考图</span
           ><button
@@ -69,6 +69,41 @@ watch(
           </button>
         </div>
       </div>
+      <PromptEditor
+        ref="promptEditor"
+        id="imagePrompt" aria-label="画面描述"
+        v-model="image.prompt"
+        :images="image.references"
+        placeholder="描述想要的画面，也可以粘贴参考图…"
+        @paste="paste"
+        @drop="image.addReferences($event)"
+      />
+      <div
+        v-if="image.extensionSource"
+        id="videoExtensionBar"
+        class="video-extension-bar"
+      >
+        <video
+          class="video-extension-thumb"
+          v-image-source="image.extensionSource.src"
+          muted
+          playsinline
+          preload="metadata"
+        ></video>
+        <div class="video-extension-copy">
+          <strong>续写源视频</strong>
+          <small :title="image.extensionSource.name">{{
+            image.extensionSource.name
+          }}</small>
+        </div>
+        <button
+          type="button"
+          class="secondary-button"
+          @click="image.cancelExtension()"
+        >
+          取消续写
+        </button>
+      </div>
       <div class="profile-manager image-prompt-template-manager">
         <label class="profile-select-label"
           >关键词模板<CustomSelect
@@ -76,7 +111,7 @@ watch(
             aria-label="选择生图关键词模板"
             :model-value="workspace.state.settings.activeImagePromptTemplateId"
             :options="[
-              { value: '', label: '临时关键词(未保存)' },
+              { value: '', label: '选择模板' },
               ...workspace.state.settings.imagePromptTemplates.map(
                 (template) => ({ value: template.id, label: template.name }),
               ),
@@ -122,41 +157,6 @@ watch(
         <small class="profile-help"
           >模板保存关键词和生成参考图, 不保存尺寸, 质量等生成参数</small
         >
-      </div>
-      <PromptEditor
-        ref="promptEditor"
-        id="imagePrompt"
-        v-model="image.prompt"
-        :images="image.references"
-        placeholder="例如: 雨后的上海街头, 霓虹倒影, 35mm 胶片质感, 电影感构图"
-        @paste="paste"
-        @drop="image.addReferences($event)"
-      />
-      <div
-        v-if="image.extensionSource"
-        id="videoExtensionBar"
-        class="video-extension-bar"
-      >
-        <video
-          class="video-extension-thumb"
-          v-image-source="image.extensionSource.src"
-          muted
-          playsinline
-          preload="metadata"
-        ></video>
-        <div class="video-extension-copy">
-          <strong>续写源视频</strong>
-          <small :title="image.extensionSource.name">{{
-            image.extensionSource.name
-          }}</small>
-        </div>
-        <button
-          type="button"
-          class="secondary-button"
-          @click="image.cancelExtension()"
-        >
-          取消续写
-        </button>
       </div>
       <div class="reference-row">
         <div class="reference-upload-actions">
@@ -237,11 +237,11 @@ watch(
         @mention="promptEditor?.insertReference($event)"
         @role="image.setReferenceRole"
       />
-      <div class="image-model-quick">
+      <div class="sky-options">生成参数</div><div class="image-model-quick">
         <label class="quick-setting"
           ><span>模型</span
           ><ModelInput
-            id="imageModelQuick"
+            id="imageModelQuick" placeholder="选择或输入模型"
             v-model="workspace.state.settings.imageModel"
             :models="workspace.modelChoices('image')"
             label="当前生图模型"

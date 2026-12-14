@@ -37,9 +37,7 @@ function close() {
 }
 
 function positionMenu() {
-  const anchor =
-    host.value?.closest<HTMLElement>('.quick-setting, .field-label') ||
-    host.value
+  const anchor = host.value?.querySelector('input')
   const dropdown = menu.value
   if (!anchor || !dropdown) return
 
@@ -53,15 +51,15 @@ function positionMenu() {
     spaceBelow < Math.min(dropdown.scrollHeight, 210) && spaceAbove > spaceBelow
   const available = opensUp ? spaceAbove : spaceBelow
 
-  const width = Math.min(Math.max(rect.width, 360), window.innerWidth - 16)
+  const width = Math.min(rect.width, window.innerWidth - 16)
   dropdown.style.left = `${Math.max(8, Math.min(rect.left, window.innerWidth - width - 8))}px`
   dropdown.style.width = `${width}px`
   dropdown.style.maxHeight = `${Math.max(1, Math.min(210, available))}px`
   dropdown.style.top = opensUp
     ? 'auto'
-    : `${Math.max(viewportTop, rect.bottom - 2)}px`
+    : `${Math.max(viewportTop, rect.bottom + 4)}px`
   dropdown.style.bottom = opensUp
-    ? `${Math.max(0, window.innerHeight - rect.top + 2)}px`
+    ? `${Math.max(0, window.innerHeight - rect.top + 4)}px`
     : 'auto'
 }
 
@@ -179,7 +177,7 @@ onBeforeUnmount(() => {
             type="button"
             class="model-option"
             role="option"
-            :aria-selected="index === activeIndex"
+            :aria-selected="activeIndex < 0 ? model === modelValue : index === activeIndex"
             :title="model"
             @mousedown.prevent
             @click="choose(model)"

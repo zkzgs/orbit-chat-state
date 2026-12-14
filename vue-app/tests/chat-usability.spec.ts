@@ -6,13 +6,18 @@ import { unzipSync } from 'fflate'
 async function open(
   page: Page,
   url: string,
-  options: { mobile?: boolean; large?: boolean; reused?: boolean } = {},
+  options: {
+    mobile?: boolean
+    large?: boolean
+    reused?: boolean
+    generated?: boolean
+  } = {},
 ) {
   if (options.mobile) await page.setViewportSize({ width: 390, height: 740 })
   await page.goto(url)
   await expect(page.locator('#imageView')).toBeVisible()
   await page.evaluate(
-    async ({ large, reused }) => {
+    async ({ large, reused, generated }) => {
       const canvas = document.createElement('canvas')
       canvas.width = canvas.height = 24
       canvas.getContext('2d')!.fillRect(0, 0, 24, 24)
@@ -64,6 +69,10 @@ async function open(
                   content:
                     '|名称|说明|\n|:---|---:|\n|**表格**|内容|\n\n---\n\n```js\nconst n = 1\n```\n\n<img src=x onerror="window.hacked=1">\n\n[危险](javascript:alert(1))',
                   imageIds: ['output'],
+                  // 保留原图 ID，补全用于区分输入和输出的生成批次关联。
+                  ...(generated && {
+                    steps: [{ type: 'image', batchId: 'batch' }],
+                  }),
                   createdAt: 2,
                 },
               ],
@@ -78,6 +87,9 @@ async function open(
                   role: reused ? 'assistant' : 'user',
                   content: '另一段内容',
                   imageIds: reused ? ['external'] : [],
+                  ...(reused && {
+                    steps: [{ type: 'image', batchId: 'other-batch' }],
+                  }),
                   createdAt: 1,
                 },
               ],
@@ -105,7 +117,7 @@ async function open(
         store.put({
           id: 'input',
           type: 'image',
-          src: png,
+          src: generated ? document.createElement('canvas').toDataURL() : png,
           name: '输入图',
           createdAt: 1,
         })
@@ -129,6 +141,18 @@ async function open(
             type: 'image',
             src: canvas.toDataURL(),
             name: '其他对话生成的图片',
+            batchId: 'other-batch',
+            createdAt: 3,
+          })
+          store.put({
+            id: 'other-batch',
+            batchId: 'other-batch',
+            type: 'generation-batch',
+            imageIds: ['external'],
+            referenceImageIds: [],
+            imageCount: 1,
+            config,
+            prompt: '其他对话',
             createdAt: 3,
           })
         }
@@ -152,12 +176,46 @@ async function open(
       })
       db.close()
     },
-    { large: options.large || false, reused: options.reused || false },
+    {
+      large: !!options.large,
+      reused: !!options.reused,
+      generated: !!(options.generated || options.reused),
+    },
   )
   await page.reload()
-  await expect(page.locator('.history-item.success')).toHaveCount(1)
+  await expect(page.locator('.history-item.success')).toHaveCount(
+    options.reused ? 2 : 1,
+  )
   await page.locator('[data-view="chat"]').click()
   await expect(page.locator('.message')).toHaveCount(2)
+}
+
+async function openImageMentions(page: Page) {
+  // 图片加载后页面会跟随滚动，滚动会收起已打开的 @ 菜单。
+  const images = page.locator('.message-image, #attachmentPreview img')
+  await expect
+    .poll(() =>
+      images.evaluateAll(
+        (items) =>
+          items.length > 0 &&
+          items.every(
+            (item) =>
+              item instanceof HTMLImageElement &&
+              item.complete &&
+              item.naturalWidth > 0,
+          ),
+      ),
+    )
+    .toBe(true)
+  const input = page.locator('#messageInput')
+  await input.click()
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  )
+  await input.fill('@')
 }
 
 for (const [version, url] of [
@@ -506,7 +564,7 @@ for (const [version, url] of [
     await expect.poll(storedFiles).toBe(0)
   })
 
-  test(`${version} 浅色强调色统一, 主文字为黑色且辅助信息为灰色, 下拉选中项清晰`, async ({
+  test(`${version} 潮汐浅色主题区分正文和辅助文字，下拉选中项使用强调色`, async ({
     page,
   }) => {
     await open(page, url)
@@ -518,11 +576,12 @@ for (const [version, url] of [
       .evaluate((el) =>
         getComputedStyle(el).getPropertyValue('--accent').trim(),
       )
-    expect(color).toBe('rgb(37, 99, 235)')
-    expect(accent).toBe('#2563eb')
+    expect(color).toBe('rgb(0, 107, 103)')
+    expect(accent).toBe('#006f6b')
+    const ink = 'rgb(17, 45, 54)'
     await expect(page.locator('.conversation-item').last()).toHaveCSS(
       'color',
-      'rgb(0, 0, 0)',
+      ink,
     )
     await expect(page.locator('.message.assistant .message-text')).toHaveCSS(
       'color',
@@ -549,11 +608,14 @@ for (const [version, url] of [
     const choices = page.locator(
       '.custom-select-menu:visible .custom-select-option',
     )
-    await expect(choices.first()).toHaveCSS('color', 'rgb(0, 0, 0)')
-    await expect(choices.filter({ hasText: '浅色' })).toHaveCSS('color', color)
+    await expect(choices.first()).toHaveCSS('color', ink)
+    await expect(choices.filter({ hasText: '浅色' })).toHaveCSS(
+      'color',
+      'rgb(0, 111, 107)',
+    )
     await expect(choices.filter({ hasText: '浅色' })).toHaveCSS(
       'background-color',
-      'rgba(37, 99, 235, 0.1)',
+      'rgba(0, 111, 107, 0.13)',
     )
     await page.screenshot({
       path: `.cache/screens/chat-ui-theme-options-${version}.png`,
@@ -655,8 +717,8 @@ for (const [version, url] of [
     test(`${version} ${mobile ? '手机' : '桌面'}图片引用候选位于视口内并区分输入输出`, async ({
       page,
     }) => {
-      await open(page, url, { mobile })
-      await page.locator('#messageInput').fill('@')
+      await open(page, url, { mobile, generated: true })
+      await openImageMentions(page)
       const menu = page.locator('.image-mention-menu:visible')
       await expect(menu).toBeVisible()
       await expect(menu.locator('.image-mention-origin')).toHaveText([
@@ -695,7 +757,7 @@ for (const [version, url] of [
     browser,
   }) => {
     await open(page, url, { reused: true })
-    await page.locator('#messageInput').fill('@')
+    await openImageMentions(page)
     const menu = page.locator('.image-mention-menu:visible')
     await expect(menu.locator('.image-mention-origin')).toHaveText([
       '输入',
@@ -749,7 +811,7 @@ for (const [version, url] of [
       .locator('.conversation-item')
       .filter({ hasText: '第二段对话' })
       .click()
-    await page.locator('#messageInput').fill('@')
+    await openImageMentions(page)
     await expect(
       page.locator('.image-mention-menu:visible .image-mention-origin'),
     ).toHaveText(['输出'])
@@ -790,7 +852,7 @@ for (const [version, url] of [
   test(`${version} 再次上传本对话生成的原图可复用输出引用, 发送后分类保持不变`, async ({
     page,
   }) => {
-    await open(page, url)
+    await open(page, url, { generated: true })
     await page.route('https://chat-ui.test/**', (route) =>
       route.fulfill({
         json: { choices: [{ message: { content: '收到' } }] },
@@ -829,7 +891,7 @@ for (const [version, url] of [
       buffer: Buffer.from(source),
     })
     await expect(page.locator('#attachmentPreview img')).toHaveCount(1)
-    await page.locator('#messageInput').fill('@')
+    await openImageMentions(page)
     await expect(
       page.locator('.image-mention-menu:visible .image-mention-origin'),
     ).toHaveText(['输入', '输出'])
@@ -842,7 +904,7 @@ for (const [version, url] of [
       'aria-label',
       '发送消息',
     )
-    await page.locator('#messageInput').fill('@')
+    await openImageMentions(page)
     await expect(
       page.locator('.image-mention-menu:visible .image-mention-origin'),
     ).toHaveText(['输入', '输出'])
@@ -1083,8 +1145,11 @@ for (const [version, url] of [
     await page.locator('[data-view="chat"]').click()
     await page.locator('#messageInput').fill('帮我生成猫图')
     await page.locator('#sendButton').click()
-    const status = page.locator('.agent-activity > span:nth-child(2)')
-    await expect(status).toHaveText('正在生成图片')
+    const status = page
+      .locator('.message.assistant')
+      .last()
+      .locator('[data-step-waiting]')
+    await expect(status).toHaveText(/^正在生成图片 · \d+ 秒$/)
     const rect = (await status.boundingBox())!
     expect(rect.width).toBeGreaterThan(60)
     expect(rect.height).toBeLessThan(25)

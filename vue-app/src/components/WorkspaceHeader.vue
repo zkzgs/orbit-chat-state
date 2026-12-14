@@ -47,9 +47,9 @@ const activeTitle = computed(
       ☰
     </button>
     <div class="topbar-brand">
-      <div class="brand-mark">O</div>
+      <div class="brand-mark" aria-hidden="true"></div>
       <div>
-        <div class="brand-name">Orbit Chat</div>
+        <div class="brand-name">Orbit<span> Chat</span></div>
         <div class="brand-caption">个人 AI 工作台</div>
       </div>
     </div>
@@ -82,7 +82,7 @@ const activeTitle = computed(
         {{ ui.activeView === 'image' ? '生图工作区' : activeTitle }}
       </div>
     </div>
-    <div class="topbar-actions">
+    <div class="topbar-actions"><button type="button" id="skyJump" aria-label="查看记录">记录</button>
       <div class="connection-pill" id="connectionPill" :class="connection">
         <span class="connection-dot"></span
         ><span id="connectionText">{{ connectionText }}</span>
