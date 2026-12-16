@@ -17,6 +17,7 @@ import {
   normalizeFavoriteFolders,
 } from '../storage/state'
 import { clearProxyUrlHistory } from '../storage/proxy-url-history'
+import { clearWebSearchUrlHistory } from '../storage/web-search-url-history'
 import {
   collectImageIds,
   combineNamedRecords,
@@ -668,6 +669,7 @@ export function useWorkspaceData() {
     }
     if (['config', 'all', 'chat-config', 'image-config'].includes(scope)) {
       clearProxyUrlHistory()
+      clearWebSearchUrlHistory()
       usePromptTemplatesStore().dispose()
       Object.assign(workspace.state.settings, createDefaultSettings())
       workspace.state.connectionProfiles = { chat: [], image: [] }

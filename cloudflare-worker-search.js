@@ -1,7 +1,7 @@
 // Orbit Web Search - Cloudflare Worker 版本 (独立文件, 不影响 web-search-server.js)
 // 部署后前端「联网服务地址」填: https://<你的worker>.workers.dev/<SEARCH_KEY>
-// 请求路径: /<SEARCH_KEY>/health、/<SEARCH_KEY>/search (POST JSON {q,count} 或 GET ?q=)
-// 以及 /<SEARCH_KEY>/read (POST JSON {url}) 读取网页正文
+// 请求路径: /<SEARCH_KEY>/websearch/health、/<SEARCH_KEY>/websearch/search (POST JSON {q,count} 或 GET ?q=)
+// 以及 /<SEARCH_KEY>/websearch/read (POST JSON {url}) 读取网页正文；同时兼容不带 websearch 的旧路径
 // 密钥通过 Worker Secret 环境变量 SEARCH_KEY 配置, 不写死在代码里
 // 搜索源通过环境变量选择: SEARXNG_URL / TAVILY_API_KEY, 默认 Bing RSS
 
@@ -452,8 +452,11 @@ export default {
     const parts = url.pathname.split('/').filter(Boolean);
     let pathKey = '';
     try { pathKey = decodeURIComponent(parts[0] || ''); } catch { return notFound(); }
-    if (parts.length !== 2 || !timingSafeEqual(pathKey, secret)) return notFound();
-    const route = parts[1];
+    if (!timingSafeEqual(pathKey, secret)) return notFound();
+    let routeParts = parts.slice(1);
+    if (routeParts.length === 2 && routeParts[0].toLowerCase() === 'websearch') routeParts = routeParts.slice(1);
+    if (routeParts.length !== 1) return notFound();
+    const route = routeParts[0];
     if (route !== 'health' && route !== 'search' && route !== 'read') return notFound();
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(request) });
     if (route === 'health') {

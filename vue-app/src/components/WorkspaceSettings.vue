@@ -12,6 +12,11 @@ import {
   proxyUrlHistory,
   rememberProxyUrl,
 } from '../storage/proxy-url-history'
+import {
+  forgetWebSearchUrl,
+  rememberWebSearchUrl,
+  webSearchUrlHistory,
+} from '../storage/web-search-url-history'
 import CustomSelect from './CustomSelect.vue'
 import ModelInput from './ModelInput.vue'
 import { exportRequestErrors } from '../api/request-error.js'
@@ -47,7 +52,10 @@ useEventListener(window, 'resize', () => {
 watch(
   () => ui.settingsOpen,
   (open) => {
-    if (!open) closeProxyHistory()
+    if (!open) {
+      closeProxyHistory()
+      closeWebSearchHistory()
+    }
   },
 )
 watch([() => ui.settingsOpen, activeTab], ([open, tab]) => {
@@ -56,19 +64,28 @@ watch([() => ui.settingsOpen, activeTab], ([open, tab]) => {
 function selectTab(id: string) {
   activeTab.value = id
   closeProxyHistory()
+  closeWebSearchHistory()
   if (settingsPane.value) settingsPane.value.scrollTop = 0
 }
 const proxyCombo = ref<HTMLDivElement | null>(null)
 const proxyMenu = ref<HTMLDivElement | null>(null)
 const proxyHistoryOpen = ref(false)
 const proxyHistory = proxyUrlHistory
+const webSearchCombo = ref<HTMLDivElement | null>(null)
+const webSearchMenu = ref<HTMLDivElement | null>(null)
+const webSearchHistoryOpen = ref(false)
+const webSearchHistory = webSearchUrlHistory
 
 function closeProxyHistory() {
   proxyHistoryOpen.value = false
 }
-function positionProxyHistory() {
-  const anchor = proxyCombo.value
-  const dropdown = proxyMenu.value
+function closeWebSearchHistory() {
+  webSearchHistoryOpen.value = false
+}
+function positionHistory(
+  anchor: HTMLDivElement | null,
+  dropdown: HTMLDivElement | null,
+) {
   if (!anchor || !dropdown) return
   const rect = anchor.getBoundingClientRect()
   const viewport = window.visualViewport
@@ -89,6 +106,12 @@ function positionProxyHistory() {
     ? `${Math.max(0, window.innerHeight - rect.top + 4)}px`
     : 'auto'
 }
+function positionProxyHistory() {
+  positionHistory(proxyCombo.value, proxyMenu.value)
+}
+function positionWebSearchHistory() {
+  positionHistory(webSearchCombo.value, webSearchMenu.value)
+}
 async function openProxyHistory() {
   if (!proxyHistory.value.length) {
     closeProxyHistory()
@@ -98,9 +121,22 @@ async function openProxyHistory() {
   await nextTick()
   positionProxyHistory()
 }
+async function openWebSearchHistory() {
+  if (!webSearchHistory.value.length) {
+    closeWebSearchHistory()
+    return
+  }
+  webSearchHistoryOpen.value = true
+  await nextTick()
+  positionWebSearchHistory()
+}
 function toggleProxyHistory() {
   if (proxyHistoryOpen.value) closeProxyHistory()
   else void openProxyHistory()
+}
+function toggleWebSearchHistory() {
+  if (webSearchHistoryOpen.value) closeWebSearchHistory()
+  else void openWebSearchHistory()
 }
 function onProxyUrlInput(event: Event) {
   settings.draft.proxyUrl = (event.target as HTMLInputElement).value
@@ -113,6 +149,17 @@ function rememberCurrentProxyUrl(event?: FocusEvent) {
     return
   closeProxyHistory()
 }
+function rememberCurrentWebSearchUrl(event?: FocusEvent) {
+  if (settings.draft.webSearchModuleUrl.trim())
+    rememberWebSearchUrl(settings.draft.webSearchModuleUrl)
+  const next = event?.relatedTarget as Node | null
+  if (
+    webSearchCombo.value?.contains(next) ||
+    webSearchMenu.value?.contains(next)
+  )
+    return
+  closeWebSearchHistory()
+}
 function chooseProxyHistory(url: string) {
   if (url !== settings.draft.proxyUrl) {
     settings.draft.proxyUrl = url
@@ -121,12 +168,27 @@ function chooseProxyHistory(url: string) {
   rememberProxyUrl(url)
   closeProxyHistory()
 }
+function chooseWebSearchHistory(url: string) {
+  if (url !== settings.draft.webSearchModuleUrl) {
+    settings.draft.webSearchModuleUrl = url
+    settings.resetWebSearchStatus()
+  }
+  rememberWebSearchUrl(url)
+  closeWebSearchHistory()
+}
 function removeProxyHistory(url: string, event: Event) {
   event.preventDefault()
   event.stopPropagation()
   forgetProxyUrl(url)
   if (!proxyHistory.value.length) closeProxyHistory()
   else void nextTick(positionProxyHistory)
+}
+function removeWebSearchHistory(url: string, event: Event) {
+  event.preventDefault()
+  event.stopPropagation()
+  forgetWebSearchUrl(url)
+  if (!webSearchHistory.value.length) closeWebSearchHistory()
+  else void nextTick(positionWebSearchHistory)
 }
 function importBackup(event: Event) {
   const input = event.currentTarget as HTMLInputElement
@@ -136,23 +198,35 @@ function importBackup(event: Event) {
 }
 function onProxyHistoryOutside(event: Event) {
   const target = event.target as Node
-  if (proxyCombo.value?.contains(target) || proxyMenu.value?.contains(target))
+  if (
+    proxyCombo.value?.contains(target) ||
+    proxyMenu.value?.contains(target) ||
+    webSearchCombo.value?.contains(target) ||
+    webSearchMenu.value?.contains(target)
+  )
     return
   closeProxyHistory()
+  closeWebSearchHistory()
 }
 function onWebSearchModuleUrlInput(event: Event) {
   settings.draft.webSearchModuleUrl = (event.target as HTMLInputElement).value
   settings.resetWebSearchStatus()
 }
 function onProxyHistoryKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape' && proxyHistoryOpen.value) {
+  if (event.key !== 'Escape') return
+  if (proxyHistoryOpen.value) {
     event.preventDefault()
     event.stopPropagation()
     closeProxyHistory()
+  } else if (webSearchHistoryOpen.value) {
+    event.preventDefault()
+    event.stopPropagation()
+    closeWebSearchHistory()
   }
 }
 function onProxyHistoryViewport() {
   if (proxyHistoryOpen.value) positionProxyHistory()
+  if (webSearchHistoryOpen.value) positionWebSearchHistory()
 }
 onMounted(() => {
   document.addEventListener('pointerdown', onProxyHistoryOutside)
@@ -741,15 +815,80 @@ function onTabKey(event: KeyboardEvent) {
             >
               <label for="webSearchModuleUrl">联网服务地址</label>
               <div class="proxy-address-row">
-                <input
-                  :value="settings.draft.webSearchModuleUrl"
-                  id="webSearchModuleUrl"
-                  type="url"
-                  placeholder="https://…"
-                  autocomplete="off"
-                  spellcheck="false"
-                  @input="onWebSearchModuleUrlInput"
-                /><button
+                <div
+                  ref="webSearchCombo"
+                  class="proxy-url-combo"
+                  id="webSearchUrlCombo"
+                >
+                  <input
+                    :value="settings.draft.webSearchModuleUrl"
+                    id="webSearchModuleUrl"
+                    type="url"
+                    placeholder="https://…"
+                    autocomplete="off"
+                    spellcheck="false"
+                    @input="onWebSearchModuleUrlInput"
+                    @focus="webSearchHistory.length && openWebSearchHistory()"
+                    @blur="rememberCurrentWebSearchUrl($event)"
+                  /><button
+                    class="proxy-history-toggle"
+                    id="webSearchHistoryToggle"
+                    type="button"
+                    aria-label="联网服务地址历史"
+                    aria-haspopup="listbox"
+                    :aria-expanded="webSearchHistoryOpen"
+                    aria-controls="webSearchHistoryMenu"
+                    :disabled="!webSearchHistory.length"
+                    @mousedown.prevent
+                    @click="toggleWebSearchHistory"
+                  >
+                    ▾
+                  </button>
+                </div>
+                <Teleport to="body">
+                  <div
+                    v-show="webSearchHistoryOpen"
+                    id="webSearchHistoryMenu"
+                    ref="webSearchMenu"
+                    class="proxy-history-menu"
+                    role="listbox"
+                    aria-label="联网服务地址历史"
+                  >
+                    <div
+                      v-for="url in webSearchHistory"
+                      :key="url"
+                      class="proxy-history-item"
+                      :class="{
+                        selected: url === settings.draft.webSearchModuleUrl,
+                      }"
+                    >
+                      <button
+                        type="button"
+                        class="proxy-history-select"
+                        role="option"
+                        :title="url"
+                        :aria-selected="
+                          url === settings.draft.webSearchModuleUrl
+                        "
+                        @mousedown.prevent
+                        @click="chooseWebSearchHistory(url)"
+                      >
+                        <span class="proxy-history-url">{{ url }}</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="proxy-history-delete"
+                        title="删除这条记录"
+                        :aria-label="`删除 ${url}`"
+                        @mousedown.prevent
+                        @click="removeWebSearchHistory(url, $event)"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  </div>
+                </Teleport>
+                <button
                   class="secondary-button"
                   id="testWebSearchModule"
                   type="button"

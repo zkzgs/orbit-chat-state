@@ -2874,7 +2874,7 @@ body .topbar {background:var(--paper);padding:0 clamp(18px,3vw,54px);gap:22px;he
           <div class="section-title"><span class="section-number">04</span><div><strong>对话策略</strong></div></div>
           <label class="toggle-row"><span><strong>联网搜索</strong><small>开启后允许模型联网搜索</small></span><input id="settingsChatWebSearch" type="checkbox"><span class="toggle-ui"></span></label>
           <label class="field-label">联网方式<select id="settingsChatWebSearchMode" aria-label="联网方式"><option value="web_search_options">参数</option><option value="web_search">工具</option><option value="deepseek">DeepSeek</option><option value="module">自定义服务</option></select></label>
-          <div class="field-label" id="webSearchModuleField" hidden><label for="webSearchModuleUrl">联网服务地址</label><div class="proxy-address-row"><input id="webSearchModuleUrl" type="url" placeholder="https://…" autocomplete="off" spellcheck="false"><button class="secondary-button" id="testWebSearchModule" type="button">测试连接</button></div><small class="proxy-test-status" id="webSearchModuleStatus">尚未配置联网服务地址</small></div>
+          <div class="field-label" id="webSearchModuleField" hidden><label for="webSearchModuleUrl">联网服务地址</label><div class="proxy-address-row"><div class="proxy-url-combo" id="webSearchUrlCombo"><input id="webSearchModuleUrl" type="url" placeholder="https://…" autocomplete="off" spellcheck="false"><button class="proxy-history-toggle" id="webSearchHistoryToggle" type="button" aria-label="联网服务地址历史" aria-haspopup="listbox" aria-expanded="false" aria-controls="webSearchHistoryMenu" disabled>▾</button></div><button class="secondary-button" id="testWebSearchModule" type="button">测试连接</button></div><small class="proxy-test-status" id="webSearchModuleStatus">尚未配置联网服务地址</small></div>
           <label class="field-label">对话排序方式<select id="conversationSort"><option value="updated">更新时间</option><option value="created">创建时间</option></select></label>
           <label class="field-label">历史图片<select id="chatHistoryImages"><option value="id">仅保留图片 ID</option><option value="all">每轮携带历史图片</option></select></label>
           <label class="toggle-row"><span><strong>缓存对话模型发送的图片</strong><small>将模型回复中的外链图片保存到本机，避免链接失效或每次加载内容变化；站内生成的图片不受影响</small></span><input id="cacheChatImages" type="checkbox"><span class="toggle-ui"></span></label>
@@ -3214,6 +3214,8 @@ const PROXY_URL_HISTORY_KEY = 'orbit-proxy-url-history-v1';
 const PROXY_URL_HISTORY_LIMIT = 10;
 const LEGACY_PROXY_PRESET_DISMISSED_KEY = 'orbit-proxy-url-preset-dismissed-v1';
 const DEFAULT_PROXY_URL_HISTORY = ['http://127.0.0.1:8787', 'https://orbit-proxy.zkzgs.workers.dev'];
+const WEB_SEARCH_URL_HISTORY_KEY = 'orbit-web-search-url-history-v1';
+const WEB_SEARCH_URL_HISTORY_LIMIT = 10;
 const DEFERRED_IMAGE_PLACEHOLDER = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
 
 const defaultState = {
@@ -6001,7 +6003,7 @@ function sanitizeWebPage(payload, fallbackUrl) {
 
 async function webSearchModuleRequest(settings, path, init, signal, timeoutMs, timeoutMessage) {
   const baseUrl = normalizeWebSearchModuleUrl(settings?.webSearchModuleUrl);
-  const endpoint = joinProxyPath(baseUrl, path);
+  const endpoint = joinWebSearchPath(baseUrl, path);
   const controller = new AbortController();
   let timedOut = false;
   const timer = window.setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs);
@@ -11146,6 +11148,21 @@ function joinProxyPath(proxyUrl, suffix) {
   }
 }
 
+function joinWebSearchPath(baseUrl, suffix) {
+  const raw = String(baseUrl || '').trim();
+  let base = raw;
+  try {
+    const url = new URL(raw);
+    const pathname = url.pathname.replace(/\/+$/, '');
+    if (!/\/websearch$/i.test(pathname)) url.pathname = `${pathname}/websearch`;
+    base = url.href;
+  } catch {
+    const trimmed = raw.replace(/\/+$/, '');
+    base = /\/websearch$/i.test(trimmed) ? trimmed : `${trimmed}/websearch`;
+  }
+  return joinProxyPath(base, suffix);
+}
+
 function defaultProxyUrlHistory() {
   return DEFAULT_PROXY_URL_HISTORY.map((item) => normalizeProxyUrl(item));
 }
@@ -11195,22 +11212,63 @@ function clearProxyUrlHistory() {
   } catch { }
 }
 
-function syncProxyHistoryToggle() {
-  const toggle = $('#proxyHistoryToggle');
-  if (!toggle) return;
-  toggle.disabled = loadProxyUrlHistory().length === 0;
+function loadWebSearchUrlHistory() {
+  try {
+    const raw = localStorage.getItem(WEB_SEARCH_URL_HISTORY_KEY);
+    if (raw == null) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const seen = new Set();
+    const history = [];
+    parsed.forEach((item) => {
+      const url = normalizeProxyUrl(String(item || ''));
+      if (!url || seen.has(url) || history.length >= WEB_SEARCH_URL_HISTORY_LIMIT) return;
+      seen.add(url);
+      history.push(url);
+    });
+    return history;
+  } catch {
+    return [];
+  }
 }
 
-function closeProxyHistoryMenu() {
-  const menu = $('#proxyHistoryMenu');
-  const toggle = $('#proxyHistoryToggle');
+function persistWebSearchUrlHistory(history) {
+  const next = history.slice(0, WEB_SEARCH_URL_HISTORY_LIMIT);
+  try { localStorage.setItem(WEB_SEARCH_URL_HISTORY_KEY, JSON.stringify(next)); } catch { }
+  return next;
+}
+
+function rememberWebSearchUrl(value) {
+  const url = normalizeProxyUrl(value);
+  const history = loadWebSearchUrlHistory().filter((item) => item !== url);
+  if (url) history.unshift(url);
+  return persistWebSearchUrlHistory(history);
+}
+
+function forgetWebSearchUrl(value) {
+  return persistWebSearchUrlHistory(loadWebSearchUrlHistory().filter((item) => item !== normalizeProxyUrl(value)));
+}
+
+function clearWebSearchUrlHistory() {
+  try { localStorage.removeItem(WEB_SEARCH_URL_HISTORY_KEY); } catch { }
+}
+
+function syncUrlHistoryToggle(controller) {
+  const toggle = $(controller.toggle);
+  if (!toggle) return;
+  toggle.disabled = controller.load().length === 0;
+}
+
+function closeUrlHistoryMenu(controller) {
+  const menu = $(controller.menu);
+  const toggle = $(controller.toggle);
   if (menu) menu.hidden = true;
   if (toggle) toggle.setAttribute('aria-expanded', 'false');
 }
 
-function positionProxyHistoryMenu() {
-  const combo = $('#proxyUrlCombo');
-  const menu = $('#proxyHistoryMenu');
+function positionUrlHistoryMenu(controller) {
+  const combo = $(controller.combo);
+  const menu = $(controller.menu);
   if (!combo || !menu || menu.hidden) return;
   const rect = combo.getBoundingClientRect();
   const viewport = window.visualViewport;
@@ -11228,86 +11286,126 @@ function positionProxyHistoryMenu() {
   menu.style.bottom = opensUp ? `${Math.max(0, window.innerHeight - rect.top + 4)}px` : 'auto';
 }
 
-function renderProxyHistoryMenu() {
-  const menu = $('#proxyHistoryMenu');
-  if (!menu) return;
-  const current = normalizeProxyUrl($('#proxyUrl').value);
-  const history = loadProxyUrlHistory();
-  syncProxyHistoryToggle();
-  menu.innerHTML = history.map((url) => `<div class="proxy-history-item${url === current ? ' selected' : ''}"><button type="button" class="proxy-history-select" role="option" data-proxy-history-url="${escapeHtml(url)}" title="${escapeHtml(url)}" aria-selected="${url === current ? 'true' : 'false'}"><span class="proxy-history-url">${escapeHtml(url)}</span></button><button type="button" class="proxy-history-delete" data-proxy-history-delete="${escapeHtml(url)}" title="删除这条记录" aria-label="删除 ${escapeHtml(url)}">×</button></div>`).join('');
+function renderUrlHistoryMenu(controller) {
+  const menu = $(controller.menu);
+  const input = $(controller.input);
+  if (!menu || !input) return;
+  const current = normalizeProxyUrl(input.value);
+  const history = controller.load();
+  syncUrlHistoryToggle(controller);
+  menu.innerHTML = history.map((url) => `<div class="proxy-history-item${url === current ? ' selected' : ''}"><button type="button" class="proxy-history-select" role="option" data-url-history="${escapeHtml(url)}" title="${escapeHtml(url)}" aria-selected="${url === current ? 'true' : 'false'}"><span class="proxy-history-url">${escapeHtml(url)}</span></button><button type="button" class="proxy-history-delete" data-url-history-delete="${escapeHtml(url)}" title="删除这条记录" aria-label="删除 ${escapeHtml(url)}">×</button></div>`).join('');
 }
 
-function openProxyHistoryMenu() {
-  const history = loadProxyUrlHistory();
+function openUrlHistoryMenu(controller) {
+  const history = controller.load();
   if (!history.length) {
-    closeProxyHistoryMenu();
+    closeUrlHistoryMenu(controller);
     return;
   }
-  renderProxyHistoryMenu();
-  $('#proxyHistoryMenu').hidden = false;
-  $('#proxyHistoryToggle').setAttribute('aria-expanded', 'true');
-  positionProxyHistoryMenu();
+  renderUrlHistoryMenu(controller);
+  const menu = $(controller.menu);
+  if (menu) menu.hidden = false;
+  $(controller.toggle)?.setAttribute('aria-expanded', 'true');
+  positionUrlHistoryMenu(controller);
 }
 
-function toggleProxyHistoryMenu() {
-  if ($('#proxyHistoryMenu')?.hidden === false) closeProxyHistoryMenu();
-  else openProxyHistoryMenu();
+function toggleUrlHistoryMenu(controller) {
+  const menu = $(controller.menu);
+  if (menu && menu.hidden === false) closeUrlHistoryMenu(controller);
+  else openUrlHistoryMenu(controller);
 }
 
-function selectProxyHistoryUrl(url) {
-  const input = $('#proxyUrl');
-  if (input.value !== url) {
+function selectUrlHistoryUrl(controller, url) {
+  const input = $(controller.input);
+  if (input && input.value !== url) {
     input.value = url;
     input.dispatchEvent(new Event('input', { bubbles: true }));
   }
-  rememberProxyUrl(url);
-  syncProxyHistoryToggle();
-  closeProxyHistoryMenu();
+  controller.remember(url);
+  syncUrlHistoryToggle(controller);
+  closeUrlHistoryMenu(controller);
 }
 
-function bindProxyUrlHistory() {
-  let menu = $('#proxyHistoryMenu');
+function bindUrlHistory(controller) {
+  let menu = $(controller.menu);
   if (!menu) {
     menu = document.createElement('div');
-    menu.id = 'proxyHistoryMenu';
+    menu.id = controller.menu.replace(/^#/, '');
     menu.className = 'proxy-history-menu';
     menu.role = 'listbox';
-    menu.setAttribute('aria-label', '代理地址历史');
+    menu.setAttribute('aria-label', controller.label);
     document.body.appendChild(menu);
   } else if (menu.parentElement !== document.body) {
     document.body.appendChild(menu);
   }
   menu.hidden = true;
-  const input = $('#proxyUrl');
-  const toggle = $('#proxyHistoryToggle');
-  input.addEventListener('focus', () => { if (loadProxyUrlHistory().length) openProxyHistoryMenu(); });
-  input.addEventListener('blur', (event) => { rememberProxyUrl(input.value); syncProxyHistoryToggle(); if (event.relatedTarget?.closest?.('#proxyUrlCombo, #proxyHistoryMenu')) return; closeProxyHistoryMenu(); });
+  const input = $(controller.input);
+  const toggle = $(controller.toggle);
+  if (!input || !toggle) return;
+  input.addEventListener('focus', () => { if (controller.load().length) openUrlHistoryMenu(controller); });
+  input.addEventListener('blur', (event) => {
+    if (input.value.trim()) controller.remember(input.value);
+    syncUrlHistoryToggle(controller);
+    if (event.relatedTarget?.closest?.(`${controller.combo}, ${controller.menu}`)) return;
+    closeUrlHistoryMenu(controller);
+  });
   toggle.addEventListener('mousedown', (event) => event.preventDefault());
-  toggle.addEventListener('click', (event) => { event.stopPropagation(); toggleProxyHistoryMenu(); });
+  toggle.addEventListener('click', (event) => { event.stopPropagation(); toggleUrlHistoryMenu(controller); });
   menu.addEventListener('mousedown', (event) => event.preventDefault());
   menu.addEventListener('click', (event) => {
-    const remove = event.target.closest('[data-proxy-history-delete]');
+    const remove = event.target.closest('[data-url-history-delete]');
     if (remove) {
       event.preventDefault();
       event.stopPropagation();
-      forgetProxyUrl(remove.dataset.proxyHistoryDelete);
-      if (!loadProxyUrlHistory().length) closeProxyHistoryMenu();
-      else openProxyHistoryMenu();
+      controller.forget(remove.dataset.urlHistoryDelete);
+      if (!controller.load().length) closeUrlHistoryMenu(controller);
+      else openUrlHistoryMenu(controller);
       return;
     }
-    const select = event.target.closest('[data-proxy-history-url]');
-    if (select) selectProxyHistoryUrl(select.dataset.proxyHistoryUrl);
+    const select = event.target.closest('[data-url-history]');
+    if (select) selectUrlHistoryUrl(controller, select.dataset.urlHistory);
   });
   document.addEventListener('pointerdown', (event) => {
-    if ($('#proxyHistoryMenu').hidden) return;
-    if (event.target.closest('#proxyUrlCombo, #proxyHistoryMenu')) return;
-    closeProxyHistoryMenu();
+    const currentMenu = $(controller.menu);
+    if (!currentMenu || currentMenu.hidden) return;
+    if (event.target.closest(`${controller.combo}, ${controller.menu}`)) return;
+    closeUrlHistoryMenu(controller);
   });
-  window.addEventListener('resize', positionProxyHistoryMenu);
-  window.visualViewport?.addEventListener('resize', positionProxyHistoryMenu);
-  window.visualViewport?.addEventListener('scroll', positionProxyHistoryMenu);
-  syncProxyHistoryToggle();
+  const reposition = () => positionUrlHistoryMenu(controller);
+  window.addEventListener('resize', reposition);
+  window.visualViewport?.addEventListener('resize', reposition);
+  window.visualViewport?.addEventListener('scroll', reposition);
+  syncUrlHistoryToggle(controller);
 }
+
+const proxyHistoryController = {
+  input: '#proxyUrl',
+  combo: '#proxyUrlCombo',
+  toggle: '#proxyHistoryToggle',
+  menu: '#proxyHistoryMenu',
+  label: '代理地址历史',
+  load: loadProxyUrlHistory,
+  remember: rememberProxyUrl,
+  forget: forgetProxyUrl,
+};
+const webSearchHistoryController = {
+  input: '#webSearchModuleUrl',
+  combo: '#webSearchUrlCombo',
+  toggle: '#webSearchHistoryToggle',
+  menu: '#webSearchHistoryMenu',
+  label: '联网服务地址历史',
+  load: loadWebSearchUrlHistory,
+  remember: rememberWebSearchUrl,
+  forget: forgetWebSearchUrl,
+};
+
+function syncProxyHistoryToggle() { syncUrlHistoryToggle(proxyHistoryController); }
+function syncWebSearchHistoryToggle() { syncUrlHistoryToggle(webSearchHistoryController); }
+function closeProxyHistoryMenu() { closeUrlHistoryMenu(proxyHistoryController); }
+function closeWebSearchHistoryMenu() { closeUrlHistoryMenu(webSearchHistoryController); }
+function closeAllUrlHistoryMenus() { closeProxyHistoryMenu(); closeWebSearchHistoryMenu(); }
+function bindProxyUrlHistory() { bindUrlHistory(proxyHistoryController); }
+function bindWebSearchUrlHistory() { bindUrlHistory(webSearchHistoryController); }
 
 function routeApiRequest(endpoint, options = {}, proxyConfig = state.settings) {
   if (!proxyConfig.proxyEnabled) return { endpoint, options };
@@ -14916,10 +15014,12 @@ async function testWebSearchConnection() {
   const timeout = window.setTimeout(() => controller.abort(), 8000);
   try {
     // 联网服务独立于对话代理: 无论代理是否开启都直连服务。
-    const response = await fetch(joinProxyPath(moduleUrl, 'health'), { cache: 'no-store', signal: controller.signal });
+    const response = await fetch(joinWebSearchPath(moduleUrl, 'health'), { cache: 'no-store', signal: controller.signal });
     if (!response.ok) throw new Error(`联网服务返回 ${response.status}`);
     const payload = await response.json();
     if (!payload?.ok || payload.service !== 'orbit-web-search') throw new Error('该地址不是 Orbit 联网服务');
+    rememberWebSearchUrl(moduleUrl);
+    syncWebSearchHistoryToggle();
     setWebSearchTestStatus('success', `连接成功，搜索源 ${payload.provider || '已就绪'}`);
     showToast('联网服务连接成功');
   } catch (error) {
@@ -14952,7 +15052,7 @@ function selectSettingsTab(id, focus = false) {
   });
   $$('#settingsBackdrop [data-settings-panel]').forEach((panel) => panel.hidden = panel.dataset.settingsPanel !== id);
   $('#settingsBackdrop .settings-scroll').scrollTop = 0;
-  closeProxyHistoryMenu();
+  closeAllUrlHistoryMenus();
   if (id === 'chat' || id === 'image') ensureModels(id);
   if (focus) { button.focus(); button.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
 }
@@ -15110,7 +15210,7 @@ function closeSettings(force = false) {
   }
   settingsBaseline = null;
   $$('.model-dropdown').forEach((dropdown) => dropdown.hidden = true);
-  closeProxyHistoryMenu();
+  closeAllUrlHistoryMenus();
   $('#settingsBackdrop').hidden = true;
 }
 
@@ -15170,6 +15270,10 @@ function saveSettings() {
       saveChatDraft(state.activeConversationId, $('#messageInput').value);
   } else clearInputDrafts();
   rememberProxyUrl(proxyUrl);
+  if (webSearchModuleUrl) {
+    rememberWebSearchUrl(webSearchModuleUrl);
+    syncWebSearchHistoryToggle();
+  }
   persist();
   settingsBaseline = null;
   closeSettings(true);
@@ -15316,6 +15420,7 @@ async function clearLocalData() {
   }
   if (includeConfig) {
     clearProxyUrlHistory();
+    clearWebSearchUrlHistory();
     state.settings = cloneValue(defaultState.settings);
     state.connectionProfiles = { chat: [], image: [] };
     state.activeConnectionProfiles = { chat: '', image: '' };
@@ -16369,6 +16474,7 @@ function bindEvents() {
   $('#workspaceImportFile').addEventListener('change', (event) => { importWorkspace(event.target.files[0]); event.target.value = ''; });
   $('#proxyUrl').addEventListener('input', invalidateProxyConnection);
   bindProxyUrlHistory();
+  bindWebSearchUrlHistory();
   $('#testProxyConnection').addEventListener('click', testProxyConnection);
   $('#webSearchModuleUrl').addEventListener('input', () => setWebSearchTestStatus('', webSearchIdleStatus($('#webSearchModuleUrl').value)));
   $('#settingsChatWebSearch').addEventListener('change', () => {
@@ -16657,7 +16763,7 @@ function bindEvents() {
     }
     if (event.key !== 'Escape') return;
     if (editingConversationId) { event.preventDefault(); cancelConversationRename(); return; }
-    if ($('#proxyHistoryMenu') && !$('#proxyHistoryMenu').hidden) { event.preventDefault(); event.stopPropagation(); closeProxyHistoryMenu(); return; }
+    if (($('#proxyHistoryMenu') && !$('#proxyHistoryMenu').hidden) || ($('#webSearchHistoryMenu') && !$('#webSearchHistoryMenu').hidden)) { event.preventDefault(); event.stopPropagation(); closeAllUrlHistoryMenus(); return; }
     if ($('.custom-select-menu:not([hidden])')) { event.preventDefault(); closeCustomSelects(); return; }
     if ($('#toolbarMoreMenu') && !$('#toolbarMoreMenu').hidden) { event.preventDefault(); closeComposerToolbarMore(); return; }
     if (!$('#conversationRowMenu').hidden) { event.preventDefault(); event.stopPropagation(); closeConversationExportMenu(); return; }

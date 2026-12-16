@@ -1,4 +1,4 @@
-import { joinProxyPath } from '../utils/proxy-url'
+import { joinWebSearchPath } from '../utils/proxy-url'
 import { requestToolChat } from './image-agent.js'
 import type { AgentStep } from '../types/models'
 
@@ -117,7 +117,7 @@ async function moduleRequest(
   timeoutMessage: string,
 ) {
   const baseUrl = normalizeModuleUrl(settings?.webSearchModuleUrl || '')
-  const endpoint = joinProxyPath(baseUrl, path)
+  const endpoint = joinWebSearchPath(baseUrl, path)
   const controller = new AbortController()
   let timedOut = false
   const timer = setTimeout(() => {

@@ -413,11 +413,12 @@ const server = http.createServer(async (request, response) => {
     sendJson(request, response, 400, { error: { message: '请求地址无效' } });
     return;
   }
-  if (request.method === 'GET' && url.pathname === '/health') {
+  const pathname = url.pathname.replace(/^\/websearch(?=\/|$)/i, '') || '/';
+  if (request.method === 'GET' && pathname === '/health') {
     sendJson(request, response, 200, { ok: true, service: 'orbit-web-search', version: 1, provider });
     return;
   }
-  if (url.pathname === '/read') {
+  if (pathname === '/read') {
     if (request.method !== 'POST') {
       sendJson(request, response, 405, { error: { message: '只支持 POST' } });
       return;
@@ -435,7 +436,7 @@ const server = http.createServer(async (request, response) => {
     }
     return;
   }
-  if (url.pathname !== '/search') {
+  if (pathname !== '/search') {
     sendJson(request, response, 404, { error: { message: '未找到联网模块路由' } });
     return;
   }

@@ -49,7 +49,7 @@ cd vue-app && npm ci && npm run build
 
 前端不会替模型注入本地时间或伪造搜索结果；是否搜索、搜索什么以及是否读取网页都由模型自己决定。询问当前日期或时间时同样由模型判断并调用所选联网方式的搜索能力，未开启联网或接口不提供联网能力时不会凭空得到实时时间。
 
-联网搜索开关、联网方式与「自定义服务」地址在「设置 → 对话策略」和对话工具栏中都可配置，两边保持同步。服务地址默认留空，不预设本机地址，也不要求部署；只有选择「自定义服务」时才显示地址和测试连接。未填写有效地址时，从工具栏选择或发送会被拦下并直接打开设置页填写，不会先发出必然失败的请求。联网服务的测试连接、搜索和读取网页请求由页面直连服务，**不经过「请求代理」**；开启代理时只有对话、模型、润色和生图等 API 请求走代理，两者互不影响。需要公网/穿透访问时把服务地址填成对应的公网 URL，并在服务端设置 `ORBIT_PUBLIC_MODE=1`（Worker 版不受此限）。Node 版公网模式没有路径密钥，公开挂载时请加访问控制；Worker 版用 `SEARCH_KEY` 保护路径。
+联网搜索开关、联网方式与「自定义服务」地址在「设置 → 对话策略」和对话工具栏中都可配置，两边保持同步。服务地址默认留空，不预设本机地址，也不要求部署；只有选择「自定义服务」时才显示地址和测试连接。地址输入框和代理一样带最近使用的地址历史，可点选或删除。服务地址只需填到部署入口（如 Worker 域名或网关路径），`/websearch` 及后续接口路径由程序自动拼接，已带 `/websearch` 的地址也不会重复追加。未填写有效地址时，从工具栏选择或发送会被拦下并直接打开设置页填写，不会先发出必然失败的请求。联网服务的测试连接、搜索和读取网页请求由页面直连服务，**不经过「请求代理」**；开启代理时只有对话、模型、润色和生图等 API 请求走代理，两者互不影响。需要公网/穿透访问时把服务地址填成对应的公网 URL，并在服务端设置 `ORBIT_PUBLIC_MODE=1`（Worker 版不受此限）。Node 版公网模式没有路径密钥，公开挂载时请加访问控制；Worker 版用 `SEARCH_KEY` 保护路径。
 
 | 变量 | 默认 | 说明 |
 |---|---|---|
@@ -63,13 +63,13 @@ cd vue-app && npm ci && npm run build
 | `ORBIT_PUBLIC_MODE` | 关闭 | `1` 时允许任意页面来源跨域访问，用于穿透/公网挂载 |
 | `ORBIT_READ_ALLOW_PRIVATE` | 关闭 | 仅用于本机联调，允许读取本机/内网地址；公网部署不要开启 |
 
-路由：
+路由（同时兼容不带 `/websearch` 前缀的根路径；页面会自动在服务地址后补 `/websearch`）：
 
-- `GET /health`
-- `GET /search?q=&count=`、`POST /search`（JSON `{ "q": "...", "count": 5 }`），只返回 `{ title, url, snippet }`，结果图片字段会被丢弃。
-- `POST /read`（JSON `{ "url": "https://..." }`），读取并提取网页标题与正文，返回 `{ url, title, content, truncated, note? }`。只允许 HTTP/HTTPS，默认拒绝本机、回环、内网和保留地址（并在 DNS 解析及每次重定向时检查），限制重定向次数、超时（默认 15 秒）、响应大小（1 MB）和正文长度（约 16000 字）。
+- `GET /websearch/health`
+- `GET /websearch/search?q=&count=`、`POST /websearch/search`（JSON `{ "q": "...", "count": 5 }`），只返回 `{ title, url, snippet }`，结果图片字段会被丢弃。
+- `POST /websearch/read`（JSON `{ "url": "https://..." }`），读取并提取网页标题与正文，返回 `{ url, title, content, truncated, note? }`。只允许 HTTP/HTTPS，默认拒绝本机、回环、内网和保留地址（并在 DNS 解析及每次重定向时检查），限制重定向次数、超时（默认 15 秒）、响应大小（1 MB）和正文长度（约 16000 字）。
 
-Worker 版部署后把模块地址填为 `https://<worker 域名>/<SEARCH_KEY>`，在 Worker 环境变量/Secret 中配置 `SEARCH_KEY`，可选 `SEARCH_PROVIDER`、`SEARXNG_URL`、`TAVILY_API_KEY`、`BING_URL`；路由为 `/<SEARCH_KEY>/health`、`/<SEARCH_KEY>/search`、`/<SEARCH_KEY>/read`。`ALLOW_PRIVATE_READ=1` 同样只用于联调。
+Worker 版部署后把服务地址填为 `https://<worker 域名>/<SEARCH_KEY>`（页面会自动补 `/websearch`），在 Worker 环境变量/Secret 中配置 `SEARCH_KEY`，可选 `SEARCH_PROVIDER`、`SEARXNG_URL`、`TAVILY_API_KEY`、`BING_URL`；路由为 `/<SEARCH_KEY>/websearch/health`、`/<SEARCH_KEY>/websearch/search`、`/<SEARCH_KEY>/websearch/read`（同时兼容不带 `websearch` 的旧路径）。`ALLOW_PRIVATE_READ=1` 同样只用于联调。
 
 ## 职责边界
 

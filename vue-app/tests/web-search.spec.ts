@@ -268,7 +268,7 @@ for (const [version, url] of [
       const request = route.request()
       if (request.method() === 'OPTIONS')
         return route.fulfill({ status: 204, headers: moduleCors })
-      const path = new URL(request.url()).pathname.replace(/^\//, '')
+      const path = new URL(request.url()).pathname.replace(/^\//, '').replace(/^websearch\//, '')
       if (path === 'search') {
         if (handlers.searchAbort) return route.abort('connectionrefused')
         const body = request.postDataJSON()
@@ -312,6 +312,78 @@ for (const [version, url] of [
     })
     return calls
   }
+
+  test(version + ' 联网服务地址自动追加 /websearch 并保留历史', async ({
+    page,
+  }) => {
+    const paths: string[] = []
+    await page.route('https://search-module.test/**', (route) => {
+      const request = route.request()
+      if (request.method() === 'OPTIONS')
+        return route.fulfill({ status: 204, headers: moduleCors })
+      const path = new URL(request.url()).pathname
+      paths.push(path)
+      if (path.endsWith('/websearch/health')) {
+        return route.fulfill({
+          headers: moduleCors,
+          json: {
+            ok: true,
+            service: 'orbit-web-search',
+            version: 1,
+            provider: 'searxng',
+          },
+        })
+      }
+      return route.fulfill({ status: 404, headers: moduleCors, json: {} })
+    })
+    await open(page, url, { chatWebSearchMode: 'web_search_options' })
+    await page.locator('#topbarSettings').click()
+    await page.locator('#settings-tab-chat-policy').click()
+    await page
+      .locator('#settingsChatWebSearchMode')
+      .selectOption('module', { force: true })
+    await expect(page.locator('#webSearchHistoryToggle')).toBeDisabled()
+    await page
+      .locator('#webSearchModuleUrl')
+      .fill('https://search-module.test/private-key')
+    await page.locator('#testWebSearchModule').click()
+    await expect(page.locator('#webSearchModuleStatus')).toHaveText(
+      '连接成功，搜索源 searxng',
+    )
+    expect(paths).toEqual(['/private-key/websearch/health'])
+    await page
+      .locator('#webSearchModuleUrl')
+      .fill('https://search-module.test/private-key/websearch/')
+    await page.locator('#testWebSearchModule').click()
+    await expect(page.locator('#webSearchModuleStatus')).toHaveText(
+      '连接成功，搜索源 searxng',
+    )
+    expect(paths[paths.length - 1]).toBe('/private-key/websearch/health')
+    expect(paths.some((path) => path.includes('/websearch/websearch'))).toBe(
+      false,
+    )
+    await expect(page.locator('#webSearchHistoryToggle')).toBeEnabled()
+    await page.locator('#webSearchHistoryToggle').click()
+    const menu = page.locator('#webSearchHistoryMenu')
+    await expect(menu).toBeVisible()
+    await expect(menu.locator('.proxy-history-item')).toHaveCount(2)
+    await menu.locator('.proxy-history-select').nth(1).click()
+    await expect(page.locator('#webSearchModuleUrl')).toHaveValue(
+      'https://search-module.test/private-key',
+    )
+    await expect(page.locator('#webSearchModuleStatus')).toHaveText(
+      '尚未测试联网服务',
+    )
+    const stored = await page.evaluate(() =>
+      JSON.parse(
+        localStorage.getItem('orbit-web-search-url-history-v1') || '[]',
+      ),
+    )
+    expect(stored).toEqual([
+      'https://search-module.test/private-key',
+      'https://search-module.test/private-key/websearch',
+    ])
+  })
 
   const toolCallResponse = (
     calls: { id: string; name: string; arguments: Record<string, unknown> }[],
@@ -589,7 +661,7 @@ for (const [version, url] of [
           const request = route.request()
           if (request.method() === 'OPTIONS')
             return route.fulfill({ status: 204, headers: moduleCors })
-          const path = new URL(request.url()).pathname.replace(/^\//, '')
+          const path = new URL(request.url()).pathname.replace(/^\//, '').replace(/^websearch\//, '')
           if (path === 'search') {
             searchStarted()
             await searchGate

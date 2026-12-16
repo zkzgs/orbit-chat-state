@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { createUrlHistoryStore } from './url-history'
 
 export const PROXY_URL_HISTORY_KEY = 'orbit-proxy-url-history-v1'
 export const PROXY_URL_HISTORY_LIMIT = 10
@@ -8,17 +8,13 @@ export const DEFAULT_PROXY_URL_HISTORY = [
   'https://orbit-proxy.zkzgs.workers.dev',
 ]
 
-export const proxyUrlHistory = ref<string[]>([])
+const store = createUrlHistoryStore(
+  PROXY_URL_HISTORY_KEY,
+  DEFAULT_PROXY_URL_HISTORY,
+  PROXY_URL_HISTORY_LIMIT,
+)
 
-function normalize(value: string) {
-  return String(value || '')
-    .trim()
-    .replace(/\/+$/, '')
-}
-
-function defaultHistory() {
-  return DEFAULT_PROXY_URL_HISTORY.map(normalize)
-}
+export const proxyUrlHistory = store.history
 
 function forgetLegacyDismissedKey() {
   try {
@@ -28,66 +24,23 @@ function forgetLegacyDismissedKey() {
   }
 }
 
-function readHistory(): string[] {
-  forgetLegacyDismissedKey()
-  try {
-    const raw = localStorage.getItem(PROXY_URL_HISTORY_KEY)
-    if (raw == null) return defaultHistory()
-    const parsed = JSON.parse(raw)
-    if (!Array.isArray(parsed)) return defaultHistory()
-    const seen = new Set<string>()
-    const history: string[] = []
-    for (const item of parsed) {
-      const url = normalize(String(item || ''))
-      if (!url || seen.has(url)) continue
-      seen.add(url)
-      history.push(url)
-      if (history.length >= PROXY_URL_HISTORY_LIMIT) break
-    }
-    return history
-  } catch {
-    return defaultHistory()
-  }
-}
-
-function persist(history: string[]) {
-  const next = history.slice(0, PROXY_URL_HISTORY_LIMIT)
-  proxyUrlHistory.value = next
-  try {
-    localStorage.setItem(PROXY_URL_HISTORY_KEY, JSON.stringify(next))
-  } catch {
-    /* 浏览器禁止本地存储时仍更新当前页面中的列表 */
-  }
-  return next
-}
-
 export function loadProxyUrlHistory(): string[] {
-  const history = readHistory()
-  proxyUrlHistory.value = history
-  return history
+  forgetLegacyDismissedKey()
+  return store.load()
 }
 
 export function rememberProxyUrl(value: string): string[] {
-  const url = normalize(value)
-  const history = proxyUrlHistory.value.filter((item) => item !== url)
-  if (url) history.unshift(url)
-  return persist(history)
+  forgetLegacyDismissedKey()
+  return store.remember(value)
 }
 
 export function forgetProxyUrl(value: string): string[] {
-  return persist(
-    proxyUrlHistory.value.filter((item) => item !== normalize(value)),
-  )
+  return store.forget(value)
 }
 
 export function clearProxyUrlHistory() {
-  try {
-    localStorage.removeItem(PROXY_URL_HISTORY_KEY)
-    localStorage.removeItem(LEGACY_PRESET_DISMISSED_KEY)
-  } catch {
-    /* ignore */
-  }
-  proxyUrlHistory.value = defaultHistory()
+  forgetLegacyDismissedKey()
+  store.reset()
 }
 
 loadProxyUrlHistory()

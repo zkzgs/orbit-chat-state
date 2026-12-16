@@ -4,12 +4,13 @@ import { useWorkspaceStore } from './workspace'
 import { useInterfaceStore } from './interface'
 import { apiFetch, buildModelsEndpoint, normalizeProxyUrl } from '../api/client'
 import { readApiJson } from '../api/request-error.js'
-import { joinProxyPath } from '../utils/proxy-url'
+import { joinProxyPath, joinWebSearchPath } from '../utils/proxy-url'
 import type { ApiKind, ConnectionProfile } from '../types/models'
 import { cloneData } from '../utils/clone'
 import { createId } from '../utils/id'
 import { errorMessage } from '../utils/format'
 import { rememberProxyUrl } from '../storage/proxy-url-history'
+import { rememberWebSearchUrl } from '../storage/web-search-url-history'
 import { listGeminiModels } from '../api/native-media.js'
 import { applyTheme } from '../utils/theme'
 
@@ -135,6 +136,7 @@ export const useSettingsStore = defineStore('settings-form', () => {
       draft[`${kind}FetchedModels`] = [...workspace.modelCatalog[kind]]
     Object.assign(workspace.state.settings, cloneData(draft))
     rememberProxyUrl(draft.proxyUrl)
+    if (draft.webSearchModuleUrl) rememberWebSearchUrl(draft.webSearchModuleUrl)
     close(true)
     ui.notify('设置已保存')
   }
@@ -225,7 +227,7 @@ export const useSettingsStore = defineStore('settings-form', () => {
     webSearchStatusKind.value = ''
     try {
       // 联网服务独立于对话代理: 无论代理是否开启都直连服务。
-      const response = await fetch(joinProxyPath(raw, 'health'), {
+      const response = await fetch(joinWebSearchPath(raw, 'health'), {
         signal: AbortSignal.timeout(8000),
         cache: 'no-store',
       })
@@ -237,6 +239,7 @@ export const useSettingsStore = defineStore('settings-form', () => {
       }
       if (!payload.ok || payload.service !== 'orbit-web-search')
         throw new Error('该地址不是 Orbit 联网服务')
+      rememberWebSearchUrl(raw)
       webSearchStatus.value = `连接成功，搜索源 ${payload.provider || '已就绪'}`
       webSearchStatusKind.value = 'success'
       ui.notify('联网服务连接成功')

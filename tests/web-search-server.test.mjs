@@ -76,6 +76,9 @@ test('health reports service and provider', async (t) => {
   const result = await call(port, '/health');
   assert.equal(result.status, 200);
   assert.deepEqual(result.payload, { ok: true, service: 'orbit-web-search', version: 1, provider: 'bing' });
+  const prefixed = await call(port, '/websearch/health');
+  assert.equal(prefixed.status, 200);
+  assert.deepEqual(prefixed.payload, result.payload);
 });
 
 test('searxng results are normalized, sanitized, limited and deduplicated', async (t) => {
@@ -120,6 +123,15 @@ test('searxng results are normalized, sanitized, limited and deduplicated', asyn
   assert.equal(get.status, 200);
   assert.equal(get.payload.results.length, 1);
   assert.equal(get.payload.results[0].url, 'https://a.test/1');
+
+  const prefixed = await call(port, '/websearch/search', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ q: '前缀路径', count: 1 }),
+  });
+  assert.equal(prefixed.status, 200);
+  assert.equal(prefixed.payload.query, '前缀路径');
+  assert.equal(prefixed.payload.results.length, 1);
 });
 
 test('bing rss provider parses items without external network', async (t) => {
@@ -235,13 +247,17 @@ test('cloudflare worker exposes keyed health/search routes and cors', async (t) 
   assert.equal(wrong.status, 404);
   const health = await worker.fetch(new Request('https://worker.test/secret-key/health'), env);
   assert.equal(health.status, 200);
-  assert.deepEqual(await health.json(), {
+  const healthPayload = {
     ok: true,
     service: 'orbit-web-search',
     version: 1,
     runtime: 'cloudflare-worker',
     provider: 'bing',
-  });
+  };
+  assert.deepEqual(await health.json(), healthPayload);
+  const prefixedHealth = await worker.fetch(new Request('https://worker.test/secret-key/websearch/health'), env);
+  assert.equal(prefixedHealth.status, 200);
+  assert.deepEqual(await prefixedHealth.json(), healthPayload);
 
   const preflight = await worker.fetch(new Request('https://worker.test/secret-key/search', {
     method: 'OPTIONS',
@@ -262,6 +278,14 @@ test('cloudflare worker exposes keyed health/search routes and cors', async (t) 
     provider: 'bing',
     results: [{ title: 'Worker 结果', url: 'https://worker.test/1', snippet: '摘要' }],
   });
+
+  const prefixedSearch = await worker.fetch(new Request('https://worker.test/secret-key/websearch/search', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', origin: 'https://orbit.example' },
+    body: JSON.stringify({ q: '测试', count: 1 }),
+  }), env);
+  assert.equal(prefixedSearch.status, 200);
+  assert.equal((await prefixedSearch.json()).results[0].title, 'Worker 结果');
 
   const invalid = await worker.fetch(new Request('https://worker.test/secret-key/search', {
     method: 'POST',
