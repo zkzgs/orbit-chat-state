@@ -15,6 +15,7 @@ export const useInterfaceStore = defineStore('interface', () => {
     else sidebarCollapsed.value = !sidebarCollapsed.value
   }
   const settingsOpen = ref(false)
+  const settingsTab = ref('chat')
   const sizeOpen = ref(false)
   const agentImageSettingsOpen = ref(false)
   const polishOpen = ref(false)
@@ -118,6 +119,7 @@ export const useInterfaceStore = defineStore('interface', () => {
     sidebarCollapsed,
     toggleSidebar,
     settingsOpen,
+    settingsTab,
     sizeOpen,
     agentImageSettingsOpen,
     polishOpen,

@@ -786,7 +786,7 @@ for (const [version, url] of [
     const toolResult = bodies[1].messages.find(
       (message: any) => message.tool_call_id === 'call_down_1',
     )
-    expect(toolResult.content).toContain('无法连接联网模块')
+    expect(toolResult.content).toContain('无法连接联网服务')
   })
 
   test(version + ' 外部模块空结果提示模型不要编造', async ({ page }) => {
@@ -913,7 +913,7 @@ for (const [version, url] of [
     ).toHaveText(['直连搜索结果'])
   })
 
-  test(version + ' 设置页在对话策略中配置联网模块并直连测试连接', async ({
+  test(version + ' 设置页与工具栏同步配置联网搜索并直连测试连接', async ({
     page,
   }) => {
     const proxyUrl = 'https://proxy.test/private-path'
@@ -943,29 +943,38 @@ for (const [version, url] of [
     await page.locator('#topbarSettings').click()
     await expect(page.locator('#settings-tab-search')).toHaveCount(0)
     await page.locator('#settings-tab-chat-policy').click()
+    await expect(page.locator('#settingsChatWebSearch')).toBeChecked()
+    await expect(page.locator('#settingsChatWebSearchMode')).toHaveValue(
+      'web_search_options',
+    )
     await expect(page.locator('#webSearchModuleField')).toBeHidden()
-    await expect(page.locator('#webSearchModuleHelp')).toBeHidden()
+    await expect(page.locator('#webSearchModuleHelp')).toHaveCount(0)
     const modalText = await page.locator('#settingsBackdrop').innerText()
     expect(modalText).not.toContain('node web-search-server.js')
-    expect(modalText).not.toContain('上游模型不需要支持联网参数')
-    await page.locator('#closeSettings').click()
-    await page.locator('#chatWebSearchMode').selectOption('module', {
-      force: true,
-    })
-    await page.locator('#topbarSettings').click()
-    await page.locator('#settings-tab-chat-policy').click()
+    expect(modalText).not.toContain('start-search.bat')
+    expect(modalText).not.toContain('http://127.0.0.1:8788')
+    await page
+      .locator('#settingsChatWebSearchMode')
+      .selectOption('module', { force: true })
     await expect(page.locator('#webSearchModuleField')).toBeVisible()
-    const help = page.locator('#webSearchModuleHelp')
-    await expect(help).toBeVisible()
-    await expect(help).toHaveText(
-      '在对话工具栏的「联网方式」选择「外部模块」后生效。',
+    await expect(page.locator('#webSearchModuleUrl')).toHaveValue('')
+    await expect(page.locator('#webSearchModuleUrl')).toHaveAttribute(
+      'placeholder',
+      'https://…',
     )
-    await expect(help).not.toContainText('start-search.bat')
+    await expect(page.locator('#webSearchModuleStatus')).toHaveText(
+      '尚未配置联网服务地址',
+    )
+    await page.locator('#saveSettings').click()
+    await expect(page.locator('#settingsBackdrop')).toBeVisible()
+    await expect(page.locator('.toast-message')).toContainText(
+      '请先填写联网服务地址',
+    )
     await page
       .locator('#webSearchModuleUrl')
       .fill('https://search-module.test/')
     await expect(page.locator('#webSearchModuleStatus')).toHaveText(
-      '尚未测试联网模块',
+      '尚未测试联网服务',
     )
     const proxyBeforeTest = proxyRequests.length
     await page.locator('#testWebSearchModule').click()
@@ -981,16 +990,89 @@ for (const [version, url] of [
       ),
     ).toBe(false)
     await page.locator('#saveSettings').click()
+    await expect(page.locator('#settingsBackdrop')).toBeHidden()
+    await expect(page.locator('#chatWebSearchMode')).toHaveValue('module')
     await page.reload()
     await page.locator('[data-view="chat"]').click()
+    await expect(page.locator('#chatWebSearchMode')).toHaveValue('module')
     await page.locator('#topbarSettings').click()
     await page.locator('#settings-tab-chat-policy').click()
+    await expect(page.locator('#settingsChatWebSearchMode')).toHaveValue(
+      'module',
+    )
     await expect(page.locator('#webSearchModuleUrl')).toHaveValue(
       'https://search-module.test',
     )
     await expect(page.locator('#webSearchModuleStatus')).toHaveText(
-      '尚未测试联网模块',
+      '尚未测试联网服务',
     )
+  })
+
+  test(version + ' 未配置服务地址时从工具栏选择或发送都会先打开设置', async ({
+    page,
+  }) => {
+    let chatRequests = 0
+    await page.route(api + '/chat/completions', (route) => {
+      chatRequests++
+      return route.fulfill({ json: textResponse('不应该发出请求') })
+    })
+    await open(page, url, {
+      chatWebSearchMode: 'web_search_options',
+    })
+    await page.locator('#chatWebSearchMode').selectOption('module', {
+      force: true,
+    })
+    await expect(page.locator('#settingsBackdrop')).toBeVisible()
+    await expect(page.locator('#settings-tab-chat-policy')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    await expect(page.locator('#webSearchModuleField')).toBeVisible()
+    await expect(page.locator('.toast-message')).toContainText(
+      '尚未配置联网服务地址',
+    )
+    await page.locator('#cancelSettings').click()
+    await expect(page.locator('#settingsBackdrop')).toBeHidden()
+    await page.locator('#messageInput').fill('查一下')
+    await page.locator('#sendButton').click()
+    await expect(page.locator('#settingsBackdrop')).toBeVisible()
+    await expect(page.locator('#settings-tab-chat-policy')).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    await expect(page.locator('#messageInput')).toHaveValue('查一下')
+    expect(chatRequests).toBe(0)
+  })
+
+  test(version + ' 关闭联网后允许空地址保存且发送不再拦截', async ({
+    page,
+  }) => {
+    const bodies: any[] = []
+    await page.route(api + '/chat/completions', (route) => {
+      bodies.push(route.request().postDataJSON())
+      return route.fulfill({ json: textResponse('好的') })
+    })
+    await open(page, url, {
+      chatWebSearch: false,
+      chatWebSearchMode: 'module',
+      webSearchModuleUrl: '',
+    })
+    await page.locator('#topbarSettings').click()
+    await page.locator('#settings-tab-chat-policy').click()
+    await expect(page.locator('#settingsChatWebSearch')).not.toBeChecked()
+    await expect(page.locator('#webSearchModuleField')).toBeVisible()
+    await page.locator('#saveSettings').click()
+    await expect(page.locator('#settingsBackdrop')).toBeHidden()
+    const stored = await page.evaluate(
+      () =>
+        JSON.parse(localStorage.getItem('orbit-chat-state-v1') || '{}')
+          .settings,
+    )
+    expect(stored.chatWebSearch).toBe(false)
+    expect(stored.webSearchModuleUrl).toBe('')
+    await send(page, '你好')
+    await expect.poll(() => bodies.length).toBe(1)
+    expect(bodies[0].web_search_options).toBeUndefined()
   })
 
   test(version + ' 对话请求不注入本地时间与 latest_reminder', async ({

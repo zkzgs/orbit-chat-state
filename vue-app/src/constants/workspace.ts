@@ -4,6 +4,12 @@ export const STORAGE_KEY = 'orbit-chat-state-v1'
 export const FAVORITE_STORAGE_KEY = 'orbit-image-favorite-folders-v1'
 export const IMAGE_DB_NAME = 'orbit-chat-images-v1'
 export const IMAGE_STORE_NAME = 'generations'
+export const WEB_SEARCH_MODE_OPTIONS = [
+  { value: 'web_search_options', label: '参数' },
+  { value: 'web_search', label: '工具' },
+  { value: 'deepseek', label: 'DeepSeek' },
+  { value: 'module', label: '自定义服务' },
+]
 export const RATIOS = [
   '1:1',
   '3:2',
@@ -71,7 +77,7 @@ export function createDefaultSettings(): Settings {
     reasoningEffort: 'auto',
     chatWebSearch: false,
     chatWebSearchMode: 'web_search_options',
-    webSearchModuleUrl: 'http://127.0.0.1:8788',
+    webSearchModuleUrl: '',
     chatApiFormat: 'chat',
     chatStream: true,
     imagePolishInstruction:

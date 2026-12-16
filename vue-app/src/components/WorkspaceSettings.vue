@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useEventListener } from '../composables/useEventListener'
 import { useSettingsStore } from '../stores/settings'
 import ModelListSettings from './ModelListSettings.vue'
@@ -15,6 +15,7 @@ import {
 import CustomSelect from './CustomSelect.vue'
 import ModelInput from './ModelInput.vue'
 import { exportRequestErrors } from '../api/request-error.js'
+import { WEB_SEARCH_MODE_OPTIONS } from '../constants/workspace'
 const workspace = useWorkspaceStore()
 const ui = useInterfaceStore()
 const settings = useSettingsStore()
@@ -32,7 +33,12 @@ const settingsTabs = [
   { id: 'display', label: '外观与隐私' },
   { id: 'data', label: '数据管理' },
 ] as const
-const activeTab = ref<string>('chat')
+const activeTab = computed({
+  get: () => ui.settingsTab,
+  set: (id: string) => {
+    ui.settingsTab = id
+  },
+})
 const settingsPane = ref<HTMLElement | null>(null)
 const narrow = ref(window.innerWidth <= 780)
 useEventListener(window, 'resize', () => {
@@ -706,21 +712,40 @@ function onTabKey(event: KeyboardEvent) {
               <span class="section-number">04</span>
               <div><strong>对话策略</strong></div>
             </div>
+            <label class="toggle-row" id="settingsWebSearchRow">
+              <span
+                ><strong>联网搜索</strong
+                ><small>开启后允许模型联网搜索</small></span
+              >
+              <input
+                id="settingsChatWebSearch"
+                type="checkbox"
+                v-model="settings.draft.chatWebSearch"
+              /><span class="toggle-ui"></span>
+            </label>
+            <label class="field-label"
+              >联网方式
+              <CustomSelect
+                id="settingsChatWebSearchMode"
+                v-model="settings.draft.chatWebSearchMode"
+                aria-label="联网方式"
+                :disabled="!settings.draft.chatWebSearch"
+                :options="WEB_SEARCH_MODE_OPTIONS"
+                @change="settings.resetWebSearchStatus()"
+              />
+            </label>
             <div
               class="field-label"
               v-show="settings.draft.chatWebSearchMode === 'module'"
               id="webSearchModuleField"
             >
-              <p class="field-help" id="webSearchModuleHelp">
-                在对话工具栏的「联网方式」选择「外部模块」后生效。
-              </p>
-              <label for="webSearchModuleUrl">联网模块地址</label>
+              <label for="webSearchModuleUrl">联网服务地址</label>
               <div class="proxy-address-row">
                 <input
                   :value="settings.draft.webSearchModuleUrl"
                   id="webSearchModuleUrl"
                   type="url"
-                  placeholder="http://127.0.0.1:8788"
+                  placeholder="https://…"
                   autocomplete="off"
                   spellcheck="false"
                   @input="onWebSearchModuleUrlInput"

@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, markRaw, nextTick, reactive, ref, watch } from 'vue'
 import { useWorkspaceStore } from './workspace'
 import { useInterfaceStore } from './interface'
+import { useSettingsStore } from './settings'
 import {
   requestChat,
   type ChatRequestMessage,
@@ -37,6 +38,7 @@ import {
   isExternalWebSearch,
   mergeWebSearchSources,
   runWebSearchChat,
+  validateWebSearchModuleUrl,
 } from '../api/web-search'
 
 function estimateOutputTokens(text: string) {
@@ -746,6 +748,17 @@ export const useChatStore = defineStore('chat', () => {
     if (mentionReferences.some((image) => !image)) {
       ui.notify('引用了不存在的图片, 请先修改 @图x', 'error')
       return
+    }
+    if (isExternalWebSearch(workspace.state.settings)) {
+      try {
+        validateWebSearchModuleUrl(
+          String(workspace.state.settings.webSearchModuleUrl || ''),
+        )
+      } catch (error) {
+        ui.notify(errorMessage(error), 'error')
+        useSettingsStore().open('chat-policy')
+        return
+      }
     }
     conversation.chatContext = snapshotChatContext()
     const settings = cloneData(workspace.state.settings)

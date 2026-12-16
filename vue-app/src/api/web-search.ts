@@ -32,15 +32,15 @@ function normalizeModuleUrl(value: string) {
     .trim()
     .replace(/\/+$/, '')
   if (!raw)
-    throw new Error('尚未配置联网模块地址，请在设置 → 对话策略中填写')
+    throw new Error('尚未配置联网服务地址，请在设置 → 对话策略中填写')
   let parsed: URL
   try {
     parsed = new URL(raw)
   } catch {
-    throw new Error('联网模块地址无效，请在设置 → 对话策略中检查')
+    throw new Error('联网服务地址无效，请在设置 → 对话策略中检查')
   }
   if (!['http:', 'https:'].includes(parsed.protocol))
-    throw new Error('联网模块地址只支持 HTTP 或 HTTPS')
+    throw new Error('联网服务地址只支持 HTTP 或 HTTPS')
   return raw
 }
 
@@ -138,10 +138,10 @@ async function moduleRequest(
     } catch (error) {
       if (signal?.aborted) throw error
       if (timedOut) throw new Error(timeoutMessage)
-      throw new Error('无法连接联网模块，请检查地址或服务是否已启动')
+      throw new Error('无法连接联网服务，请检查地址或服务是否已启动')
     }
     if (!response.ok) {
-      let message = `联网模块返回 HTTP ${response.status}`
+      let message = `联网服务返回 HTTP ${response.status}`
       try {
         const payload = (await response.json()) as {
           error?: { message?: string }
@@ -155,7 +155,7 @@ async function moduleRequest(
     try {
       return await response.json()
     } catch {
-      throw new Error('联网模块返回格式不正确')
+      throw new Error('联网服务返回格式不正确')
     }
   } finally {
     clearTimeout(timer)
@@ -185,7 +185,7 @@ export async function fetchWebSearchResults(
     },
     signal,
     SEARCH_TIMEOUT_MS,
-    '联网搜索超时，请检查联网模块',
+    '联网搜索超时，请检查联网服务',
   )
   return sanitizeResults(payload, count)
 }
@@ -209,7 +209,7 @@ export async function fetchWebPage(
     },
     signal,
     READ_TIMEOUT_MS,
-    '读取网页超时，请检查联网模块',
+    '读取网页超时，请检查联网服务',
   )
   return sanitizePage(payload, target)
 }
@@ -224,10 +224,10 @@ export async function checkWebSearchModule(
     { method: 'GET', cache: 'no-store' },
     signal,
     8000,
-    '连接联网模块超时',
+    '连接联网服务超时',
   )) as { ok?: boolean; service?: string; provider?: string }
   if (!payload?.ok || payload.service !== 'orbit-web-search')
-    throw new Error('该地址不是 Orbit 联网模块')
+    throw new Error('该地址不是 Orbit 联网服务')
   return payload
 }
 

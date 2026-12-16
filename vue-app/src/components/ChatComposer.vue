@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import PromptEditor from './PromptEditor.vue'
 import { chatFileAccept } from '../api/chat-files.js'
-import { onMounted, onUnmounted, ref, watch } from 'vue'
+import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useChatStore } from '../stores/chat'
 import { useSettingsStore } from '../stores/settings'
 import { inputFiles, pastedImages } from '../utils/events'
@@ -10,17 +10,33 @@ import { useInterfaceStore } from '../stores/interface'
 import CustomSelect from './CustomSelect.vue'
 import ModelInput from './ModelInput.vue'
 import AgentImageSettings from './AgentImageSettings.vue'
+import { WEB_SEARCH_MODE_OPTIONS } from '../constants/workspace'
+import { validateWebSearchModuleUrl } from '../api/web-search'
 const workspace = useWorkspaceStore()
 const ui = useInterfaceStore()
 const chat = useChatStore()
 const settings = useSettingsStore()
 const dropping = ref(false)
-const webSearchModes = [
-  { value: 'web_search_options', label: '参数' },
-  { value: 'web_search', label: '工具' },
-  { value: 'deepseek', label: 'DeepSeek' },
-  { value: 'module', label: '外部模块' },
-]
+function ensureWebSearchServiceReady() {
+  const current = workspace.state.settings
+  if (!current.chatWebSearch || current.chatWebSearchMode !== 'module')
+    return true
+  try {
+    validateWebSearchModuleUrl(String(current.webSearchModuleUrl || ''))
+    return true
+  } catch (error) {
+    ui.notify(error instanceof Error ? error.message : String(error), 'error')
+    settings.open('chat-policy')
+    return false
+  }
+}
+function onWebSearchModeChange() {
+  ensureWebSearchServiceReady()
+}
+function onWebSearchEnabledChange(event: Event) {
+  if ((event.target as HTMLInputElement).checked)
+    void nextTick(ensureWebSearchServiceReady)
+}
 let dragDepth = 0
 function keydown(event: KeyboardEvent) {
   if (event.defaultPrevented) return
@@ -185,6 +201,7 @@ onUnmounted(() => {
             v-model="workspace.state.settings.chatWebSearch"
             type="checkbox"
             id="chatWebSearch"
+            @change="onWebSearchEnabledChange"
           /><span>联网搜索</span></label
         >
         <label
@@ -195,7 +212,8 @@ onUnmounted(() => {
             id="chatWebSearchMode"
             aria-label="联网方式"
             :disabled="!workspace.state.settings.chatWebSearch"
-            :options="webSearchModes"
+            :options="WEB_SEARCH_MODE_OPTIONS"
+            @change="onWebSearchModeChange"
         /></label>
         <label
           class="search-toggle"
@@ -291,6 +309,7 @@ onUnmounted(() => {
               ><input
                 v-model="workspace.state.settings.chatWebSearch"
                 type="checkbox"
+                @change="onWebSearchEnabledChange"
               /><span>联网搜索</span></label
             >
             <label
@@ -301,7 +320,8 @@ onUnmounted(() => {
                 id="chatWebSearchModeMenu"
                 aria-label="联网方式"
                 :disabled="!workspace.state.settings.chatWebSearch"
-                :options="webSearchModes"
+                :options="WEB_SEARCH_MODE_OPTIONS"
+                @change="onWebSearchModeChange"
             /></label>
             <label
               class="search-toggle"

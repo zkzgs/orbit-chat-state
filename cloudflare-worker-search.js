@@ -1,5 +1,5 @@
 // Orbit Web Search - Cloudflare Worker 版本 (独立文件, 不影响 web-search-server.js)
-// 部署后前端「联网模块地址」填: https://<你的worker>.workers.dev/<SEARCH_KEY>
+// 部署后前端「联网服务地址」填: https://<你的worker>.workers.dev/<SEARCH_KEY>
 // 请求路径: /<SEARCH_KEY>/health、/<SEARCH_KEY>/search (POST JSON {q,count} 或 GET ?q=)
 // 以及 /<SEARCH_KEY>/read (POST JSON {url}) 读取网页正文
 // 密钥通过 Worker Secret 环境变量 SEARCH_KEY 配置, 不写死在代码里

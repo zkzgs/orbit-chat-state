@@ -2698,7 +2698,7 @@ body .topbar {background:var(--paper);padding:0 clamp(18px,3vw,54px);gap:22px;he
             <button class="context-option active" data-context="client" title="每次请求都带上本会话的历史消息">客户端拼接</button>
             <button class="context-option" data-context="single" title="每次只发送当前问题和系统提示词">单轮请求</button>
             <label class="search-toggle" title="开启后允许模型联网搜索"><input type="checkbox" id="chatWebSearch"><span>联网搜索</span></label>
-            <label class="quick-setting search-mode-setting" title="选择联网方式"><select id="chatWebSearchMode" aria-label="联网方式"><option value="web_search_options">参数</option><option value="web_search">工具</option><option value="deepseek">DeepSeek</option><option value="module">外部模块</option></select></label>
+            <label class="quick-setting search-mode-setting" title="选择联网方式"><select id="chatWebSearchMode" aria-label="联网方式"><option value="web_search_options">参数</option><option value="web_search">工具</option><option value="deepseek">DeepSeek</option><option value="module">自定义服务</option></select></label>
             <label class="search-toggle" title="开启后边生成边显示回复；关闭则等完整回复后一次显示"><input type="checkbox" id="chatStream"><span>流式输出</span></label>
           </div>
           <div class="chat-quick-settings" aria-label="当前对话模型设置">
@@ -2872,7 +2872,9 @@ body .topbar {background:var(--paper);padding:0 clamp(18px,3vw,54px);gap:22px;he
         </div>
         <div class="settings-section compact-section" id="settings-panel-chat-policy" role="tabpanel" aria-labelledby="settings-tab-chat-policy" data-settings-panel="chat-policy" tabindex="0" hidden>
           <div class="section-title"><span class="section-number">04</span><div><strong>对话策略</strong></div></div>
-          <div class="field-label" id="webSearchModuleField" hidden><p class="field-help" id="webSearchModuleHelp">在对话工具栏的「联网方式」选择「外部模块」后生效。</p><label for="webSearchModuleUrl">联网模块地址</label><div class="proxy-address-row"><input id="webSearchModuleUrl" type="url" placeholder="http://127.0.0.1:8788" autocomplete="off" spellcheck="false"><button class="secondary-button" id="testWebSearchModule" type="button">测试连接</button></div><small class="proxy-test-status" id="webSearchModuleStatus">尚未测试联网模块</small></div>
+          <label class="toggle-row"><span><strong>联网搜索</strong><small>开启后允许模型联网搜索</small></span><input id="settingsChatWebSearch" type="checkbox"><span class="toggle-ui"></span></label>
+          <label class="field-label">联网方式<select id="settingsChatWebSearchMode" aria-label="联网方式"><option value="web_search_options">参数</option><option value="web_search">工具</option><option value="deepseek">DeepSeek</option><option value="module">自定义服务</option></select></label>
+          <div class="field-label" id="webSearchModuleField" hidden><label for="webSearchModuleUrl">联网服务地址</label><div class="proxy-address-row"><input id="webSearchModuleUrl" type="url" placeholder="https://…" autocomplete="off" spellcheck="false"><button class="secondary-button" id="testWebSearchModule" type="button">测试连接</button></div><small class="proxy-test-status" id="webSearchModuleStatus">尚未配置联网服务地址</small></div>
           <label class="field-label">对话排序方式<select id="conversationSort"><option value="updated">更新时间</option><option value="created">创建时间</option></select></label>
           <label class="field-label">历史图片<select id="chatHistoryImages"><option value="id">仅保留图片 ID</option><option value="all">每轮携带历史图片</option></select></label>
           <label class="toggle-row"><span><strong>缓存对话模型发送的图片</strong><small>将模型回复中的外链图片保存到本机，避免链接失效或每次加载内容变化；站内生成的图片不受影响</small></span><input id="cacheChatImages" type="checkbox"><span class="toggle-ui"></span></label>
@@ -3253,7 +3255,7 @@ const defaultState = {
     reasoningEffort: 'auto',
     chatWebSearch: false,
     chatWebSearchMode: 'web_search_options',
-    webSearchModuleUrl: 'http://127.0.0.1:8788',
+    webSearchModuleUrl: '',
     chatApiFormat: 'chat',
     chatStream: true,
     imagePolishInstruction: '保留原始创作意图，补充主体、构图、光影、材质和画面质量细节。只输出可直接用于生图的完整提示词。',
@@ -5960,10 +5962,10 @@ function isExternalWebSearch(settings) {
 
 function normalizeWebSearchModuleUrl(value) {
   const raw = String(value || '').trim().replace(/\/+$/, '');
-  if (!raw) throw new Error('尚未配置联网模块地址，请在设置 → 对话策略中填写');
+  if (!raw) throw new Error('尚未配置联网服务地址，请在设置 → 对话策略中填写');
   let parsed;
-  try { parsed = new URL(raw); } catch { throw new Error('联网模块地址无效，请在设置 → 对话策略中检查'); }
-  if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('联网模块地址只支持 HTTP 或 HTTPS');
+  try { parsed = new URL(raw); } catch { throw new Error('联网服务地址无效，请在设置 → 对话策略中检查'); }
+  if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('联网服务地址只支持 HTTP 或 HTTPS');
   return raw;
 }
 
@@ -6017,17 +6019,17 @@ async function webSearchModuleRequest(settings, path, init, signal, timeoutMs, t
     } catch (error) {
       if (signal?.aborted) throw error;
       if (timedOut) throw new Error(timeoutMessage);
-      throw new Error('无法连接联网模块，请检查地址或服务是否已启动');
+      throw new Error('无法连接联网服务，请检查地址或服务是否已启动');
     }
     if (!response.ok) {
-      let message = `联网模块返回 HTTP ${response.status}`;
+      let message = `联网服务返回 HTTP ${response.status}`;
       try {
         const payload = await response.json();
         if (payload?.error?.message) message = String(payload.error.message);
       } catch { }
       throw new Error(`联网搜索失败: ${message}`);
     }
-    try { return await response.json(); } catch { throw new Error('联网模块返回格式不正确'); }
+    try { return await response.json(); } catch { throw new Error('联网服务返回格式不正确'); }
   } finally {
     window.clearTimeout(timer);
     signal?.removeEventListener('abort', abort);
@@ -6042,7 +6044,7 @@ async function fetchWebSearchResults(settings, query, signal, limit = WEB_SEARCH
     { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: query, count }) },
     signal,
     WEB_SEARCH_TIMEOUT_MS,
-    '联网搜索超时，请检查联网模块',
+    '联网搜索超时，请检查联网服务',
   );
   return sanitizeWebSearchResults(payload, count);
 }
@@ -6056,7 +6058,7 @@ async function fetchWebPage(settings, url, signal) {
     { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: target }) },
     signal,
     WEB_SEARCH_READ_TIMEOUT_MS,
-    '读取网页超时，请检查联网模块',
+    '读取网页超时，请检查联网服务',
   );
   return sanitizeWebPage(payload, target);
 }
@@ -11635,6 +11637,16 @@ async function sendMessage() {
     input.focus();
     return;
   }
+  if (isExternalWebSearch(state.settings)) {
+    try {
+      normalizeWebSearchModuleUrl(state.settings.webSearchModuleUrl);
+    } catch (error) {
+      showErrorToast(error?.message || '请先填写联网服务地址');
+      openSettings('chat-policy');
+      input.focus();
+      return;
+    }
+  }
   conversation.chatContext = snapshotChatContext();
   const run = { id: conversationId, controller: new AbortController(), stopped: false, messageId: null, timer: 0, activity: null, settings: structuredClone(state.settings), config: structuredClone(getImageConfig()), contextMode: state.contextMode };
   chatRuns.set(conversationId, run);
@@ -14875,38 +14887,48 @@ function setWebSearchTestStatus(status, message) {
   output.textContent = message;
 }
 
+function webSearchIdleStatus(value) {
+  return normalizeProxyUrl(value) ? '尚未测试联网服务' : '尚未配置联网服务地址';
+}
+
 async function testWebSearchConnection() {
   const button = $('#testWebSearchModule');
   const moduleUrl = normalizeProxyUrl($('#webSearchModuleUrl').value);
+  if (!moduleUrl) {
+    setWebSearchTestStatus('error', '请先填写联网服务地址');
+    showErrorToast('请先填写联网服务地址');
+    $('#webSearchModuleUrl').focus();
+    return;
+  }
   try {
     const parsed = new URL(moduleUrl);
     if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error();
   } catch {
-    setWebSearchTestStatus('error', '请输入有效的 HTTP 联网模块地址');
-    showErrorToast('请输入有效的 HTTP 联网模块地址');
+    setWebSearchTestStatus('error', '请输入有效的联网服务地址');
+    showErrorToast('请输入有效的联网服务地址');
     $('#webSearchModuleUrl').focus();
     return;
   }
   button.disabled = true;
   button.textContent = '测试中';
-  setWebSearchTestStatus('', '正在连接联网模块');
+  setWebSearchTestStatus('', '正在连接联网服务');
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), 8000);
   try {
-    // 联网模块独立于对话代理: 无论代理是否开启都直连模块。
+    // 联网服务独立于对话代理: 无论代理是否开启都直连服务。
     const response = await fetch(joinProxyPath(moduleUrl, 'health'), { cache: 'no-store', signal: controller.signal });
-    if (!response.ok) throw new Error(`联网模块返回 ${response.status}`);
+    if (!response.ok) throw new Error(`联网服务返回 ${response.status}`);
     const payload = await response.json();
-    if (!payload?.ok || payload.service !== 'orbit-web-search') throw new Error('该地址不是 Orbit 联网模块');
+    if (!payload?.ok || payload.service !== 'orbit-web-search') throw new Error('该地址不是 Orbit 联网服务');
     setWebSearchTestStatus('success', `连接成功，搜索源 ${payload.provider || '已就绪'}`);
-    showToast('联网模块连接成功');
+    showToast('联网服务连接成功');
   } catch (error) {
     const rawMessage = error?.message || '';
     const message = error.name === 'AbortError'
-      ? '连接联网模块超时'
-      : rawMessage === '该地址不是 Orbit 联网模块' || rawMessage.startsWith('联网模块返回')
+      ? '连接联网服务超时'
+      : rawMessage === '该地址不是 Orbit 联网服务' || rawMessage.startsWith('联网服务返回')
         ? rawMessage
-        : '无法连接联网模块，请检查地址或服务是否已启动';
+        : '无法连接联网服务，请检查地址或服务是否已启动';
     setWebSearchTestStatus('error', message);
     showErrorToast(message);
   } finally {
@@ -15028,15 +15050,19 @@ function fillSettingsForm() {
   $('#imagePrivacyMode').disabled = !state.settings.imagePrivacyEnabled;
   syncCustomSelects();
   $('#chatWebSearch').checked = Boolean(state.settings.chatWebSearch);
+  $('#settingsChatWebSearch').checked = Boolean(state.settings.chatWebSearch);
+  $('#settingsChatWebSearchMode').value = state.settings.chatWebSearchMode || 'web_search_options';
+  $('#settingsChatWebSearchMode').disabled = !state.settings.chatWebSearch;
+  syncCustomSelect($('#settingsChatWebSearchMode'));
   $('#chatStream').checked = Boolean(state.settings.chatStream);
   ['deleteRetriedRecordOnSuccess', 'clearInputAfterSubmit', 'alwaysShowRetryButton'].forEach((key) => { $('#' + key).checked = state.settings[key]; });
   $('#persistInputContent').checked = Boolean(state.settings.persistInputContent);
   $('#demoMode').checked = state.settings.demoMode;
   $('#imagePrivacyEnabled').checked = state.settings.imagePrivacyEnabled;
   $('#proxyUrl').value = state.settings.proxyUrl || defaultState.settings.proxyUrl;
-  $('#webSearchModuleUrl').value = state.settings.webSearchModuleUrl || defaultState.settings.webSearchModuleUrl;
+  $('#webSearchModuleUrl').value = state.settings.webSearchModuleUrl || '';
   syncWebSearchModuleField();
-  setWebSearchTestStatus('', '尚未测试联网模块');
+  setWebSearchTestStatus('', webSearchIdleStatus(state.settings.webSearchModuleUrl));
   $('#proxyEnabled').checked = Boolean(state.settings.proxyEnabled);
   if (state.settings.proxyEnabled) verifiedProxyUrl = normalizeProxyUrl(state.settings.proxyUrl);
   updateProxyToggleState();
@@ -15056,9 +15082,10 @@ function refreshOpenSettingsAfterImport() {
   }
 }
 
-function openSettings() {
+function openSettings(tab) {
   syncModalViewport();
   $$('.model-dropdown').forEach((dropdown) => dropdown.hidden = true);
+  if (typeof tab === 'string') activeSettingsTab = tab;
   fillSettingsForm();
   selectSettingsTab(activeSettingsTab);
   $('#settingsBackdrop').hidden = false;
@@ -15112,7 +15139,27 @@ function saveSettings() {
     showErrorToast('代理地址尚未通过连接测试');
     return;
   }
-  state.settings = { theme: $('#themeSetting').value, defaultView: $('#defaultView').value, imageProvider: $('#imageProvider').value, chatImageTools: Boolean(state.settings.chatImageTools), imageAgentInstruction: $('#imageAgentInstruction').value.trim(), imageAgentPreview: $('#imageAgentPreview').checked, imageAgentAutoParameters: $('#imageAgentAutoParameters').checked, chatHistoryImages: $('#chatHistoryImages').value, conversationSort: $('#conversationSort').value, chatImagePreview: $('#chatImagePreview').checked, cacheChatImages: $('#cacheChatImages').checked, chatSendReasoning: $('#chatSendReasoning').checked, showChatMetrics: $('#showChatMetrics').checked, imageAgentRetryErrors: $('#imageAgentRetryErrors').checked, imageAgentRetryMismatch: $('#imageAgentRetryMismatch').checked, imageAgentErrorRetryLimit, imageAgentMismatchRetryLimit, chatApiFormat: $('#chatApiFormat').value, chatBaseUrl: $('#chatBaseUrl').value.trim(), chatApiKey: $('#chatApiKey').value.trim(), chatModel: $('#chatModel').value.trim(), imageBaseUrl: $('#imageBaseUrl').value.trim(), imageApiKey: $('#imageApiKey').value.trim(), imageModel, imageOptions: { ...state.settings.imageOptions, model: imageModel, countMode: imageCountMode, backgroundMode: imageBackgroundMode }, imageCountMode, imageBackgroundMode, imageReturnBase64: $('#imageReturnBase64').checked, imagePreventPromptRewrite: $('#imagePreventPromptRewrite').checked, persistInputContent: $('#persistInputContent').checked, compressRequestImages, requestImageCompressionLimitMb, systemPrompt: $('#systemPrompt').value.trim(), reasoningEffort: $('#reasoningEffort').value, chatWebSearch: Boolean(state.settings.chatWebSearch), chatWebSearchMode: state.settings.chatWebSearchMode, webSearchModuleUrl: normalizeProxyUrl($('#webSearchModuleUrl').value) || defaultState.settings.webSearchModuleUrl, chatStream: Boolean(state.settings.chatStream), imagePolishSystemPrompt: $('#imagePolishSystemPrompt').value.trim(), imagePolishInstruction: state.settings.imagePolishInstruction, imagePromptTemplates: getImagePromptTemplates(), activeImagePromptTemplateId: state.settings.activeImagePromptTemplateId || '', imagePolishTemplates: getPolishTemplates(), activeImagePolishTemplateId: state.settings.activeImagePolishTemplateId || '', proxyUrl, proxyEnabled, imagePrivacyEnabled: $('#imagePrivacyEnabled').checked, imagePrivacyMode: $('#imagePrivacyMode').value, demoMode: $('#demoMode').checked, deleteRetriedRecordOnSuccess: $('#deleteRetriedRecordOnSuccess').checked, clearInputAfterSubmit: $('#clearInputAfterSubmit').checked, alwaysShowRetryButton: $('#alwaysShowRetryButton').checked };
+  const chatWebSearch = Boolean($('#settingsChatWebSearch').checked);
+  const chatWebSearchMode = $('#settingsChatWebSearchMode').value;
+  const webSearchModuleUrl = normalizeProxyUrl($('#webSearchModuleUrl').value);
+  if (chatWebSearch && chatWebSearchMode === 'module') {
+    if (!webSearchModuleUrl) {
+      showErrorToast('请先填写联网服务地址');
+      selectSettingsTab('chat-policy');
+      $('#webSearchModuleUrl').focus();
+      return false;
+    }
+    try {
+      const parsed = new URL(webSearchModuleUrl);
+      if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error();
+    } catch {
+      showErrorToast('请输入有效的联网服务地址');
+      selectSettingsTab('chat-policy');
+      $('#webSearchModuleUrl').focus();
+      return false;
+    }
+  }
+  state.settings = { theme: $('#themeSetting').value, defaultView: $('#defaultView').value, imageProvider: $('#imageProvider').value, chatImageTools: Boolean(state.settings.chatImageTools), imageAgentInstruction: $('#imageAgentInstruction').value.trim(), imageAgentPreview: $('#imageAgentPreview').checked, imageAgentAutoParameters: $('#imageAgentAutoParameters').checked, chatHistoryImages: $('#chatHistoryImages').value, conversationSort: $('#conversationSort').value, chatImagePreview: $('#chatImagePreview').checked, cacheChatImages: $('#cacheChatImages').checked, chatSendReasoning: $('#chatSendReasoning').checked, showChatMetrics: $('#showChatMetrics').checked, imageAgentRetryErrors: $('#imageAgentRetryErrors').checked, imageAgentRetryMismatch: $('#imageAgentRetryMismatch').checked, imageAgentErrorRetryLimit, imageAgentMismatchRetryLimit, chatApiFormat: $('#chatApiFormat').value, chatBaseUrl: $('#chatBaseUrl').value.trim(), chatApiKey: $('#chatApiKey').value.trim(), chatModel: $('#chatModel').value.trim(), imageBaseUrl: $('#imageBaseUrl').value.trim(), imageApiKey: $('#imageApiKey').value.trim(), imageModel, imageOptions: { ...state.settings.imageOptions, model: imageModel, countMode: imageCountMode, backgroundMode: imageBackgroundMode }, imageCountMode, imageBackgroundMode, imageReturnBase64: $('#imageReturnBase64').checked, imagePreventPromptRewrite: $('#imagePreventPromptRewrite').checked, persistInputContent: $('#persistInputContent').checked, compressRequestImages, requestImageCompressionLimitMb, systemPrompt: $('#systemPrompt').value.trim(), reasoningEffort: $('#reasoningEffort').value, chatWebSearch, chatWebSearchMode, webSearchModuleUrl, chatStream: Boolean(state.settings.chatStream), imagePolishSystemPrompt: $('#imagePolishSystemPrompt').value.trim(), imagePolishInstruction: state.settings.imagePolishInstruction, imagePromptTemplates: getImagePromptTemplates(), activeImagePromptTemplateId: state.settings.activeImagePromptTemplateId || '', imagePolishTemplates: getPolishTemplates(), activeImagePolishTemplateId: state.settings.activeImagePolishTemplateId || '', proxyUrl, proxyEnabled, imagePrivacyEnabled: $('#imagePrivacyEnabled').checked, imagePrivacyMode: $('#imagePrivacyMode').value, demoMode: $('#demoMode').checked, deleteRetriedRecordOnSuccess: $('#deleteRetriedRecordOnSuccess').checked, clearInputAfterSubmit: $('#clearInputAfterSubmit').checked, alwaysShowRetryButton: $('#alwaysShowRetryButton').checked };
   for (const kind of ['chat', 'image']) {
     state.settings[`${kind}CustomModels`] = $(`#${kind}CustomModels`).value.trim();
     state.settings[`${kind}FetchedModels`] = [...modelCatalog[kind]];
@@ -16052,22 +16099,38 @@ function updateReasoningQuick() {
   persist();
 }
 
+function ensureWebSearchServiceReady() {
+  if (!isExternalWebSearch(state.settings)) return true;
+  try {
+    normalizeWebSearchModuleUrl(state.settings.webSearchModuleUrl);
+    return true;
+  } catch (error) {
+    showErrorToast(error?.message || '请先填写联网服务地址');
+    openSettings('chat-policy');
+    return false;
+  }
+}
+
 function updateChatWebSearch() {
   state.settings.chatWebSearch = Boolean($('#chatWebSearch').checked);
   $('#chatWebSearchMode').disabled = !state.settings.chatWebSearch;
   syncCustomSelect($('#chatWebSearchMode'));
   persist();
+  if (state.settings.chatWebSearch) ensureWebSearchServiceReady();
 }
 
 function syncWebSearchModuleField() {
   const field = $('#webSearchModuleField');
-  if (field) field.hidden = state.settings.chatWebSearchMode !== 'module';
+  const select = $('#settingsChatWebSearchMode');
+  const mode = select ? select.value : state.settings.chatWebSearchMode;
+  if (field) field.hidden = mode !== 'module';
 }
 
 function updateChatWebSearchMode() {
   state.settings.chatWebSearchMode = $('#chatWebSearchMode').value;
   syncWebSearchModuleField();
   persist();
+  ensureWebSearchServiceReady();
 }
 
 function updateChatStream() {
@@ -16307,7 +16370,15 @@ function bindEvents() {
   $('#proxyUrl').addEventListener('input', invalidateProxyConnection);
   bindProxyUrlHistory();
   $('#testProxyConnection').addEventListener('click', testProxyConnection);
-  $('#webSearchModuleUrl').addEventListener('input', () => setWebSearchTestStatus('', '尚未测试联网模块'));
+  $('#webSearchModuleUrl').addEventListener('input', () => setWebSearchTestStatus('', webSearchIdleStatus($('#webSearchModuleUrl').value)));
+  $('#settingsChatWebSearch').addEventListener('change', () => {
+    $('#settingsChatWebSearchMode').disabled = !$('#settingsChatWebSearch').checked;
+    syncCustomSelect($('#settingsChatWebSearchMode'));
+  });
+  $('#settingsChatWebSearchMode').addEventListener('change', () => {
+    syncWebSearchModuleField();
+    setWebSearchTestStatus('', webSearchIdleStatus($('#webSearchModuleUrl').value));
+  });
   $('#testWebSearchModule').addEventListener('click', testWebSearchConnection);
   $('#exportRequestErrors').addEventListener('click', exportRequestErrors);
   $('#proxyEnabled').addEventListener('change', () => {
