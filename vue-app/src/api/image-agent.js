@@ -269,7 +269,11 @@ export function closeAbandonedAgentSteps(conversations, now = Date.now()) {
 
 export function agentStepTitle(step) {
   if (step.type === 'thinking') return '思考'
-  if (step.type === 'tool_call') return '调用 ' + (step.name || 'generate_image')
+  if (step.type === 'tool_call') {
+    if (step.name === 'web_search') return '联网搜索'
+    if (step.name === 'read_url') return '读取网页'
+    return '调用 ' + (step.name || 'generate_image')
+  }
   if (step.type === 'retry') return '重试生图'
   if (step.type === 'waiting') {
     const retry = step.name === 'retry_image' || step.retry
@@ -295,9 +299,11 @@ export function agentWaitSeconds(step, now = Date.now()) {
 }
 
 // 只发送所选联网方式对应的字段; 是否支持由上游判断, 报错原样显示。
+// 外部模块方式由客户端先搜索再把结果注入上下文, 不向上游发送联网参数。
 export function applyWebSearch(body, settings) {
   if (!settings.chatWebSearch) return body
   const mode = settings.chatWebSearchMode
+  if (mode === 'module') return body
   if (mode === 'web_search' || mode === 'deepseek')
     body.tools = [
       ...(body.tools || []),
@@ -431,6 +437,14 @@ export function addUrlCitations(sources, annotations) {
   return sources
 }
 
+/**
+ * @param {any} fetchApi
+ * @param {any} settings
+ * @param {any[]} messages
+ * @param {AbortSignal} signal
+ * @param {any} [onChunk]
+ * @param {any[]} [tools]
+ */
 export async function requestToolChat(
   fetchApi,
   settings,
@@ -466,10 +480,14 @@ export async function requestToolChat(
     throw new Error(await readRequestError(response, settings.proxyEnabled))
   let content = '',
     reasoning = ''
+  let usage
+  let serverToolCalls
   const calls = new Map()
   const sources = []
   function consume(message, delta = false) {
     addUrlCitations(sources, message?.annotations)
+    if (Array.isArray(message?.server_tool_calls) && message.server_tool_calls.length)
+      serverToolCalls = message.server_tool_calls
     const text =
       typeof message?.content === 'string'
         ? message.content
@@ -527,6 +545,7 @@ export async function requestToolChat(
       if (!payload) return
       if (payload.error)
         throw new Error(payload.error.message || '对话请求失败')
+      if (payload.usage) usage = payload.usage
       consume(
         payload.choices?.[0]?.delta || payload.choices?.[0]?.message,
         true,
@@ -555,12 +574,20 @@ export async function requestToolChat(
     let payload = await readApiJson(response, settings.proxyEnabled)
     if (responses) payload = fromResponsesOutput(payload)
     if (payload.error) throw new Error(payload.error.message || '对话请求失败')
+    if (payload.usage) usage = payload.usage
     consume(payload.choices?.[0]?.message)
   }
   const tool_calls = [...calls.values()]
-  if (!content && !reasoning && !tool_calls.length)
+  if (!content && !reasoning && !tool_calls.length && !serverToolCalls?.length)
     throw new Error('接口没有返回可显示的内容')
-  return { content, reasoning, tool_calls, sources }
+  return {
+    content,
+    reasoning,
+    tool_calls,
+    sources,
+    usage,
+    ...(serverToolCalls ? { server_tool_calls: serverToolCalls } : {}),
+  }
 }
 
 export async function runImageAgent(options) {
@@ -588,7 +615,7 @@ export async function runImageAgent(options) {
       ),
     ),
   ]
-  const tools = (allowRetry ? [imageTool, retryTool] : [imageTool]).map(
+  const imageTools = (allowRetry ? [imageTool, retryTool] : [imageTool]).map(
     (tool) =>
       autoParameters
         ? configuredImageTool(
@@ -599,10 +626,20 @@ export async function runImageAgent(options) {
           )
         : tool,
   )
+  const webSearch = options.webSearch || null
+  const webToolNames = new Set(
+    (webSearch?.tools || []).map((tool) => tool?.function?.name).filter(Boolean),
+  )
+  const tools = [...imageTools, ...(webSearch?.tools || [])]
   const attempts = new Map()
   const notRun = new Set()
   const notRunHint = '未执行生图，不可重试，请修正参数后重新调用 generate_image'
   const retries = { error: 0, mismatch: 0 }
+  // 上层可能带有前置 system 提示词，合并进同一条 system 消息，避免出现多条 system。
+  const leadingSystem =
+    messages[0]?.role === 'system' && typeof messages[0].content === 'string'
+      ? messages.shift().content
+      : ''
   messages.unshift({
     role: 'system',
     content: `只有用户要求生图或改图时才使用 generate_image, 日常聊天直接回答。可引用的当前对话图片 ID: ${[...available].join(', ') || '无'}。工具成功后按返回结果回答, 不要虚构图片链接。${options.settings.imageAgentInstruction ? `\n\n用户补充要求: ${options.settings.imageAgentInstruction}` : ''}`,
@@ -618,6 +655,8 @@ export async function runImageAgent(options) {
     (autoParameters
       ? '同一提示词要多张时也可以在一次调用里用 image_options.count。'
       : '')
+  if (webSearch?.prompt) messages[0].content += '\n\n' + webSearch.prompt
+  if (leadingSystem) messages[0].content += '\n\n' + leadingSystem
   let used = 0
   const steps = []
   const sources = []
@@ -657,15 +696,18 @@ export async function runImageAgent(options) {
     if (call.id) step.toolCallId = call.id
     const args = parsePartialToolArgs(call.function.arguments)
     if (args.prompt) step.prompt = args.prompt
+    if (typeof args.query === 'string') step.prompt = args.query
+    if (typeof args.url === 'string') step.prompt = args.url
     if (args.image_options && typeof args.image_options === 'object')
       step.params = args.image_options
     if (args.tool_call_id) step.retryOf = args.tool_call_id
     toolSteps.set(index, step)
     return step
   }
-  let rounds = 5 + (allowRetry ? retryBudget() : 0)
+  const baseRounds = webSearch ? 6 : 5
+  let rounds = baseRounds + (allowRetry ? retryBudget() : 0)
   for (let index = 0; index < rounds; index++) {
-    rounds = Math.max(rounds, 5 + (allowRetry ? retryBudget() : 0))
+    rounds = Math.max(rounds, baseRounds + (allowRetry ? retryBudget() : 0))
     if (options.signal.aborted) throw options.signal.reason
     options.onStatus?.({ status: '正在等待对话模型', prompt: '' })
     const textStep = startTextStep()
@@ -705,6 +747,9 @@ export async function runImageAgent(options) {
       content: result.content || null,
       ...(result.reasoning ? { reasoning_content: result.reasoning } : {}),
       tool_calls: result.tool_calls,
+      ...(result.server_tool_calls?.length
+        ? { server_tool_calls: result.server_tool_calls }
+        : {}),
     }
     const calls = result.tool_calls
     const results = new Array(calls.length)
@@ -734,6 +779,20 @@ export async function runImageAgent(options) {
     }
     const runCall = async (callIndex) => {
       const call = calls[callIndex]
+      if (
+        webSearch &&
+        call.type === 'function' &&
+        webToolNames.has(call.function?.name)
+      ) {
+        const webOutput = await webSearch.run(call)
+        results[callIndex] = {
+          role: 'tool',
+          tool_call_id: call.id,
+          content: webOutput.content,
+        }
+        await saveRound()
+        return
+      }
       let output
       let retryId
       let retryKind

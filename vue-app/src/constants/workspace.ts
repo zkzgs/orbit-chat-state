@@ -71,6 +71,7 @@ export function createDefaultSettings(): Settings {
     reasoningEffort: 'auto',
     chatWebSearch: false,
     chatWebSearchMode: 'web_search_options',
+    webSearchModuleUrl: 'http://127.0.0.1:8788',
     chatApiFormat: 'chat',
     chatStream: true,
     imagePolishInstruction:

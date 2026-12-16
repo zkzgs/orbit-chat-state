@@ -134,6 +134,10 @@ function onProxyHistoryOutside(event: Event) {
     return
   closeProxyHistory()
 }
+function onWebSearchModuleUrlInput(event: Event) {
+  settings.draft.webSearchModuleUrl = (event.target as HTMLInputElement).value
+  settings.resetWebSearchStatus()
+}
 function onProxyHistoryKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape' && proxyHistoryOpen.value) {
     event.preventDefault()
@@ -701,6 +705,41 @@ function onTabKey(event: KeyboardEvent) {
             <div class="section-title">
               <span class="section-number">04</span>
               <div><strong>对话策略</strong></div>
+            </div>
+            <div
+              class="field-label"
+              v-show="settings.draft.chatWebSearchMode === 'module'"
+              id="webSearchModuleField"
+            >
+              <p class="field-help" id="webSearchModuleHelp">
+                在对话工具栏的「联网方式」选择「外部模块」后生效。
+              </p>
+              <label for="webSearchModuleUrl">联网模块地址</label>
+              <div class="proxy-address-row">
+                <input
+                  :value="settings.draft.webSearchModuleUrl"
+                  id="webSearchModuleUrl"
+                  type="url"
+                  placeholder="http://127.0.0.1:8788"
+                  autocomplete="off"
+                  spellcheck="false"
+                  @input="onWebSearchModuleUrlInput"
+                /><button
+                  class="secondary-button"
+                  id="testWebSearchModule"
+                  type="button"
+                  :disabled="settings.webSearchTesting"
+                  @click="settings.testWebSearchModule()"
+                >
+                  {{ settings.webSearchTesting ? '测试中' : '测试连接' }}
+                </button>
+              </div>
+              <small
+                class="proxy-test-status"
+                :class="settings.webSearchStatusKind"
+                id="webSearchModuleStatus"
+                >{{ settings.webSearchStatus }}</small
+              >
             </div>
             <label class="field-label"
               >历史图片

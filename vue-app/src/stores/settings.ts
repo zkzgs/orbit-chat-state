@@ -26,6 +26,9 @@ export const useSettingsStore = defineStore('settings-form', () => {
   const verifiedProxy = ref('')
   const proxyStatus = ref('尚未测试代理服务')
   const proxyTesting = ref(false)
+  const webSearchStatus = ref('尚未测试联网模块')
+  const webSearchStatusKind = ref('')
+  const webSearchTesting = ref(false)
   const canEnableProxy = computed(
     () =>
       normalizeProxyUrl(draft.proxyUrl) === verifiedProxy.value &&
@@ -36,6 +39,8 @@ export const useSettingsStore = defineStore('settings-form', () => {
     modelRevision.image++
     Object.assign(draft, cloneData(workspace.state.settings))
     modelStatus.chat = modelStatus.image = ''
+    webSearchStatus.value = '尚未测试联网模块'
+    webSearchStatusKind.value = ''
     if (ui.settingsOpen) baseline = snapshot()
   }
   function open() {
@@ -101,6 +106,8 @@ export const useSettingsStore = defineStore('settings-form', () => {
     }
     draft.imageAgentErrorRetryLimit = errorLimit
     draft.imageAgentMismatchRetryLimit = mismatchLimit
+    draft.webSearchModuleUrl =
+      normalizeProxyUrl(draft.webSearchModuleUrl) || 'http://127.0.0.1:8788'
     for (const kind of ['chat', 'image'] as const)
       draft[`${kind}FetchedModels`] = [...workspace.modelCatalog[kind]]
     Object.assign(workspace.state.settings, cloneData(draft))
@@ -166,6 +173,57 @@ export const useSettingsStore = defineStore('settings-form', () => {
       ui.notify(proxyStatus.value, 'error')
     } finally {
       proxyTesting.value = false
+    }
+  }
+  function resetWebSearchStatus() {
+    if (webSearchTesting.value) return
+    webSearchStatus.value = '尚未测试联网模块'
+    webSearchStatusKind.value = ''
+  }
+  async function testWebSearchModule() {
+    const raw = normalizeProxyUrl(draft.webSearchModuleUrl)
+    try {
+      const parsed = new URL(raw)
+      if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error()
+    } catch {
+      webSearchStatus.value = '请输入有效的 HTTP 联网模块地址'
+      webSearchStatusKind.value = 'error'
+      ui.notify(webSearchStatus.value, 'error')
+      return
+    }
+    webSearchTesting.value = true
+    webSearchStatus.value = '正在连接联网模块'
+    webSearchStatusKind.value = ''
+    try {
+      // 联网模块独立于对话代理: 无论代理是否开启都直连模块。
+      const response = await fetch(joinProxyPath(raw, 'health'), {
+        signal: AbortSignal.timeout(8000),
+        cache: 'no-store',
+      })
+      if (!response.ok) throw new Error(`联网模块返回 ${response.status}`)
+      const payload = (await response.json()) as {
+        ok?: boolean
+        service?: string
+        provider?: string
+      }
+      if (!payload.ok || payload.service !== 'orbit-web-search')
+        throw new Error('该地址不是 Orbit 联网模块')
+      webSearchStatus.value = `连接成功，搜索源 ${payload.provider || '已就绪'}`
+      webSearchStatusKind.value = 'success'
+      ui.notify('联网模块连接成功')
+    } catch (error) {
+      const timedOut =
+        error instanceof DOMException &&
+        (error.name === 'TimeoutError' || error.name === 'AbortError')
+      webSearchStatus.value = timedOut
+        ? '连接联网模块超时'
+        : error instanceof TypeError
+          ? '无法连接联网模块，请检查地址或服务是否已启动'
+          : errorMessage(error)
+      webSearchStatusKind.value = 'error'
+      ui.notify(webSearchStatus.value, 'error')
+    } finally {
+      webSearchTesting.value = false
     }
   }
   function ensureModels(kind: ApiKind) {
@@ -415,6 +473,9 @@ export const useSettingsStore = defineStore('settings-form', () => {
     verifiedProxy,
     proxyStatus,
     proxyTesting,
+    webSearchStatus,
+    webSearchStatusKind,
+    webSearchTesting,
     canEnableProxy,
     open,
     syncFromWorkspace,
@@ -424,6 +485,8 @@ export const useSettingsStore = defineStore('settings-form', () => {
     connectionEdited,
     providerEdited,
     testProxy,
+    resetWebSearchStatus,
+    testWebSearchModule,
     ensureModels,
     loadModels,
     selectProfile,

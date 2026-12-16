@@ -268,6 +268,7 @@ for (const [version, url] of versions) {
         'chat',
         'image',
         'proxy',
+        'search',
         'chat-policy',
         'images',
         'agent',

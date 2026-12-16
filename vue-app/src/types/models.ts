@@ -96,7 +96,8 @@ export interface Settings {
   systemPrompt: string
   reasoningEffort: string
   chatWebSearch: boolean
-  chatWebSearchMode: 'web_search_options' | 'web_search' | 'deepseek'
+  chatWebSearchMode: 'web_search_options' | 'web_search' | 'deepseek' | 'module'
+  webSearchModuleUrl: string
   chatApiFormat: 'chat' | 'responses'
   chatStream: boolean
   imagePolishInstruction: string
@@ -172,6 +173,7 @@ export interface Message {
         type: string
         function: { name: string; arguments: string }
       }[]
+      server_tool_calls?: unknown[]
     }
     results: { role: string; tool_call_id: string; content: string }[]
   }[]
@@ -179,6 +181,7 @@ export interface Message {
   role: 'user' | 'assistant' | 'system'
   content: string
   reasoning?: string
+  server_tool_calls?: unknown[]
   sources?: { url: string; title: string }[]
   metrics?: ChatMetrics
   imageIds: string[]
@@ -193,6 +196,7 @@ export interface ConversationChatContext {
     | 'reasoningEffort'
     | 'chatStream'
     | 'chatWebSearch'
+    | 'chatWebSearchMode'
     | 'chatImageTools'
   >
   contextMode: 'client' | 'single'

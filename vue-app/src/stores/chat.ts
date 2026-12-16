@@ -2,7 +2,11 @@ import { defineStore } from 'pinia'
 import { computed, markRaw, nextTick, reactive, ref, watch } from 'vue'
 import { useWorkspaceStore } from './workspace'
 import { useInterfaceStore } from './interface'
-import { requestChat, type ChatRequestMessage, type ChatUsage } from '../api/chat'
+import {
+  requestChat,
+  type ChatRequestMessage,
+  type ChatUsage,
+} from '../api/chat'
 import { createId } from '../utils/id'
 import { cloneData } from '../utils/clone'
 import { prepareReferences, readReference } from '../utils/images'
@@ -28,6 +32,12 @@ import {
 import { apiFetch, chatEndpoint } from '../api/client'
 import { useImageGenerationStore } from './image-generation'
 import { imageSize } from '../utils/image-options'
+import {
+  createWebSearchToolRunner,
+  isExternalWebSearch,
+  mergeWebSearchSources,
+  runWebSearchChat,
+} from '../api/web-search'
 
 function estimateOutputTokens(text: string) {
   const value = String(text || '')
@@ -366,6 +376,7 @@ export const useChatStore = defineStore('chat', () => {
       reasoningEffort,
       chatStream,
       chatWebSearch,
+      chatWebSearchMode,
       chatImageTools,
     } = workspace.state.settings
     return {
@@ -377,6 +388,7 @@ export const useChatStore = defineStore('chat', () => {
         reasoningEffort,
         chatStream,
         chatWebSearch,
+        chatWebSearchMode,
         chatImageTools,
       },
       contextMode: workspace.state.contextMode,
@@ -390,6 +402,7 @@ export const useChatStore = defineStore('chat', () => {
       'reasoningEffort',
       'chatStream',
       'chatWebSearch',
+      'chatWebSearchMode',
       'chatImageTools',
     ] as const) {
       if (context.settings[key] !== undefined)
@@ -647,7 +660,8 @@ export const useChatStore = defineStore('chat', () => {
       if (
         message.role === 'assistant' &&
         !message.content.trim() &&
-        !message.reasoning?.trim()
+        !message.reasoning?.trim() &&
+        !message.server_tool_calls?.length
       )
         continue
       const images = [
@@ -671,6 +685,9 @@ export const useChatStore = defineStore('chat', () => {
           ...(message.reasoning
             ? { reasoning_content: message.reasoning }
             : {}),
+          ...(message.server_tool_calls?.length
+            ? { server_tool_calls: message.server_tool_calls }
+            : {}),
         })
         messages.push({
           role: 'user',
@@ -691,6 +708,9 @@ export const useChatStore = defineStore('chat', () => {
         role: message.role,
         ...(message.role === 'assistant' && message.reasoning
           ? { reasoning_content: message.reasoning }
+          : {}),
+        ...(message.role === 'assistant' && message.server_tool_calls?.length
+          ? { server_tool_calls: message.server_tool_calls }
           : {}),
         content: await chatDocuments.content(
           await chatImageContent(message, images, carryImages, readImage),
@@ -747,7 +767,11 @@ export const useChatStore = defineStore('chat', () => {
     const signal = run.controller.signal
     const timeout = setTimeout(
       () => run.controller.abort(),
-      settings.chatImageTools ? 1800000 : settings.chatStream ? 300000 : 60000,
+      settings.chatImageTools
+        ? 1800000
+        : settings.chatStream || isExternalWebSearch(settings)
+          ? 300000
+          : 60000,
     )
     let assistant: Message | undefined
     let pending = { content: '', reasoning: '' }
@@ -824,6 +848,7 @@ export const useChatStore = defineStore('chat', () => {
         reasoning: string
         sources?: Message['sources']
         usage?: ChatUsage
+        server_tool_calls?: unknown[]
       }
       if (settings.demoMode || !settings.chatApiKey || !settings.chatBaseUrl) {
         const text = references.length
@@ -863,14 +888,26 @@ export const useChatStore = defineStore('chat', () => {
           const image = workspace.imageMap.get(id)
           return image && image.mediaType !== 'video'
         })
-        result = await runImageAgent({
+        const rawMessages = await buildMessages(
+          conversation.id,
+          settings,
+          contextMode,
+        )
+        const timedMessages = rawMessages
+        const webSearchRunner = isExternalWebSearch(settings)
+          ? createWebSearchToolRunner(settings, signal, (activity) => {
+              run.activity = activity
+            })
+          : null
+        const agentResult = await runImageAgent({
           fetch: apiFetch,
           settings: {
             ...settings,
             chatBaseUrl: chatEndpoint(settings),
           },
           imageModels: workspace.modelCatalog.image,
-          messages: await buildMessages(conversation.id, settings, contextMode),
+          messages: timedMessages,
+          webSearch: webSearchRunner,
           imageIds: available,
           signal,
           retryLimit: (kind: 'error' | 'mismatch') => kind === 'error'
@@ -940,16 +977,62 @@ export const useChatStore = defineStore('chat', () => {
             else rounds.push(round)
           },
         })
-      } else
-        result = await requestChat(
+        result = {
+          ...agentResult,
+          sources: mergeWebSearchSources(
+            webSearchRunner?.getSources() || [],
+            agentResult.sources,
+          ),
+        }
+      } else {
+        const rawMessages = await buildMessages(
+          conversation.id,
           settings,
-          await buildMessages(conversation.id, settings, contextMode),
-          signal,
-          settings.chatStream ? update : undefined,
+          contextMode,
         )
+        const timedMessages = rawMessages
+        if (isExternalWebSearch(settings)) {
+          const chatSettings = {
+            ...settings,
+            chatBaseUrl: chatEndpoint(settings),
+          }
+          const webResult = await runWebSearchChat(
+            apiFetch,
+            chatSettings,
+            timedMessages,
+            signal,
+            settings.chatStream ? update : undefined,
+            (activity) => {
+              run.activity = activity
+            },
+            (steps) => {
+              if (signal.aborted) return
+              pendingSteps = steps.map((step) => ({ ...step }))
+              applyChunk()
+            },
+          )
+          result = {
+            ...webResult,
+            sources: mergeWebSearchSources(webResult.sources),
+          }
+        } else {
+          const chatResult = await requestChat(
+            settings,
+            timedMessages,
+            signal,
+            settings.chatStream ? update : undefined,
+          )
+          result = {
+            ...chatResult,
+            sources: mergeWebSearchSources(chatResult.sources),
+          }
+        }
+      }
       pending = result
       applyChunk()
       if (result.sources?.length) assistant!.sources = result.sources
+      if (result.server_tool_calls?.length)
+        assistant!.server_tool_calls = result.server_tool_calls
       if (assistant)
         assistant.metrics = chatMetrics(
           requestStartedAt,

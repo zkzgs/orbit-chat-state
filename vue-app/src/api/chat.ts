@@ -27,7 +27,9 @@ export interface ChatRequestMessage {
   content: string | null | (TextPart | ImagePart | FilePart)[]
   tool_calls?: unknown[]
   tool_call_id?: string
+  name?: string
   reasoning_content?: string
+  server_tool_calls?: unknown[]
 }
 interface ChatDelta {
   content?: string | { text?: string; content?: string }[]
@@ -35,6 +37,7 @@ interface ChatDelta {
   reasoning?: string
   reasoning_text?: string
   annotations?: unknown[]
+  server_tool_calls?: unknown[]
 }
 interface ChatPayload {
   choices?: { delta?: ChatDelta; message?: ChatDelta; text?: string }[]
@@ -66,6 +69,7 @@ function resultText(value?: ChatDelta) {
   }
 }
 type Source = { url: string; title: string }
+
 export async function requestChat(
   settings: Settings,
   messages: ChatRequestMessage[],
@@ -111,17 +115,19 @@ export async function requestChat(
     let payload = (await readApiJson(response, settings.proxyEnabled)) as ChatPayload
     const usage = payload.usage
     if (responses) payload = fromResponsesOutput(payload) as ChatPayload
-    const result = resultText(payload.choices?.[0]?.message)
-    if (!result.content && !result.reasoning)
+    const message = payload.choices?.[0]?.message
+    const result = resultText(message)
+    const serverToolCalls = Array.isArray(message?.server_tool_calls)
+      ? message.server_tool_calls
+      : undefined
+    if (!result.content && !result.reasoning && !serverToolCalls?.length)
       throw new Error('接口没有返回可显示的内容')
     onChunk?.(result.content, result.reasoning)
     return {
       ...result,
       usage,
-      sources: addUrlCitations(
-        [],
-        payload.choices?.[0]?.message?.annotations,
-      ) as Source[],
+      ...(serverToolCalls ? { server_tool_calls: serverToolCalls } : {}),
+      sources: addUrlCitations([], message?.annotations) as Source[],
     }
   }
   const reader = response.body.getReader()
@@ -130,6 +136,7 @@ export async function requestChat(
   let content = ''
   let reasoning = ''
   const sources: Source[] = []
+  let serverToolCalls: unknown[] | undefined
   let finished = false
   let usage: ChatUsage | undefined
   function readLine(line: string) {
@@ -152,8 +159,11 @@ export async function requestChat(
     if (responses) payload = fromResponsesEvent(payload) as ChatPayload | null
     if (!payload) return
     if (payload.error?.message) throw new Error(payload.error.message)
-    for (const item of payload.choices || [])
+    for (const item of payload.choices || []) {
       addUrlCitations(sources, (item.delta || item.message)?.annotations)
+      const calls = (item.delta || item.message)?.server_tool_calls
+      if (Array.isArray(calls) && calls.length) serverToolCalls = calls
+    }
     const choice = payload.choices?.[0]
     const delta = resultText(choice?.delta || choice?.message)
     content += delta.content || choice?.text || ''
@@ -177,6 +187,13 @@ export async function requestChat(
     await reader.cancel().catch(() => {})
     reader.releaseLock()
   }
-  if (!content && !reasoning) throw new Error('接口没有返回可显示的内容')
-  return { content, reasoning, sources, usage }
+  if (!content && !reasoning && !serverToolCalls?.length)
+    throw new Error('接口没有返回可显示的内容')
+  return {
+    content,
+    reasoning,
+    sources,
+    usage,
+    ...(serverToolCalls ? { server_tool_calls: serverToolCalls } : {}),
+  }
 }

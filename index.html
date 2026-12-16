@@ -239,7 +239,7 @@ select:not(:disabled):hover { border-color: rgba(var(--interaction-rgb, 116, 212
 .history-media-badge { position: absolute; right: 6px; bottom: 6px; z-index: 1; display: inline-flex; align-items: center; gap: 2px; height: 18px; padding: 0 6px 0 4px; border-radius: 9px; background: rgba(3,8,14,.72); color: #fff; font-size: 10px; line-height: 1; font-variant-numeric: tabular-nums; pointer-events: none; backdrop-filter: blur(3px); }
 .history-media-badge svg { width: 9px; height: 9px; fill: currentColor; }
 
-.modal-backdrop { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; overflow: clip; padding: 18px; background: rgba(2,7,13,.72); backdrop-filter: blur(8px); }.modal-backdrop[hidden], .image-view[hidden], .chat-view[hidden] { display: none; }.settings-modal { width: min(620px, 100%); min-height: 0; max-height: min(760px, 94vh); display: flex; flex-direction: column; border: 1px solid var(--line-strong); border-radius: 11px; background: var(--color-111b29, #111b29); box-shadow: var(--shadow); }.modal-header { flex: 0 0 auto; display: flex; align-items: flex-start; justify-content: space-between; padding: 24px 25px 19px; border-bottom: 1px solid var(--line); }.modal-header h2 { margin: 6px 0 0; font-size: 20px; letter-spacing: -.03em; }.settings-scroll { min-height: 0; flex: 1 1 auto; overflow-y: auto; padding: 2px 25px; }.settings-section { padding: 22px 0; border-bottom: 1px solid var(--line); }.compact-section { border-bottom: 0; }.section-title { display: flex; align-items: flex-start; gap: 11px; margin-bottom: 17px; }.section-number { color: var(--accent); font-family: ui-monospace, monospace; font-size: 10px; }.section-title strong { display: block; font-size: 14px; }.section-title small { display: block; margin-top: 3px; color: var(--muted-2); font-size: 11px; }.field-label { display: flex; flex-direction: column; gap: 6px; margin-bottom: 13px; color: var(--muted); font-size: 12px; }.field-label input, .field-label textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 5px; outline: 0; background: var(--color-0d1725, #0d1725); color: var(--ink); font-size: 13px; }.field-label input:focus, .field-label textarea:focus { border-color: rgba(var(--interaction-rgb, 116, 212, 203), .55); }.field-label textarea { resize: vertical; line-height: 1.5; }.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }.input-with-action { position: relative; }.input-with-action input { padding-right: 52px; }.show-key { position: absolute; top: 50%; right: 7px; transform: translateY(-50%); padding: 3px; border: 0; background: transparent; color: var(--muted-2); font-size: 11px; }.show-key:hover { color: var(--ink); }.toggle-row { position: relative; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }.toggle-row > span:first-child strong { display: block; color: var(--ink); font-size: 13px; }.toggle-row > span:first-child small { display: block; margin-top: 3px; color: var(--muted-2); font-size: 11px; }.toggle-row input { position: absolute; top: 50%; right: 11px; width: 13px; height: 13px; margin: 0; transform: translateY(-50%); opacity: 0; pointer-events: none; }.toggle-ui { position: relative; width: 35px; height: 20px; flex: 0 0 auto; border-radius: 10px; background: var(--color-28364a, #28364a); transition: .2s; }.toggle-ui::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--color-8391a3, #8391a3); transition: .2s; }.toggle-row input:checked + .toggle-ui { background: rgba(var(--accent-rgb, 230, 243, 107), .55); }.toggle-row input:checked + .toggle-ui::after { left: 18px; background: var(--accent); }.modal-footer { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 16px 25px; border-top: 1px solid var(--line); }.modal-footer > div { display: flex; gap: 8px; }.text-button { padding: 5px 0; border: 0; background: transparent; font-size: 12px; }.danger { color: var(--danger, var(--color-ff8f8f, #ff8f8f)); }.danger:hover { text-decoration: underline; }.toast { position: fixed; top: 18px; left: 50%; right: auto; z-index: 60; width: min(380px, calc(100vw - 36px)); display: flex; align-items: flex-start; gap: 10px; padding: 13px 12px 13px 14px; border: 1px solid var(--line-strong); border-left: 3px solid var(--cyan); border-radius: 7px; background: var(--color-1b293a, #1b293a); color: var(--ink); font-size: 13px; line-height: 1.5; box-shadow: var(--shadow); opacity: 0; transform: translateX(-50%) translateY(-8px); pointer-events: none; transition: opacity .24s ease, transform .24s ease; }.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }.toast.error { border-left-color: var(--danger, var(--color-ff8f8f, #ff8f8f)); }.toast-icon { flex: 0 0 auto; color: var(--cyan); font-size: 14px; line-height: 1.45; }.toast.error .toast-icon { color: var(--danger, var(--color-ff8f8f, #ff8f8f)); }.toast-message { min-width: 0; flex: 1; overflow-wrap: anywhere; }.toast-close { width: 23px; height: 23px; flex: 0 0 auto; display: grid; place-items: center; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--muted); font-size: 16px; line-height: 1; }.toast-close:hover { background: rgba(var(--shade-rgb, 255, 255, 255), .08); color: var(--ink); }
+.modal-backdrop { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; overflow: clip; padding: 18px; background: rgba(2,7,13,.72); backdrop-filter: blur(8px); }.modal-backdrop[hidden], .image-view[hidden], .chat-view[hidden] { display: none; }.settings-modal { width: min(620px, 100%); min-height: 0; max-height: min(760px, 94vh); display: flex; flex-direction: column; border: 1px solid var(--line-strong); border-radius: 11px; background: var(--color-111b29, #111b29); box-shadow: var(--shadow); }.modal-header { flex: 0 0 auto; display: flex; align-items: flex-start; justify-content: space-between; padding: 24px 25px 19px; border-bottom: 1px solid var(--line); }.modal-header h2 { margin: 6px 0 0; font-size: 20px; letter-spacing: -.03em; }.settings-scroll { min-height: 0; flex: 1 1 auto; overflow-y: auto; padding: 2px 25px; }.settings-section { padding: 22px 0; border-bottom: 1px solid var(--line); }.compact-section { border-bottom: 0; }.section-title { display: flex; align-items: flex-start; gap: 11px; margin-bottom: 17px; }.section-number { color: var(--accent); font-family: ui-monospace, monospace; font-size: 10px; }.section-title strong { display: block; font-size: 14px; }.section-title small { display: block; margin-top: 3px; color: var(--muted-2); font-size: 11px; }.field-label { display: flex; flex-direction: column; gap: 6px; margin-bottom: 13px; color: var(--muted); font-size: 12px; } #webSearchModuleField[hidden] { display: none; }.field-label input, .field-label textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 5px; outline: 0; background: var(--color-0d1725, #0d1725); color: var(--ink); font-size: 13px; }.field-label input:focus, .field-label textarea:focus { border-color: rgba(var(--interaction-rgb, 116, 212, 203), .55); }.field-label textarea { resize: vertical; line-height: 1.5; }.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }.input-with-action { position: relative; }.input-with-action input { padding-right: 52px; }.show-key { position: absolute; top: 50%; right: 7px; transform: translateY(-50%); padding: 3px; border: 0; background: transparent; color: var(--muted-2); font-size: 11px; }.show-key:hover { color: var(--ink); }.toggle-row { position: relative; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }.toggle-row > span:first-child strong { display: block; color: var(--ink); font-size: 13px; }.toggle-row > span:first-child small { display: block; margin-top: 3px; color: var(--muted-2); font-size: 11px; }.toggle-row input { position: absolute; top: 50%; right: 11px; width: 13px; height: 13px; margin: 0; transform: translateY(-50%); opacity: 0; pointer-events: none; }.toggle-ui { position: relative; width: 35px; height: 20px; flex: 0 0 auto; border-radius: 10px; background: var(--color-28364a, #28364a); transition: .2s; }.toggle-ui::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--color-8391a3, #8391a3); transition: .2s; }.toggle-row input:checked + .toggle-ui { background: rgba(var(--accent-rgb, 230, 243, 107), .55); }.toggle-row input:checked + .toggle-ui::after { left: 18px; background: var(--accent); }.modal-footer { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; padding: 16px 25px; border-top: 1px solid var(--line); }.modal-footer > div { display: flex; gap: 8px; }.text-button { padding: 5px 0; border: 0; background: transparent; font-size: 12px; }.danger { color: var(--danger, var(--color-ff8f8f, #ff8f8f)); }.danger:hover { text-decoration: underline; }.toast { position: fixed; top: 18px; left: 50%; right: auto; z-index: 60; width: min(380px, calc(100vw - 36px)); display: flex; align-items: flex-start; gap: 10px; padding: 13px 12px 13px 14px; border: 1px solid var(--line-strong); border-left: 3px solid var(--cyan); border-radius: 7px; background: var(--color-1b293a, #1b293a); color: var(--ink); font-size: 13px; line-height: 1.5; box-shadow: var(--shadow); opacity: 0; transform: translateX(-50%) translateY(-8px); pointer-events: none; transition: opacity .24s ease, transform .24s ease; }.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }.toast.error { border-left-color: var(--danger, var(--color-ff8f8f, #ff8f8f)); }.toast-icon { flex: 0 0 auto; color: var(--cyan); font-size: 14px; line-height: 1.45; }.toast.error .toast-icon { color: var(--danger, var(--color-ff8f8f, #ff8f8f)); }.toast-message { min-width: 0; flex: 1; overflow-wrap: anywhere; }.toast-close { width: 23px; height: 23px; flex: 0 0 auto; display: grid; place-items: center; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--muted); font-size: 16px; line-height: 1; }.toast-close:hover { background: rgba(var(--shade-rgb, 255, 255, 255), .08); color: var(--ink); }
 .settings-section .toggle-row + .field-label { margin-top: 16px; }
 .field-label-heading { display: flex; align-items: center; justify-content: space-between; }
 .field-label select { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 5px; outline: 0; background: var(--color-0d1725, #0d1725); color: var(--ink); font-size: 13px; }
@@ -2697,8 +2697,8 @@ body .topbar {background:var(--paper);padding:0 clamp(18px,3vw,54px);gap:22px;he
             <span class="toolbar-label">上下文</span>
             <button class="context-option active" data-context="client" title="每次请求都带上本会话的历史消息">客户端拼接</button>
             <button class="context-option" data-context="single" title="每次只发送当前问题和系统提示词">单轮请求</button>
-            <label class="search-toggle" title="开启后按右侧联网方式发送联网参数；是否真正联网由接口和模型决定，不支持时直接显示接口报错"><input type="checkbox" id="chatWebSearch"><span>联网搜索</span></label>
-            <label class="quick-setting search-mode-setting" title="联网方式：参数=web_search_options；工具=tools 里加 web_search；DeepSeek=tools 里加 deepseek_web_search 和 deepseek_read_url"><select id="chatWebSearchMode" aria-label="联网方式"><option value="web_search_options">参数</option><option value="web_search">工具</option><option value="deepseek">DeepSeek</option></select></label>
+            <label class="search-toggle" title="开启后允许模型联网搜索"><input type="checkbox" id="chatWebSearch"><span>联网搜索</span></label>
+            <label class="quick-setting search-mode-setting" title="选择联网方式"><select id="chatWebSearchMode" aria-label="联网方式"><option value="web_search_options">参数</option><option value="web_search">工具</option><option value="deepseek">DeepSeek</option><option value="module">外部模块</option></select></label>
             <label class="search-toggle" title="开启后边生成边显示回复；关闭则等完整回复后一次显示"><input type="checkbox" id="chatStream"><span>流式输出</span></label>
           </div>
           <div class="chat-quick-settings" aria-label="当前对话模型设置">
@@ -2872,6 +2872,7 @@ body .topbar {background:var(--paper);padding:0 clamp(18px,3vw,54px);gap:22px;he
         </div>
         <div class="settings-section compact-section" id="settings-panel-chat-policy" role="tabpanel" aria-labelledby="settings-tab-chat-policy" data-settings-panel="chat-policy" tabindex="0" hidden>
           <div class="section-title"><span class="section-number">04</span><div><strong>对话策略</strong></div></div>
+          <div class="field-label" id="webSearchModuleField" hidden><p class="field-help" id="webSearchModuleHelp">在对话工具栏的「联网方式」选择「外部模块」后生效。</p><label for="webSearchModuleUrl">联网模块地址</label><div class="proxy-address-row"><input id="webSearchModuleUrl" type="url" placeholder="http://127.0.0.1:8788" autocomplete="off" spellcheck="false"><button class="secondary-button" id="testWebSearchModule" type="button">测试连接</button></div><small class="proxy-test-status" id="webSearchModuleStatus">尚未测试联网模块</small></div>
           <label class="field-label">对话排序方式<select id="conversationSort"><option value="updated">更新时间</option><option value="created">创建时间</option></select></label>
           <label class="field-label">历史图片<select id="chatHistoryImages"><option value="id">仅保留图片 ID</option><option value="all">每轮携带历史图片</option></select></label>
           <label class="toggle-row"><span><strong>缓存对话模型发送的图片</strong><small>将模型回复中的外链图片保存到本机，避免链接失效或每次加载内容变化；站内生成的图片不受影响</small></span><input id="cacheChatImages" type="checkbox"><span class="toggle-ui"></span></label>
@@ -3252,6 +3253,7 @@ const defaultState = {
     reasoningEffort: 'auto',
     chatWebSearch: false,
     chatWebSearchMode: 'web_search_options',
+    webSearchModuleUrl: 'http://127.0.0.1:8788',
     chatApiFormat: 'chat',
     chatStream: true,
     imagePolishInstruction: '保留原始创作意图，补充主体、构图、光影、材质和画面质量细节。只输出可直接用于生图的完整提示词。',
@@ -4968,7 +4970,11 @@ function closeAbandonedAgentSteps(conversations, now = Date.now()) {
 
 function agentStepTitle(step) {
   if (step.type === 'thinking') return '思考'
-  if (step.type === 'tool_call') return '调用 ' + (step.name || 'generate_image')
+  if (step.type === 'tool_call') {
+    if (step.name === 'web_search') return '联网搜索'
+    if (step.name === 'read_url') return '读取网页'
+    return '调用 ' + (step.name || 'generate_image')
+  }
   if (step.type === 'retry') return '重试生图'
   if (step.type === 'waiting') {
     const retry = step.name === 'retry_image' || step.retry
@@ -4994,9 +5000,11 @@ function agentWaitSeconds(step, now = Date.now()) {
 }
 
 // 只发送所选联网方式对应的字段; 是否支持由上游判断, 报错原样显示。
+// 外部模块方式由客户端先搜索再把结果注入上下文, 不向上游发送联网参数。
 function applyWebSearch(body, settings) {
   if (!settings.chatWebSearch) return body
   const mode = settings.chatWebSearchMode
+  if (mode === 'module') return body
   if (mode === 'web_search' || mode === 'deepseek')
     body.tools = [
       ...(body.tools || []),
@@ -5130,6 +5138,14 @@ function addUrlCitations(sources, annotations) {
   return sources
 }
 
+/**
+ * @param {any} fetchApi
+ * @param {any} settings
+ * @param {any[]} messages
+ * @param {AbortSignal} signal
+ * @param {any} [onChunk]
+ * @param {any[]} [tools]
+ */
 async function requestToolChat(
   fetchApi,
   settings,
@@ -5165,10 +5181,14 @@ async function requestToolChat(
     throw new Error(await readRequestError(response, settings.proxyEnabled))
   let content = '',
     reasoning = ''
+  let usage
+  let serverToolCalls
   const calls = new Map()
   const sources = []
   function consume(message, delta = false) {
     addUrlCitations(sources, message?.annotations)
+    if (Array.isArray(message?.server_tool_calls) && message.server_tool_calls.length)
+      serverToolCalls = message.server_tool_calls
     const text =
       typeof message?.content === 'string'
         ? message.content
@@ -5226,6 +5246,7 @@ async function requestToolChat(
       if (!payload) return
       if (payload.error)
         throw new Error(payload.error.message || '对话请求失败')
+      if (payload.usage) usage = payload.usage
       consume(
         payload.choices?.[0]?.delta || payload.choices?.[0]?.message,
         true,
@@ -5254,12 +5275,20 @@ async function requestToolChat(
     let payload = await readApiJson(response, settings.proxyEnabled)
     if (responses) payload = fromResponsesOutput(payload)
     if (payload.error) throw new Error(payload.error.message || '对话请求失败')
+    if (payload.usage) usage = payload.usage
     consume(payload.choices?.[0]?.message)
   }
   const tool_calls = [...calls.values()]
-  if (!content && !reasoning && !tool_calls.length)
+  if (!content && !reasoning && !tool_calls.length && !serverToolCalls?.length)
     throw new Error('接口没有返回可显示的内容')
-  return { content, reasoning, tool_calls, sources }
+  return {
+    content,
+    reasoning,
+    tool_calls,
+    sources,
+    usage,
+    ...(serverToolCalls ? { server_tool_calls: serverToolCalls } : {}),
+  }
 }
 
 async function runImageAgent(options) {
@@ -5287,7 +5316,7 @@ async function runImageAgent(options) {
       ),
     ),
   ]
-  const tools = (allowRetry ? [imageTool, retryTool] : [imageTool]).map(
+  const imageTools = (allowRetry ? [imageTool, retryTool] : [imageTool]).map(
     (tool) =>
       autoParameters
         ? configuredImageTool(
@@ -5298,10 +5327,20 @@ async function runImageAgent(options) {
           )
         : tool,
   )
+  const webSearch = options.webSearch || null
+  const webToolNames = new Set(
+    (webSearch?.tools || []).map((tool) => tool?.function?.name).filter(Boolean),
+  )
+  const tools = [...imageTools, ...(webSearch?.tools || [])]
   const attempts = new Map()
   const notRun = new Set()
   const notRunHint = '未执行生图，不可重试，请修正参数后重新调用 generate_image'
   const retries = { error: 0, mismatch: 0 }
+  // 上层可能带有前置 system 提示词，合并进同一条 system 消息，避免出现多条 system。
+  const leadingSystem =
+    messages[0]?.role === 'system' && typeof messages[0].content === 'string'
+      ? messages.shift().content
+      : ''
   messages.unshift({
     role: 'system',
     content: `只有用户要求生图或改图时才使用 generate_image, 日常聊天直接回答。可引用的当前对话图片 ID: ${[...available].join(', ') || '无'}。工具成功后按返回结果回答, 不要虚构图片链接。${options.settings.imageAgentInstruction ? `\n\n用户补充要求: ${options.settings.imageAgentInstruction}` : ''}`,
@@ -5317,6 +5356,8 @@ async function runImageAgent(options) {
     (autoParameters
       ? '同一提示词要多张时也可以在一次调用里用 image_options.count。'
       : '')
+  if (webSearch?.prompt) messages[0].content += '\n\n' + webSearch.prompt
+  if (leadingSystem) messages[0].content += '\n\n' + leadingSystem
   let used = 0
   const steps = []
   const sources = []
@@ -5356,15 +5397,18 @@ async function runImageAgent(options) {
     if (call.id) step.toolCallId = call.id
     const args = parsePartialToolArgs(call.function.arguments)
     if (args.prompt) step.prompt = args.prompt
+    if (typeof args.query === 'string') step.prompt = args.query
+    if (typeof args.url === 'string') step.prompt = args.url
     if (args.image_options && typeof args.image_options === 'object')
       step.params = args.image_options
     if (args.tool_call_id) step.retryOf = args.tool_call_id
     toolSteps.set(index, step)
     return step
   }
-  let rounds = 5 + (allowRetry ? retryBudget() : 0)
+  const baseRounds = webSearch ? 6 : 5
+  let rounds = baseRounds + (allowRetry ? retryBudget() : 0)
   for (let index = 0; index < rounds; index++) {
-    rounds = Math.max(rounds, 5 + (allowRetry ? retryBudget() : 0))
+    rounds = Math.max(rounds, baseRounds + (allowRetry ? retryBudget() : 0))
     if (options.signal.aborted) throw options.signal.reason
     options.onStatus?.({ status: '正在等待对话模型', prompt: '' })
     const textStep = startTextStep()
@@ -5404,6 +5448,9 @@ async function runImageAgent(options) {
       content: result.content || null,
       ...(result.reasoning ? { reasoning_content: result.reasoning } : {}),
       tool_calls: result.tool_calls,
+      ...(result.server_tool_calls?.length
+        ? { server_tool_calls: result.server_tool_calls }
+        : {}),
     }
     const calls = result.tool_calls
     const results = new Array(calls.length)
@@ -5433,6 +5480,20 @@ async function runImageAgent(options) {
     }
     const runCall = async (callIndex) => {
       const call = calls[callIndex]
+      if (
+        webSearch &&
+        call.type === 'function' &&
+        webToolNames.has(call.function?.name)
+      ) {
+        const webOutput = await webSearch.run(call)
+        results[callIndex] = {
+          role: 'tool',
+          tool_call_id: call.id,
+          content: webOutput.content,
+        }
+        await saveRound()
+        return
+      }
       let output
       let retryId
       let retryKind
@@ -5886,6 +5947,329 @@ const chatDocuments = (() => {
 })()
 
 // END SHARED IMAGE AGENT
+
+
+const WEB_SEARCH_RESULT_COUNT = 5;
+const WEB_SEARCH_TIMEOUT_MS = 20000;
+const WEB_SEARCH_READ_TIMEOUT_MS = 20000;
+const WEB_SEARCH_MAX_ROUNDS = 6;
+
+function isExternalWebSearch(settings) {
+  return Boolean(settings?.chatWebSearch) && settings?.chatWebSearchMode === 'module';
+}
+
+function normalizeWebSearchModuleUrl(value) {
+  const raw = String(value || '').trim().replace(/\/+$/, '');
+  if (!raw) throw new Error('尚未配置联网模块地址，请在设置 → 对话策略中填写');
+  let parsed;
+  try { parsed = new URL(raw); } catch { throw new Error('联网模块地址无效，请在设置 → 对话策略中检查'); }
+  if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('联网模块地址只支持 HTTP 或 HTTPS');
+  return raw;
+}
+
+function sanitizeWebSearchResults(payload, limit = WEB_SEARCH_RESULT_COUNT) {
+  const list = payload?.results;
+  const results = [];
+  const seen = new Set();
+  for (const item of Array.isArray(list) ? list : []) {
+    const url = typeof item?.url === 'string' ? item.url.trim() : '';
+    if (!/^https?:\/\//i.test(url) || seen.has(url)) continue;
+    seen.add(url);
+    results.push({
+      title: String(item?.title || url).trim().slice(0, 200),
+      url,
+      snippet: String(item?.snippet || '').replace(/\s+/g, ' ').trim().slice(0, 400),
+    });
+    if (results.length >= limit) break;
+  }
+  return results;
+}
+
+function sanitizeWebPage(payload, fallbackUrl) {
+  const data = payload || {};
+  const url = typeof data.url === 'string' && /^https?:\/\//i.test(data.url) ? data.url : fallbackUrl;
+  return {
+    url,
+    title: String(data.title || url).trim().slice(0, 200),
+    content: String(data.content || '').trim().slice(0, 12000),
+    truncated: Boolean(data.truncated),
+    ...(typeof data.note === 'string' && data.note.trim() ? { note: data.note.trim().slice(0, 300) } : {}),
+  };
+}
+
+async function webSearchModuleRequest(settings, path, init, signal, timeoutMs, timeoutMessage) {
+  const baseUrl = normalizeWebSearchModuleUrl(settings?.webSearchModuleUrl);
+  const endpoint = joinProxyPath(baseUrl, path);
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = window.setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs);
+  const abort = () => controller.abort();
+  if (signal) {
+    if (signal.aborted) controller.abort();
+    else signal.addEventListener('abort', abort, { once: true });
+  }
+  try {
+    let response;
+    try {
+      // 联网模块自带跨域响应，必须直连；不能跟随全局 API 代理转发，
+      // 否则本机模块地址会被发到远端代理，或与对话接口的代理配置互相干扰。
+      response = await fetch(endpoint, { ...init, signal: controller.signal });
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      if (timedOut) throw new Error(timeoutMessage);
+      throw new Error('无法连接联网模块，请检查地址或服务是否已启动');
+    }
+    if (!response.ok) {
+      let message = `联网模块返回 HTTP ${response.status}`;
+      try {
+        const payload = await response.json();
+        if (payload?.error?.message) message = String(payload.error.message);
+      } catch { }
+      throw new Error(`联网搜索失败: ${message}`);
+    }
+    try { return await response.json(); } catch { throw new Error('联网模块返回格式不正确'); }
+  } finally {
+    window.clearTimeout(timer);
+    signal?.removeEventListener('abort', abort);
+  }
+}
+
+async function fetchWebSearchResults(settings, query, signal, limit = WEB_SEARCH_RESULT_COUNT) {
+  const count = Math.min(10, Math.max(1, Math.round(Number(limit) || WEB_SEARCH_RESULT_COUNT)));
+  const payload = await webSearchModuleRequest(
+    settings,
+    'search',
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: query, count }) },
+    signal,
+    WEB_SEARCH_TIMEOUT_MS,
+    '联网搜索超时，请检查联网模块',
+  );
+  return sanitizeWebSearchResults(payload, count);
+}
+
+async function fetchWebPage(settings, url, signal) {
+  const target = String(url || '').trim();
+  if (!/^https?:\/\//i.test(target)) throw new Error('链接地址无效');
+  const payload = await webSearchModuleRequest(
+    settings,
+    'read',
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: target }) },
+    signal,
+    WEB_SEARCH_READ_TIMEOUT_MS,
+    '读取网页超时，请检查联网模块',
+  );
+  return sanitizeWebPage(payload, target);
+}
+
+const WEB_SEARCH_TOOLS = [
+  {
+    type: 'function',
+    function: {
+      name: 'web_search',
+      description: '搜索互联网获取最新、实时或不确定的信息。根据用户意图生成简洁有效的搜索词；可以换用不同关键词多次搜索，必要时再打开结果网页核对。',
+      parameters: {
+        type: 'object',
+        properties: {
+          query: { type: 'string', description: '搜索关键词，尽量准确、简洁' },
+          count: { type: 'integer', minimum: 1, maximum: 10, description: '返回结果数量，默认 5' },
+        },
+        required: ['query'],
+        additionalProperties: false,
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'read_url',
+      description: '打开一个网页并读取正文。用户给出链接，或需要核对搜索结果网页的具体内容时使用。',
+      parameters: {
+        type: 'object',
+        properties: {
+          url: { type: 'string', description: '完整的 http 或 https 链接' },
+        },
+        required: ['url'],
+        additionalProperties: false,
+      },
+    },
+  },
+];
+
+const WEB_SEARCH_TOOL_PROMPT = '【联网工具】你可以使用 web_search 搜索网页、使用 read_url 阅读网页正文。是否需要联网由你判断：问题涉及最新消息、当前日期或时间、实时数据，或者你不确定的事实时，请先调用 web_search 查询；需要时可以换关键词再次搜索，或打开结果中的链接核对细节。搜索前先理解用户意图，生成准确的关键词。工具返回的编号 [n] 是来源编号，引用资料时请在回答中标注对应编号；不要把摘要当成全文，也不要编造没有获取到的信息。如果工具失败或没有结果，如实说明。不要向用户描述工具调用过程或技术细节。';
+
+function appendWebSearchToolPrompt(messages) {
+  const next = [...messages];
+  const first = next[0];
+  if (first?.role === 'system' && typeof first.content === 'string')
+    next[0] = { ...first, content: `${first.content}\n\n${WEB_SEARCH_TOOL_PROMPT}` };
+  else next.unshift({ role: 'system', content: WEB_SEARCH_TOOL_PROMPT });
+  return next;
+}
+
+function parseWebToolArgs(raw) {
+  try {
+    const value = JSON.parse(String(raw || '{}'));
+    return value && typeof value === 'object' ? value : {};
+  } catch { return {}; }
+}
+
+function webToolErrorMessage(error) {
+  return error instanceof Error ? error.message : String(error || '未知错误');
+}
+
+function createWebSearchToolRunner(settings, signal, onStatus) {
+  const sources = [];
+  const sourceNumbers = new Map();
+  function registerSource(url, title) {
+    const existing = sourceNumbers.get(url);
+    if (existing) {
+      const source = sources[existing - 1];
+      if (source && title && source.title === source.url) source.title = title;
+      return existing;
+    }
+    sources.push({ url, title: title || url });
+    const number = sources.length;
+    sourceNumbers.set(url, number);
+    return number;
+  }
+  async function run(call) {
+    const name = call?.function?.name;
+    const args = parseWebToolArgs(call?.function?.arguments);
+    if (name === 'web_search') {
+      const query = String(args.query || '').trim();
+      if (!query) return { content: '工具执行失败: 缺少搜索关键词', sources: [] };
+      onStatus?.({ status: '正在联网搜索', prompt: query });
+      try {
+        const results = await fetchWebSearchResults(settings, query, signal, typeof args.count === 'number' ? args.count : WEB_SEARCH_RESULT_COUNT);
+        if (!results.length) return { content: `搜索“${query}”没有获取到可用结果。不要编造实时信息，必要时请如实向用户说明。`, sources: [] };
+        const lines = results.map((item) => {
+          const number = registerSource(item.url, item.title);
+          return [
+            `[${number}] ${item.title}`,
+            `链接: ${item.url}`,
+            ...(item.snippet ? [`摘要: ${item.snippet}`] : []),
+          ].join('\n');
+        });
+        return {
+          content: `搜索“${query}”得到以下结果（[n] 是来源编号，引用资料时请在回答中标注）：\n\n${lines.join('\n\n')}`,
+          sources: [],
+        };
+      } catch (error) {
+        if (signal?.aborted) throw error;
+        return { content: `联网搜索失败: ${webToolErrorMessage(error)}。请如实告知用户，不要编造搜索结果。`, sources: [] };
+      }
+    }
+    if (name === 'read_url') {
+      const url = String(args.url || '').trim();
+      if (!/^https?:\/\//i.test(url)) return { content: '工具执行失败: 链接地址无效', sources: [] };
+      onStatus?.({ status: '正在读取网页', prompt: url });
+      try {
+        const page = await fetchWebPage(settings, url, signal);
+        const number = registerSource(page.url, page.title);
+        const lines = [
+          `[${number}] ${page.title}`,
+          `链接: ${page.url}`,
+          ...(page.note ? [`说明: ${page.note}`] : []),
+          ...(page.truncated ? ['（正文较长，已截断）'] : []),
+          '',
+          page.content || '（页面没有可读取的正文）',
+        ];
+        return { content: lines.join('\n'), sources: [] };
+      } catch (error) {
+        if (signal?.aborted) throw error;
+        return { content: `读取网页失败: ${webToolErrorMessage(error)}。请如实告知用户，不要编造网页内容。`, sources: [] };
+      }
+    }
+    return { content: `工具执行失败: 未知工具 ${name || ''}`.trim(), sources: [] };
+  }
+  return {
+    tools: WEB_SEARCH_TOOLS,
+    prompt: WEB_SEARCH_TOOL_PROMPT,
+    run,
+    getSources: () => [...sources],
+  };
+}
+
+function mergeWebSearchSources(first, second) {
+  const merged = [...(first || [])];
+  for (const item of second || [])
+    if (item?.url && !merged.some((entry) => entry.url === item.url)) merged.push(item);
+  return merged;
+}
+
+async function runWebSearchChat(fetchApi, settings, messages, signal, onChunk, onStatus, onSteps) {
+  const runner = createWebSearchToolRunner(settings, signal, onStatus);
+  const working = appendWebSearchToolPrompt(messages);
+  const steps = [];
+  const emitSteps = () => onSteps?.(steps.map((step) => ({ ...step })));
+  let extraSources = [];
+  let usage;
+  for (let round = 0; round < WEB_SEARCH_MAX_ROUNDS; round++) {
+    if (signal.aborted) throw createChatAbortErrorFromSignal(signal);
+    if (round > 0) onStatus?.({ status: '正在思考', prompt: '' });
+    const last = round === WEB_SEARCH_MAX_ROUNDS - 1;
+    const result = await requestToolChat(
+      fetchApi,
+      settings,
+      working,
+      signal,
+      onChunk ? (content, reasoning, toolCalls) => {
+        if (!toolCalls?.length) {
+          if (content || reasoning) onStatus?.(null);
+          onChunk(content, reasoning);
+        }
+      } : undefined,
+      last ? [] : WEB_SEARCH_TOOLS,
+    );
+    if (result.usage) {
+      usage ||= {};
+      for (const [key, value] of Object.entries(result.usage))
+        if (typeof value === 'number') usage[key] = (usage[key] || 0) + value;
+    }
+    extraSources = mergeWebSearchSources(extraSources, result.sources);
+    if (!result.tool_calls.length) {
+      onStatus?.(null);
+      return {
+        content: result.content,
+        reasoning: result.reasoning,
+        sources: mergeWebSearchSources(runner.getSources(), extraSources),
+        ...(usage ? { usage } : {}),
+      };
+    }
+    if (last) {
+      onStatus?.(null);
+      throw new Error('已达到本轮联网工具调用上限');
+    }
+    if (onChunk) onChunk('', '');
+    working.push({
+      role: 'assistant',
+      content: result.content || null,
+      ...(result.reasoning ? { reasoning_content: result.reasoning } : {}),
+      tool_calls: result.tool_calls,
+    });
+    for (const call of result.tool_calls) {
+      const name = call.function?.name || '';
+      const args = parseWebToolArgs(call.function?.arguments);
+      const prompt = name === 'web_search'
+        ? String(args.query || '').trim()
+        : name === 'read_url'
+          ? String(args.url || '').trim()
+          : '';
+      steps.push({ type: 'tool_call', name, prompt, toolCallId: call.id || '' });
+      emitSteps();
+      const output = await runner.run(call);
+      working.push({ role: 'tool', tool_call_id: call.id, content: output.content });
+    }
+    onStatus?.({ status: '正在思考', prompt: '' });
+  }
+  throw new Error('已达到本轮联网工具调用上限');
+}
+
+function createChatAbortErrorFromSignal(signal) {
+  const error = signal.reason instanceof Error ? signal.reason : new Error('已暂停生成');
+  if (!error.code) error.code = 'stopped';
+  return error;
+}
 
 // BEGIN SHARED REQUEST ERRORS
 const requestErrorLogKey = 'orbit-request-errors-v1'
@@ -9104,7 +9488,7 @@ function render() {
   $('#chatModelQuick').value = state.settings.chatModel;
   $('#reasoningEffortQuick').value = state.settings.reasoningEffort || 'auto';
   $('#chatWebSearch').checked = Boolean(state.settings.chatWebSearch);
-  $('#chatWebSearchMode').value = state.settings.chatWebSearchMode;
+  $('#chatWebSearchMode').value = state.settings.chatWebSearchMode || 'web_search_options';
   $('#chatWebSearchMode').disabled = !state.settings.chatWebSearch;
   syncCustomSelect($('#chatWebSearchMode'));
   $('#chatStream').checked = Boolean(state.settings.chatStream);
@@ -9265,12 +9649,12 @@ function renderConversations() {
 }
 
 function snapshotChatContext(previous = activeConversation()?.chatContext) {
-  const { chatModel, systemPrompt, reasoningEffort, chatStream, chatWebSearch, chatImageTools } = state.settings;
-  return { ...cloneValue(previous || {}), settings: { ...cloneValue(previous?.settings || {}), chatModel, systemPrompt, reasoningEffort, chatStream, chatWebSearch, chatImageTools }, contextMode: state.contextMode };
+  const { chatModel, systemPrompt, reasoningEffort, chatStream, chatWebSearch, chatWebSearchMode, chatImageTools } = state.settings;
+  return { ...cloneValue(previous || {}), settings: { ...cloneValue(previous?.settings || {}), chatModel, systemPrompt, reasoningEffort, chatStream, chatWebSearch, chatWebSearchMode, chatImageTools }, contextMode: state.contextMode };
 }
 function applyChatContext(context) {
   if (!context) return;
-  ['chatModel', 'systemPrompt', 'reasoningEffort', 'chatStream', 'chatWebSearch', 'chatImageTools'].forEach((key) => {
+  ['chatModel', 'systemPrompt', 'reasoningEffort', 'chatStream', 'chatWebSearch', 'chatWebSearchMode', 'chatImageTools'].forEach((key) => {
     if (context.settings[key] !== undefined) state.settings[key] = context.settings[key];
   });
   state.contextMode = context.contextMode;
@@ -10984,12 +11368,12 @@ async function buildRequestMessages(conversationId, settings, contextMode) {
   };
   for (const message of source) {
     if (message.toolRounds?.length) messages.push(...agentMessages(message));
-    if (message.role === 'assistant' && !message.content.trim() && !message.reasoning?.trim()) continue;
+    if (message.role === 'assistant' && !message.content.trim() && !message.reasoning?.trim() && !message.server_tool_calls?.length) continue;
     const imageRecords = messageExportImages(message).filter(image => image.mediaType !== 'video');
     const current = [...conversation.messages].reverse().find(item => item.role === 'user');
     const carryImages = settings.chatHistoryImages === 'all' || message.id === current?.id;
     if (message.role === 'assistant' && carryImages && imageRecords.length) {
-      messages.push({ role: 'assistant', content: await chatDocuments.content(message.content, message.files), ...(message.reasoning ? { reasoning_content: message.reasoning } : {}) });
+      messages.push({ role: 'assistant', content: await chatDocuments.content(message.content, message.files), ...(message.reasoning ? { reasoning_content: message.reasoning } : {}), ...(message.server_tool_calls?.length ? { server_tool_calls: message.server_tool_calls } : {}) });
       messages.push({
         role: 'user',
         content: await chatImageContent(
@@ -11001,7 +11385,7 @@ async function buildRequestMessages(conversationId, settings, contextMode) {
       });
       continue;
     }
-    messages.push({ role: message.role, content: await chatDocuments.content(await chatImageContent(message, imageRecords, carryImages, readImage), message.files), ...(message.role === 'assistant' && message.reasoning ? { reasoning_content: message.reasoning } : {}) });
+    messages.push({ role: message.role, content: await chatDocuments.content(await chatImageContent(message, imageRecords, carryImages, readImage), message.files), ...(message.role === 'assistant' && message.reasoning ? { reasoning_content: message.reasoning } : {}), ...(message.role === 'assistant' && message.server_tool_calls?.length ? { server_tool_calls: message.server_tool_calls } : {}) });
   }
   if (settings.systemPrompt) messages.unshift({ role: 'system', content: settings.systemPrompt });
   return messages;
@@ -11018,7 +11402,8 @@ function renderChatRunState() {
   button.innerHTML = run ? '<span>■</span>' : '<span>↑</span>';
   button.disabled = false;
   const streaming = run && findStreamingMessage(run);
-  $('#agentActivity').hidden = !activity || Boolean(streaming?.steps?.length);
+  const webToolOnly = Boolean(streaming?.steps?.length) && streaming.steps.every((step) => step.type === 'tool_call' && (step.name === 'web_search' || step.name === 'read_url'));
+  $('#agentActivity').hidden = !activity || (Boolean(streaming?.steps?.length) && !webToolOnly);
   $('#agentActivityLabel').textContent = activity?.status || '';
   $('#agentActivityPrompt').textContent = activity?.prompt || '';
   $('#agentActivityPrompt').hidden = !activity?.prompt;
@@ -11030,7 +11415,7 @@ function setAgentActivity(activity, run) {
   if (state.activeConversationId !== run.id) return;
   renderChatRunState();
   const message = findStreamingMessage(run);
-  const summary = message && document.querySelector('[data-message-id="' + message.id + '"] .message-reasoning summary');
+  const summary = message && !message.steps?.length ? document.querySelector('[data-message-id="' + message.id + '"] .message-reasoning summary') : null;
   if (summary && !message.content) summary.textContent = activity?.status || '正在思考';
 }
 
@@ -11162,7 +11547,7 @@ function updateStreamingMessage(run, content, immediate = false, reasoning = nul
   }, 40);
 }
 
-function finalizeStreamingMessage(run, content, reasoning = null, sources = []) {
+function finalizeStreamingMessage(run, content, reasoning = null, sources = [], serverToolCalls = undefined) {
   window.clearTimeout(run.timer);
   run.timer = 0;
   if (!run.messageId) {
@@ -11177,7 +11562,8 @@ function finalizeStreamingMessage(run, content, reasoning = null, sources = []) 
   message.content = content;
   if (reasoning !== null) message.reasoning = reasoning;
   if (sources?.length) message.sources = sources;
-  if (!content.trim() && !message.reasoning?.trim() && !message.imageIds?.length && !message.toolRounds?.length && !message.steps?.length) {
+  if (serverToolCalls?.length) message.server_tool_calls = serverToolCalls;
+  if (!content.trim() && !message.reasoning?.trim() && !message.imageIds?.length && !message.toolRounds?.length && !message.steps?.length && !message.server_tool_calls?.length) {
     const conversation = state.conversations.find((entry) => entry.messages.some((item) => item.id === messageId));
     const index = conversation ? conversation.messages.findIndex((entry) => entry.id === messageId) : -1;
     if (index >= 0) conversation.messages.splice(index, 1);
@@ -11311,11 +11697,12 @@ async function sendMessage() {
     if (useDemo) response = await demoReply(run, content, Boolean(attachments.length), streamEnabled);
     else response = settings.chatImageTools ? await requestChatAgent(run, streamEnabled) : await requestChat(run, streamEnabled);
     run.metrics = buildChatMetrics(run, response, response.content);
-    if (streamEnabled || settings.chatImageTools) finalizeStreamingMessage(run, response.content, response.reasoning, response.sources);
+    if (streamEnabled || settings.chatImageTools || run.messageId) finalizeStreamingMessage(run, response.content, response.reasoning, response.sources, response.server_tool_calls);
     else {
       const message = createMessage('assistant', response.content);
       if (response.reasoning) message.reasoning = response.reasoning;
       if (response.sources?.length) message.sources = response.sources;
+      if (response.server_tool_calls?.length) message.server_tool_calls = response.server_tool_calls;
       if (run.metrics) message.metrics = run.metrics;
       addMessage(message, conversationId);
     }
@@ -11391,10 +11778,16 @@ async function requestChatAgent(run, streamEnabled) {
   const signal = run.controller.signal;
   const timeout = setTimeout(() => run.controller?.abort(), 1800000);
   try {
-    return await runImageAgent({
+    const rawMessages = await buildRequestMessages(run.id, settings, run.contextMode);
+    const timedMessages = rawMessages;
+    const webSearchRunner = isExternalWebSearch(settings)
+      ? createWebSearchToolRunner(settings, signal, (activity) => setAgentActivity(activity, run))
+      : null;
+    const result = await runImageAgent({
       fetch: apiFetch,
       settings: { ...settings, chatBaseUrl: chatEndpoint(settings) },
-      messages: await buildRequestMessages(run.id, settings, run.contextMode),
+      messages: timedMessages,
+      webSearch: webSearchRunner,
       imageModels: modelCatalog.image,
       imageIds: conversation.messages.flatMap((message) => [...(message.imageIds || []), ...messageBatchImages(message).map((image) => image.id)]).filter((id) => { const image = storedImages.get(id); return image?.type === 'image' && image.mediaType !== 'video'; }),
       signal,
@@ -11424,6 +11817,7 @@ async function requestChatAgent(run, streamEnabled) {
         persist(); if (state.activeConversationId === run.id) renderMessages();
       }
     });
+    return { ...result, sources: mergeWebSearchSources(webSearchRunner?.getSources() || [], result.sources) };
   } finally { clearTimeout(timeout); }
 }
 
@@ -11432,8 +11826,37 @@ async function requestChat(run, streamEnabled) {
   const endpoint = chatEndpoint(settings);
   const responses = settings.chatApiFormat === 'responses';
   if (run.stopped) throw createChatAbortError(run);
-  const messages = await buildRequestMessages(run.id, settings, run.contextMode);
+  const rawMessages = await buildRequestMessages(run.id, settings, run.contextMode);
   if (run.stopped) throw createChatAbortError(run);
+  const timedMessages = rawMessages;
+  if (run.stopped) throw createChatAbortError(run);
+  if (isExternalWebSearch(settings)) {
+    const timeout = window.setTimeout(() => run.controller.abort(), 300000);
+    try {
+      const webResult = await runWebSearchChat(
+        apiFetch,
+        { ...settings, chatBaseUrl: endpoint },
+        timedMessages,
+        run.controller.signal,
+        streamEnabled ? (content, reasoning) => updateStreamingMessage(run, content, false, reasoning) : undefined,
+        (activity) => setAgentActivity(activity, run),
+        (steps) => {
+          if (run.stopped) return;
+          const message = ensureStreamingMessage(run);
+          message.steps = steps.map((step) => ({ ...step }));
+          updateStreamingMessage(run, message.content, true, message.reasoning);
+        },
+      );
+      if (run.stopped) throw createChatAbortError(run);
+      return { ...webResult, sources: mergeWebSearchSources(webResult.sources) };
+    } catch (error) {
+      if (error?.name === 'AbortError' || error?.code === 'stopped') throw createChatAbortError(run);
+      throw error;
+    } finally {
+      window.clearTimeout(timeout);
+    }
+  }
+  const messages = timedMessages;
   await new Promise((resolve) => window.setTimeout(resolve, 0));
   if (run.stopped) throw createChatAbortError(run);
   const body = { model: settings.chatModel, messages: chatReasoningMessages(messages, settings), temperature: 0.7, stream: Boolean(streamEnabled) };
@@ -11461,7 +11884,8 @@ async function requestChat(run, streamEnabled) {
     const response = await sendRequest();
     if (!response.ok || isHtmlResponse(response)) throw new Error(await readRequestError(response, settings.proxyEnabled));
     if (streamEnabled) {
-      return await readChatStream(response, run, responses, settings.proxyEnabled);
+      const streamed = await readChatStream(response, run, responses, settings.proxyEnabled);
+      return streamed;
     }
     await new Promise((resolve) => window.setTimeout(resolve, 0));
     let payload = await readApiJson(response, settings.proxyEnabled);
@@ -11470,8 +11894,9 @@ async function requestChat(run, streamEnabled) {
     const assistantMessage = payload?.choices?.[0]?.message;
     const content = extractChatText(assistantMessage?.content);
     const reasoning = extractMessageReasoning(assistantMessage);
-    if (!content.trim() && !reasoning.trim()) throw new Error('接口没有返回可显示的内容');
-    return { content, reasoning, sources: addUrlCitations([], assistantMessage?.annotations), usage };
+    const serverToolCalls = Array.isArray(assistantMessage?.server_tool_calls) ? assistantMessage.server_tool_calls : undefined;
+    if (!content.trim() && !reasoning.trim() && !serverToolCalls?.length) throw new Error('接口没有返回可显示的内容');
+    return { content, reasoning, sources: addUrlCitations([], assistantMessage?.annotations), usage, ...(serverToolCalls ? { server_tool_calls: serverToolCalls } : {}) };
   } catch (error) {
     if (error.name === 'AbortError') throw createChatAbortError(run);
     throw error;
@@ -11487,9 +11912,10 @@ async function readChatStream(response, run, responses = false, proxied = false)
     const assistantMessage = payload?.choices?.[0]?.message;
     const content = extractChatText(assistantMessage?.content);
     const reasoning = extractMessageReasoning(assistantMessage);
-    if (!content.trim() && !reasoning.trim()) throw new Error('接口没有返回可显示的内容');
+    const serverToolCalls = Array.isArray(assistantMessage?.server_tool_calls) ? assistantMessage.server_tool_calls : undefined;
+    if (!content.trim() && !reasoning.trim() && !serverToolCalls?.length) throw new Error('接口没有返回可显示的内容');
     updateStreamingMessage(run, content, true, reasoning);
-    return { content, reasoning, sources: addUrlCitations([], assistantMessage?.annotations), usage: payload?.usage };
+    return { content, reasoning, sources: addUrlCitations([], assistantMessage?.annotations), usage: payload?.usage, ...(serverToolCalls ? { server_tool_calls: serverToolCalls } : {}) };
   }
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
@@ -11498,6 +11924,7 @@ async function readChatStream(response, run, responses = false, proxied = false)
   let reasoning = '';
   const sources = [];
   let usage = null;
+  let serverToolCalls;
   const readLine = (line) => {
     const trimmed = line.trim();
     if (!trimmed.startsWith('data:')) return false;
@@ -11511,7 +11938,11 @@ async function readChatStream(response, run, responses = false, proxied = false)
     if (responses) payload = fromResponsesEvent(payload);
     if (!payload) return false;
     if (payload?.error?.message) throw new Error(payload.error.message);
-    for (const choice of payload?.choices || []) addUrlCitations(sources, (choice?.delta || choice?.message)?.annotations);
+    for (const choice of payload?.choices || []) {
+      addUrlCitations(sources, (choice?.delta || choice?.message)?.annotations);
+      const calls = (choice?.delta || choice?.message)?.server_tool_calls;
+      if (Array.isArray(calls) && calls.length) serverToolCalls = calls;
+    }
     const delta = extractStreamDelta(payload);
     const reasoningDelta = extractStreamReasoning(payload);
     if (delta || reasoningDelta) {
@@ -11554,11 +11985,11 @@ async function readChatStream(response, run, responses = false, proxied = false)
     try { reader.releaseLock(); } catch { }
   }
   updateStreamingMessage(run, content, true, reasoning);
-  if (!content.trim() && !reasoning.trim()) {
+  if (!content.trim() && !reasoning.trim() && !serverToolCalls?.length) {
     if (run.stopped) throw createChatAbortError(run);
     throw new Error('接口没有返回可显示的内容');
   }
-  return { content, reasoning, sources, usage };
+  return { content, reasoning, sources, usage, ...(serverToolCalls ? { server_tool_calls: serverToolCalls } : {}) };
 }
 
 async function parseImageResponse(response, endpoint, isEdit, proxied) {
@@ -14437,6 +14868,54 @@ async function testProxyConnection() {
   }
 }
 
+function setWebSearchTestStatus(status, message) {
+  const output = $('#webSearchModuleStatus');
+  output.classList.remove('success', 'error');
+  if (status) output.classList.add(status);
+  output.textContent = message;
+}
+
+async function testWebSearchConnection() {
+  const button = $('#testWebSearchModule');
+  const moduleUrl = normalizeProxyUrl($('#webSearchModuleUrl').value);
+  try {
+    const parsed = new URL(moduleUrl);
+    if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error();
+  } catch {
+    setWebSearchTestStatus('error', '请输入有效的 HTTP 联网模块地址');
+    showErrorToast('请输入有效的 HTTP 联网模块地址');
+    $('#webSearchModuleUrl').focus();
+    return;
+  }
+  button.disabled = true;
+  button.textContent = '测试中';
+  setWebSearchTestStatus('', '正在连接联网模块');
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 8000);
+  try {
+    // 联网模块独立于对话代理: 无论代理是否开启都直连模块。
+    const response = await fetch(joinProxyPath(moduleUrl, 'health'), { cache: 'no-store', signal: controller.signal });
+    if (!response.ok) throw new Error(`联网模块返回 ${response.status}`);
+    const payload = await response.json();
+    if (!payload?.ok || payload.service !== 'orbit-web-search') throw new Error('该地址不是 Orbit 联网模块');
+    setWebSearchTestStatus('success', `连接成功，搜索源 ${payload.provider || '已就绪'}`);
+    showToast('联网模块连接成功');
+  } catch (error) {
+    const rawMessage = error?.message || '';
+    const message = error.name === 'AbortError'
+      ? '连接联网模块超时'
+      : rawMessage === '该地址不是 Orbit 联网模块' || rawMessage.startsWith('联网模块返回')
+        ? rawMessage
+        : '无法连接联网模块，请检查地址或服务是否已启动';
+    setWebSearchTestStatus('error', message);
+    showErrorToast(message);
+  } finally {
+    window.clearTimeout(timeout);
+    button.disabled = false;
+    button.textContent = '测试连接';
+  }
+}
+
 let activeSettingsTab = 'chat';
 function selectSettingsTab(id, focus = false) {
   const buttons = $$('#settingsBackdrop [data-settings-tab]');
@@ -14555,6 +15034,9 @@ function fillSettingsForm() {
   $('#demoMode').checked = state.settings.demoMode;
   $('#imagePrivacyEnabled').checked = state.settings.imagePrivacyEnabled;
   $('#proxyUrl').value = state.settings.proxyUrl || defaultState.settings.proxyUrl;
+  $('#webSearchModuleUrl').value = state.settings.webSearchModuleUrl || defaultState.settings.webSearchModuleUrl;
+  syncWebSearchModuleField();
+  setWebSearchTestStatus('', '尚未测试联网模块');
   $('#proxyEnabled').checked = Boolean(state.settings.proxyEnabled);
   if (state.settings.proxyEnabled) verifiedProxyUrl = normalizeProxyUrl(state.settings.proxyUrl);
   updateProxyToggleState();
@@ -14630,7 +15112,7 @@ function saveSettings() {
     showErrorToast('代理地址尚未通过连接测试');
     return;
   }
-  state.settings = { theme: $('#themeSetting').value, defaultView: $('#defaultView').value, imageProvider: $('#imageProvider').value, chatImageTools: Boolean(state.settings.chatImageTools), imageAgentInstruction: $('#imageAgentInstruction').value.trim(), imageAgentPreview: $('#imageAgentPreview').checked, imageAgentAutoParameters: $('#imageAgentAutoParameters').checked, chatHistoryImages: $('#chatHistoryImages').value, conversationSort: $('#conversationSort').value, chatImagePreview: $('#chatImagePreview').checked, cacheChatImages: $('#cacheChatImages').checked, chatSendReasoning: $('#chatSendReasoning').checked, showChatMetrics: $('#showChatMetrics').checked, imageAgentRetryErrors: $('#imageAgentRetryErrors').checked, imageAgentRetryMismatch: $('#imageAgentRetryMismatch').checked, imageAgentErrorRetryLimit, imageAgentMismatchRetryLimit, chatApiFormat: $('#chatApiFormat').value, chatBaseUrl: $('#chatBaseUrl').value.trim(), chatApiKey: $('#chatApiKey').value.trim(), chatModel: $('#chatModel').value.trim(), imageBaseUrl: $('#imageBaseUrl').value.trim(), imageApiKey: $('#imageApiKey').value.trim(), imageModel, imageOptions: { ...state.settings.imageOptions, model: imageModel, countMode: imageCountMode, backgroundMode: imageBackgroundMode }, imageCountMode, imageBackgroundMode, imageReturnBase64: $('#imageReturnBase64').checked, imagePreventPromptRewrite: $('#imagePreventPromptRewrite').checked, persistInputContent: $('#persistInputContent').checked, compressRequestImages, requestImageCompressionLimitMb, systemPrompt: $('#systemPrompt').value.trim(), reasoningEffort: $('#reasoningEffort').value, chatWebSearch: Boolean(state.settings.chatWebSearch), chatWebSearchMode: state.settings.chatWebSearchMode, chatStream: Boolean(state.settings.chatStream), imagePolishSystemPrompt: $('#imagePolishSystemPrompt').value.trim(), imagePolishInstruction: state.settings.imagePolishInstruction, imagePromptTemplates: getImagePromptTemplates(), activeImagePromptTemplateId: state.settings.activeImagePromptTemplateId || '', imagePolishTemplates: getPolishTemplates(), activeImagePolishTemplateId: state.settings.activeImagePolishTemplateId || '', proxyUrl, proxyEnabled, imagePrivacyEnabled: $('#imagePrivacyEnabled').checked, imagePrivacyMode: $('#imagePrivacyMode').value, demoMode: $('#demoMode').checked, deleteRetriedRecordOnSuccess: $('#deleteRetriedRecordOnSuccess').checked, clearInputAfterSubmit: $('#clearInputAfterSubmit').checked, alwaysShowRetryButton: $('#alwaysShowRetryButton').checked };
+  state.settings = { theme: $('#themeSetting').value, defaultView: $('#defaultView').value, imageProvider: $('#imageProvider').value, chatImageTools: Boolean(state.settings.chatImageTools), imageAgentInstruction: $('#imageAgentInstruction').value.trim(), imageAgentPreview: $('#imageAgentPreview').checked, imageAgentAutoParameters: $('#imageAgentAutoParameters').checked, chatHistoryImages: $('#chatHistoryImages').value, conversationSort: $('#conversationSort').value, chatImagePreview: $('#chatImagePreview').checked, cacheChatImages: $('#cacheChatImages').checked, chatSendReasoning: $('#chatSendReasoning').checked, showChatMetrics: $('#showChatMetrics').checked, imageAgentRetryErrors: $('#imageAgentRetryErrors').checked, imageAgentRetryMismatch: $('#imageAgentRetryMismatch').checked, imageAgentErrorRetryLimit, imageAgentMismatchRetryLimit, chatApiFormat: $('#chatApiFormat').value, chatBaseUrl: $('#chatBaseUrl').value.trim(), chatApiKey: $('#chatApiKey').value.trim(), chatModel: $('#chatModel').value.trim(), imageBaseUrl: $('#imageBaseUrl').value.trim(), imageApiKey: $('#imageApiKey').value.trim(), imageModel, imageOptions: { ...state.settings.imageOptions, model: imageModel, countMode: imageCountMode, backgroundMode: imageBackgroundMode }, imageCountMode, imageBackgroundMode, imageReturnBase64: $('#imageReturnBase64').checked, imagePreventPromptRewrite: $('#imagePreventPromptRewrite').checked, persistInputContent: $('#persistInputContent').checked, compressRequestImages, requestImageCompressionLimitMb, systemPrompt: $('#systemPrompt').value.trim(), reasoningEffort: $('#reasoningEffort').value, chatWebSearch: Boolean(state.settings.chatWebSearch), chatWebSearchMode: state.settings.chatWebSearchMode, webSearchModuleUrl: normalizeProxyUrl($('#webSearchModuleUrl').value) || defaultState.settings.webSearchModuleUrl, chatStream: Boolean(state.settings.chatStream), imagePolishSystemPrompt: $('#imagePolishSystemPrompt').value.trim(), imagePolishInstruction: state.settings.imagePolishInstruction, imagePromptTemplates: getImagePromptTemplates(), activeImagePromptTemplateId: state.settings.activeImagePromptTemplateId || '', imagePolishTemplates: getPolishTemplates(), activeImagePolishTemplateId: state.settings.activeImagePolishTemplateId || '', proxyUrl, proxyEnabled, imagePrivacyEnabled: $('#imagePrivacyEnabled').checked, imagePrivacyMode: $('#imagePrivacyMode').value, demoMode: $('#demoMode').checked, deleteRetriedRecordOnSuccess: $('#deleteRetriedRecordOnSuccess').checked, clearInputAfterSubmit: $('#clearInputAfterSubmit').checked, alwaysShowRetryButton: $('#alwaysShowRetryButton').checked };
   for (const kind of ['chat', 'image']) {
     state.settings[`${kind}CustomModels`] = $(`#${kind}CustomModels`).value.trim();
     state.settings[`${kind}FetchedModels`] = [...modelCatalog[kind]];
@@ -15577,8 +16059,14 @@ function updateChatWebSearch() {
   persist();
 }
 
+function syncWebSearchModuleField() {
+  const field = $('#webSearchModuleField');
+  if (field) field.hidden = state.settings.chatWebSearchMode !== 'module';
+}
+
 function updateChatWebSearchMode() {
   state.settings.chatWebSearchMode = $('#chatWebSearchMode').value;
+  syncWebSearchModuleField();
   persist();
 }
 
@@ -15819,6 +16307,8 @@ function bindEvents() {
   $('#proxyUrl').addEventListener('input', invalidateProxyConnection);
   bindProxyUrlHistory();
   $('#testProxyConnection').addEventListener('click', testProxyConnection);
+  $('#webSearchModuleUrl').addEventListener('input', () => setWebSearchTestStatus('', '尚未测试联网模块'));
+  $('#testWebSearchModule').addEventListener('click', testWebSearchConnection);
   $('#exportRequestErrors').addEventListener('click', exportRequestErrors);
   $('#proxyEnabled').addEventListener('change', () => {
     if ($('#proxyEnabled').checked && normalizeProxyUrl($('#proxyUrl').value) !== verifiedProxyUrl) {

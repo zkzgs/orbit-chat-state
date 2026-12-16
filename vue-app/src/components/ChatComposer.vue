@@ -19,6 +19,7 @@ const webSearchModes = [
   { value: 'web_search_options', label: '参数' },
   { value: 'web_search', label: '工具' },
   { value: 'deepseek', label: 'DeepSeek' },
+  { value: 'module', label: '外部模块' },
 ]
 let dragDepth = 0
 function keydown(event: KeyboardEvent) {
@@ -179,7 +180,7 @@ onUnmounted(() => {
         </button>
         <label
           class="search-toggle"
-          title="开启后按右侧联网方式发送联网参数；是否真正联网由接口和模型决定，不支持时直接显示接口报错"
+          title="开启后允许模型联网搜索"
           ><input
             v-model="workspace.state.settings.chatWebSearch"
             type="checkbox"
@@ -188,7 +189,7 @@ onUnmounted(() => {
         >
         <label
           class="quick-setting search-mode-setting"
-          title="联网方式：参数=web_search_options；工具=tools 里加 web_search；DeepSeek=tools 里加 deepseek_web_search 和 deepseek_read_url"
+          title="选择联网方式"
           ><CustomSelect
             v-model="workspace.state.settings.chatWebSearchMode"
             id="chatWebSearchMode"
@@ -286,7 +287,7 @@ onUnmounted(() => {
             </button>
             <label
               class="search-toggle"
-              title="开启后按右侧联网方式发送联网参数；是否真正联网由接口和模型决定，不支持时直接显示接口报错"
+              title="开启后允许模型联网搜索"
               ><input
                 v-model="workspace.state.settings.chatWebSearch"
                 type="checkbox"
@@ -294,7 +295,7 @@ onUnmounted(() => {
             >
             <label
               class="quick-setting search-mode-setting"
-              title="联网方式：参数=web_search_options；工具=tools 里加 web_search；DeepSeek=tools 里加 deepseek_web_search 和 deepseek_read_url"
+              title="选择联网方式"
               ><CustomSelect
                 v-model="workspace.state.settings.chatWebSearchMode"
                 id="chatWebSearchModeMenu"

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const sources = ['proxy-server.js', 'web-server.js'];
+const sources = ['proxy-server.js', 'web-server.js', 'web-search-server.js', 'cloudflare-worker-search.js'];
 
 for (const file of sources) {
   test(`${file} only requires Node builtins`, async () => {

@@ -6,9 +6,16 @@ import ChatMessage from '../components/ChatMessage.vue'
 const workspace = useWorkspaceStore()
 const chat = useChatStore()
 const messages = computed(() => workspace.activeConversation?.messages || [])
-const agentTimelineOpen = computed(() =>
-  Boolean(messages.value.find((message) => message.id === chat.streamingId)?.steps?.length),
-)
+const agentTimelineOpen = computed(() => {
+  const steps =
+    messages.value.find((message) => message.id === chat.streamingId)?.steps ||
+    []
+  return steps.some(
+    (step) =>
+      step.type !== 'tool_call' ||
+      !['web_search', 'read_url'].includes(step.name || ''),
+  )
+})
 async function quickPrompt(text: string) {
   chat.draft = text
   await nextTick()
