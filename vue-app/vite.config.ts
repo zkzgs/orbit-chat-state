@@ -2,11 +2,21 @@ import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 import { minify } from 'html-minifier-terser'
+import { readKatexCss } from './scripts/katex-css.mjs'
 
 export default defineConfig({
   base: './',
   plugins: [
     vue(),
+    {
+      name: 'orbit-katex-css',
+      resolveId(id) {
+        if (id === 'virtual:orbit-katex.css') return '\0virtual:orbit-katex.css'
+      },
+      async load(id) {
+        if (id === '\0virtual:orbit-katex.css') return await readKatexCss()
+      },
+    },
     viteSingleFile(),
     {
       name: 'compress-html',

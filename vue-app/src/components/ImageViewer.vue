@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useWorkspaceStore } from '../stores/workspace'
 import { useInterfaceStore } from '../stores/interface'
 import { useViewerStore } from '../stores/viewer'
 import { usePanzoom } from '../composables/usePanzoom'
 import { useImageInfo } from '../composables/useImageInfo'
 import { formatBytes } from '../utils/format'
+import { imageStorage } from '../storage/database'
 
 const ui = useInterfaceStore()
 const viewer = useViewerStore()
@@ -13,11 +14,52 @@ const workspace = useWorkspaceStore()
 const image = ref<HTMLImageElement | null>(null)
 const wrap = ref<HTMLElement | null>(null)
 const source = computed(() => ui.viewer.sources[ui.viewer.index] || '')
+const cacheChatImages = computed(
+  () => workspace.state.settings.cacheChatImages !== false,
+)
+const displaySource = ref('')
+let unsubscribeChatImages: (() => void) | undefined
+watch(
+  () => [ui.viewer.open, source.value, cacheChatImages.value] as const,
+  ([open, raw, cache]) => {
+    if (!open || !raw) {
+      displaySource.value = ''
+      return
+    }
+    if (/^https?:\/\//i.test(raw) && cache) {
+      const peeked = imageStorage.peekChatImage(raw)
+      if (peeked?.src && !peeked.failed) {
+        displaySource.value = peeked.src
+        return
+      }
+      displaySource.value = ''
+      void imageStorage
+        .resolveChatImage(raw, { persist: true })
+        .then((result: { src: string }) => {
+          if (ui.viewer.open && source.value === raw && cacheChatImages.value)
+            displaySource.value = result.src
+        })
+      return
+    }
+    displaySource.value = raw
+  },
+  { immediate: true },
+)
+onMounted(() => {
+  unsubscribeChatImages = imageStorage.subscribeChatImage(({ url, src }: { url: string; src: string }) => {
+    if (!ui.viewer.open) return
+    if (source.value === url && cacheChatImages.value)
+      displaySource.value = src
+  })
+})
+onUnmounted(() => unsubscribeChatImages?.())
 const isVideo = computed(() => storedImage.value?.mediaType === 'video')
 const storedImage = computed(() =>
   workspace.images.find((image) => image.src === source.value),
 )
-const info = useImageInfo(() => (ui.viewer.open ? source.value : ''))
+const info = useImageInfo(() =>
+  ui.viewer.open && displaySource.value ? displaySource.value : '',
+)
 const details = computed(() =>
   info.value
     ? [
@@ -31,7 +73,7 @@ const zoom = usePanzoom(
   image,
   wrap,
   () => ui.viewer.open,
-  () => source.value,
+  () => displaySource.value,
 )
 const scale = zoom.scale
 const centered = computed(
@@ -60,14 +102,14 @@ const centered = computed(
         v-show="!isVideo"
         id="viewerImage"
         ref="image"
-        v-image-source.full="ui.viewer.open && !isVideo ? source : undefined"
+        v-image-source.full="ui.viewer.open && !isVideo ? displaySource : undefined"
         alt="图片预览"
         draggable="false"
         @load="zoom.initialize"
       /><video
         v-if="ui.viewer.open && isVideo"
         id="viewerVideo"
-        v-image-source.full="source"
+        v-image-source.full="displaySource"
         controls
         playsinline
         preload="metadata"

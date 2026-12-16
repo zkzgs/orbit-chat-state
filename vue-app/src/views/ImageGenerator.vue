@@ -243,6 +243,7 @@ watch(
           ><ModelInput
             id="imageModelQuick" placeholder="选择或输入模型"
             v-model="workspace.state.settings.imageModel"
+            :base-url="workspace.state.settings.imageBaseUrl"
             :models="workspace.modelChoices('image')"
             label="当前生图模型"
         /></label>

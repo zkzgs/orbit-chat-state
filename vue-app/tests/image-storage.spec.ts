@@ -255,13 +255,13 @@ for (const [version, url, other] of [
         json: { choices: [{ message: { content: '收到原图' } }] },
       })
     })
-    await page.goto(url)
+    await page.goto(url + '#/image')
     const thumbnail = page.locator('.history-image-button img').first()
     await expect(thumbnail).toHaveJSProperty('naturalWidth', 640)
     await expect(thumbnail).toHaveJSProperty('naturalHeight', 320)
     await expect.poll(async () => (await stored(page)).assets.length).toBe(1)
     const data = await stored(page)
-    expect(data.version).toBe(2)
+    expect(data.version).toBe(3)
     expect(data.records.find((record) => record.id === 'shared').src).toBe('')
     expect(data.assets[0].data).toBe(original)
     expect(data.thumbnails[0].type).toBe('image/webp')
@@ -295,7 +295,7 @@ for (const [version, url, other] of [
     ).toBe(true)
     expect(JSON.stringify(requests)).not.toContain('orbit-image:')
     expect((await stored(page)).assets).toHaveLength(1)
-    await page.goto(other)
+    await page.goto(other + '#/image')
     await expect(
       page.locator('.history-image-button img').first(),
     ).toHaveJSProperty('naturalWidth', 640)
@@ -473,7 +473,7 @@ for (const [version, url, other] of [
       })
     })
     await seedLegacy(page)
-    await page.goto(url)
+    await page.goto(url + '#/image')
 
     const historyImage = page.locator('.history-image-button img').first()
     await expect(historyImage).toHaveAttribute('data-image-id', 'shared')
@@ -544,7 +544,7 @@ for (const [version, url, other] of [
     page,
   }) => {
     const original = await seedLegacy(page)
-    await page.goto(url)
+    await page.goto(url + '#/image')
     await expect(
       page.locator('.history-image-button img').first(),
     ).toHaveJSProperty('naturalWidth', 640)
@@ -742,7 +742,7 @@ for (const [version, url, other] of [
         db.close()
       })
       await page.setViewportSize({ width, height: 844 })
-      await page.goto(url)
+      await page.goto(url + '#/image')
       await expect(
         page.locator('#imageHistoryTitle .history-count'),
       ).toHaveText('1000')

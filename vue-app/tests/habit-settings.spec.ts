@@ -50,6 +50,7 @@ async function seed(
         JSON.stringify({
           settings: {
             demoMode: false,
+            defaultView: 'image',
             imageApiKey: 'test-only',
             imageBaseUrl: 'https://habits.test/v1',
             imagePromptTemplates: ['shared', 'failed-shared'].includes(mode)
@@ -214,7 +215,8 @@ async function seed(
     },
     { mode, settings },
   )
-  await page.reload()
+  // 初始页面会把默认路由写入 hash，重新打开无 hash 地址以应用刚写入的默认视图。
+  await page.goto(url)
   await expect(
     page.locator('#imageHistory [data-task-id="old-task"]').first(),
   ).toBeVisible()

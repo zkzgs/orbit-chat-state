@@ -359,6 +359,7 @@ function onTabKey(event: KeyboardEvent) {
                   id="chatModel"
                   placeholder="选择或输入默认模型"
                   label="对话模型"
+                  :base-url="settings.draft.chatBaseUrl"
                   :loading="settings.loadingModels.chat"
                   :empty-message="settings.modelStatus.chat"
                   @retry="settings.loadModels('chat')"
@@ -516,6 +517,7 @@ function onTabKey(event: KeyboardEvent) {
                   id="imageModel"
                   placeholder="选择或输入默认模型"
                   label="生图模型"
+                  :base-url="settings.draft.imageBaseUrl"
                   :loading="settings.loadingModels.image"
                   :empty-message="settings.modelStatus.image"
                   @retry="settings.loadModels('image')"
@@ -721,6 +723,19 @@ function onTabKey(event: KeyboardEvent) {
                   { value: 'created', label: '创建时间' },
                 ]"
               />
+            </label>
+            <label class="toggle-row"
+              ><span
+                ><strong>缓存对话模型发送的图片</strong>
+                <small
+                  >将模型回复中的外链图片保存到本机，避免链接失效或每次加载内容变化；站内生成的图片不受影响</small
+                ></span
+              >
+              <input
+                id="cacheChatImages"
+                type="checkbox"
+                v-model="settings.draft.cacheChatImages"
+              /><span class="toggle-ui"></span>
             </label>
             <label class="toggle-row"
               ><span
@@ -950,9 +965,21 @@ function onTabKey(event: KeyboardEvent) {
             <div class="section-title">
               <span class="section-number">08</span>
               <div>
-                <strong>操作习惯</strong><small>重试与输入保存习惯设置</small>
+                <strong>操作习惯</strong><small>默认视图、重试与输入保存习惯设置</small>
               </div>
             </div>
+            <label class="field-label"
+              >默认打开的视图
+              <CustomSelect
+                id="defaultView"
+                v-model="settings.draft.defaultView"
+                :options="[
+                  { value: 'chat', label: '对话' },
+                  { value: 'image', label: '生图' },
+                ]"
+              />
+              <small class="field-help">打开站点或地址无效时默认进入的视图</small>
+            </label>
             <label class="toggle-row"
               ><span
                 ><strong>重试请求后删除旧记录 (仅失败)</strong

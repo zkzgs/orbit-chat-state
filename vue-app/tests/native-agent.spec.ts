@@ -16,7 +16,7 @@ async function open(
   url: string,
   settings: Record<string, unknown>,
 ) {
-  await page.goto(url)
+  await page.goto(url + '#/image')
   await page.evaluate(
     (settings) =>
       localStorage.setItem(

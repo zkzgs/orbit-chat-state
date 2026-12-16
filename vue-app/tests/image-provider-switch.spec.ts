@@ -30,7 +30,7 @@ for (const [version, url] of [
         }
         return route.fulfill({ json: {} })
       })
-      await page.goto(url)
+      await page.goto(url + '#/image')
       await expect(page.locator('#imageView')).toBeVisible()
       await page.evaluate(() => {
         const select = document.getElementById('imageProviderQuick') as HTMLSelectElement

@@ -14,7 +14,7 @@ async function open(
   } = {},
 ) {
   if (options.mobile) await page.setViewportSize({ width: 390, height: 740 })
-  await page.goto(url)
+  await page.goto(url + '#/image')
   await expect(page.locator('#imageView')).toBeVisible()
   await page.evaluate(
     async ({ large, reused, generated }) => {

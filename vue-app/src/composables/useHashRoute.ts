@@ -25,6 +25,15 @@ export function useHashRoute() {
       window.location.replace(hash)
     }
   }
+  function ensureChat() {
+    if (
+      !workspace.state.conversations.some(
+        (item) => item.id === workspace.state.activeConversationId,
+      )
+    )
+      workspace.state.activeConversationId =
+        workspace.state.conversations[0]?.id || null
+  }
   function read() {
     applying = true
     const [path, query = ''] = window.location.hash.slice(1).split('?')
@@ -32,15 +41,14 @@ export function useHashRoute() {
       const id = new URLSearchParams(query).get('c')
       if (id && workspace.state.conversations.some((item) => item.id === id))
         chat.selectConversation(id)
-      else if (
-        !workspace.state.conversations.some(
-          (item) => item.id === workspace.state.activeConversationId,
-        )
-      )
-        workspace.state.activeConversationId =
-          workspace.state.conversations[0]?.id || null
+      else ensureChat()
       ui.activeView = 'chat'
-    } else ui.activeView = 'image'
+    } else if (path === '/image') ui.activeView = 'image'
+    else {
+      const defaultView = workspace.state.settings.defaultView
+      ui.activeView = defaultView === 'image' ? 'image' : 'chat'
+      if (ui.activeView === 'chat') ensureChat()
+    }
     applying = false
     write()
   }

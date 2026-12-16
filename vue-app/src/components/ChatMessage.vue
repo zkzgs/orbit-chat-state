@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import type { AgentStep, Message, StoredImage } from '../types/models'
 import { renderMarkdown } from '../utils/markdown'
-import { formatTime } from '../utils/format'
+import { errorMessage, formatTime } from '../utils/format'
 import { copyText } from '../utils/files'
 import { agentStepTitle, agentWaitSeconds } from '../api/image-agent.js'
 import { useChatStore } from '../stores/chat'
 import { useInterfaceStore } from '../stores/interface'
 import { useViewerStore } from '../stores/viewer'
 import { useWorkspaceStore } from '../stores/workspace'
+import { imageStorage } from '../storage/database'
 const props = defineProps<{
   message: Message
   images: StoredImage[]
@@ -18,6 +19,7 @@ const chat = useChatStore()
 const ui = useInterfaceStore()
 const viewer = useViewerStore()
 const workspace = useWorkspaceStore()
+const contentEl = ref<HTMLElement | null>(null)
 const now = ref(Date.now())
 let timer: ReturnType<typeof setInterval> | undefined
 watch(
@@ -39,10 +41,140 @@ watch(
   },
   { immediate: true },
 )
-onUnmounted(() => clearInterval(timer))
+const remoteImagesEnabled = computed(
+  () =>
+    props.message.role === 'assistant' &&
+    workspace.state.settings.cacheChatImages !== false,
+)
+function renderMessageMarkdown(value: string | undefined) {
+  return renderMarkdown(value || '', {
+    remoteImages: remoteImagesEnabled.value,
+  })
+}
+type RemoteImageState = 'loading' | 'loaded' | 'error'
+const REMOTE_IMAGE_LOADING_TEXT = '正在获取图片…'
+const REMOTE_IMAGE_ERROR_TEXT = '图片加载失败，点击右上角重试'
+function setRemoteImageState(image: HTMLImageElement, state: RemoteImageState) {
+  const frame = image.closest<HTMLElement>('.markdown-image-frame')
+  if (!frame) return
+  frame.classList.toggle('is-loading', state === 'loading')
+  frame.classList.toggle('is-loaded', state === 'loaded')
+  frame.classList.toggle('is-error', state === 'error')
+  const button = frame.querySelector<HTMLButtonElement>('.markdown-image-refresh')
+  if (button && !button.classList.contains('is-loading'))
+    button.disabled = state === 'loading'
+  const status = frame.querySelector<HTMLElement>('.markdown-image-status')
+  if (status)
+    status.textContent =
+      state === 'error'
+        ? REMOTE_IMAGE_ERROR_TEXT
+        : state === 'loading'
+          ? REMOTE_IMAGE_LOADING_TEXT
+          : ''
+}
+function bindRemoteImage(image: HTMLImageElement) {
+  if (image.dataset.remoteStateBound) return
+  image.dataset.remoteStateBound = '1'
+  image.addEventListener('load', () => {
+    if (image.dataset.remoteUrl && !image.dataset.remotePlaceholder)
+      setRemoteImageState(image, 'loaded')
+  })
+  image.addEventListener('error', () => {
+    if (image.dataset.remoteUrl && !image.dataset.remotePlaceholder)
+      setRemoteImageState(image, 'error')
+  })
+}
+function applyRemoteImageSource(
+  image: HTMLImageElement,
+  src: string,
+  failed = false,
+) {
+  bindRemoteImage(image)
+  image.classList.toggle('is-remote-failed', failed)
+  delete image.dataset.remotePlaceholder
+  if (image.getAttribute('src') === src) {
+    if (image.complete)
+      setRemoteImageState(image, image.naturalWidth > 0 ? 'loaded' : 'error')
+    return
+  }
+  setRemoteImageState(image, 'loading')
+  image.src = src
+}
+async function hydrateRemoteImages() {
+  const root = contentEl.value
+  if (!root) return
+  const images = Array.from(
+    root.querySelectorAll<HTMLImageElement>(
+      'img.markdown-inline-image[data-remote-url]',
+    ),
+  )
+  images.forEach(bindRemoteImage)
+  await Promise.all(
+    images.map(async (image) => {
+      const url = image.dataset.remoteUrl
+      if (!url) return
+      const result = await imageStorage.resolveChatImage(url, { persist: true })
+      if (!image.isConnected || image.dataset.remoteUrl !== url) return
+      applyRemoteImageSource(image, result.src, Boolean(result.failed))
+    }),
+  )
+}
+let unsubscribeChatImages: (() => void) | undefined
+onMounted(() => {
+  unsubscribeChatImages = imageStorage.subscribeChatImage(({ url, src }: { url: string; src: string }) => {
+    const root = contentEl.value
+    if (!root) return
+    root
+      .querySelectorAll<HTMLImageElement>(
+        'img.markdown-inline-image[data-remote-url]',
+      )
+      .forEach((image) => {
+        if (image.dataset.remoteUrl !== url) return
+        applyRemoteImageSource(image, src, false)
+      })
+  })
+  void hydrateRemoteImages()
+})
+onUnmounted(() => {
+  clearInterval(timer)
+  unsubscribeChatImages?.()
+})
+watch(
+  () => [
+    props.message.content,
+    props.message.reasoning,
+    props.message.steps?.map((step) => step.text || '').join('\n'),
+    remoteImagesEnabled.value,
+  ],
+  async () => {
+    await nextTick()
+    void hydrateRemoteImages()
+  },
+  { flush: 'post' },
+)
 const hasSteps = computed(() => Boolean(props.message.steps?.length))
-function previewMarkdownImage(event: MouseEvent) {
+async function handleContentClick(event: MouseEvent) {
   const target = event.target
+  if (!(target instanceof Element)) return
+  const refresh = target.closest<HTMLButtonElement>('.markdown-image-refresh')
+  if (refresh) {
+    event.preventDefault()
+    event.stopPropagation()
+    const url = refresh.dataset.remoteUrl
+    if (!url || refresh.disabled) return
+    refresh.disabled = true
+    refresh.classList.add('is-loading')
+    try {
+      await imageStorage.refreshChatImage(url, { persist: true })
+      ui.notify('图片已更新')
+    } catch (error) {
+      ui.notify('刷新图片失败：' + errorMessage(error), 'error')
+    } finally {
+      refresh.disabled = false
+      refresh.classList.remove('is-loading')
+    }
+    return
+  }
   if (
     !(target instanceof HTMLImageElement) ||
     !target.classList.contains('markdown-inline-image')
@@ -53,7 +185,7 @@ function previewMarkdownImage(event: MouseEvent) {
     content.querySelectorAll<HTMLImageElement>('.markdown-inline-image'),
   )
   viewer.open(
-    images.map((image) => image.src),
+    images.map((image) => image.dataset.remoteUrl || image.src),
     images.indexOf(target),
   )
 }
@@ -122,7 +254,7 @@ function openStepImage(step: AgentStep, image: StoredImage, index: number) {
     <div class="message-avatar">
       {{ message.role === 'assistant' ? 'O' : 'ME' }}
     </div>
-    <div class="message-content" @click="previewMarkdownImage">
+    <div ref="contentEl" class="message-content" @click="handleContentClick">
       <div class="message-meta">
         <span class="message-role">{{
           message.role === 'assistant' ? 'Orbit' : '你'
@@ -150,7 +282,7 @@ function openStepImage(step: AgentStep, image: StoredImage, index: number) {
             <summary>{{ agentStepTitle(step) }}</summary>
             <div
               class="message-reasoning-content markdown-body"
-              v-html="renderMarkdown(step.text || '')"
+              v-html="renderMessageMarkdown(step.text)"
             ></div>
           </details>
           <details
@@ -211,7 +343,7 @@ function openStepImage(step: AgentStep, image: StoredImage, index: number) {
           <div
             v-else-if="step.type === 'summary'"
             class="message-text markdown-body"
-            v-html="renderMarkdown(step.text || '')"
+            v-html="renderMessageMarkdown(step.text)"
           ></div>
         </section>
       </div>
@@ -229,13 +361,13 @@ function openStepImage(step: AgentStep, image: StoredImage, index: number) {
         </summary>
         <div
           class="message-reasoning-content markdown-body"
-          v-html="renderMarkdown(message.reasoning)"
+          v-html="renderMessageMarkdown(message.reasoning)"
         ></div>
       </details>
       <div
         v-if="!hasSteps || !message.steps?.some((step) => step.type === 'summary')"
         class="message-text markdown-body"
-        v-html="renderMarkdown(message.content)"
+        v-html="renderMessageMarkdown(message.content)"
       ></div>
       <div v-if="message.sources?.length" class="message-sources">
         <span>来源</span>

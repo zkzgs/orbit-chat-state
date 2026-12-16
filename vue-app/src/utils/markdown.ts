@@ -1,5 +1,6 @@
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
+import katex from 'katex'
 import { createMarkdownRenderer } from './markdown-renderer.js'
 
 export function escapeHtml(value: unknown) {
@@ -12,4 +13,4 @@ export function escapeHtml(value: unknown) {
   )
 }
 
-export const renderMarkdown = createMarkdownRenderer(marked, DOMPurify)
+export const renderMarkdown = createMarkdownRenderer(marked, DOMPurify, katex)

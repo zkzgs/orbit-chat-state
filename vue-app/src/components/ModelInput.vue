@@ -11,8 +11,9 @@ const props = withDefaults(
     disabled?: boolean
     loading?: boolean
     emptyMessage?: string
+    baseUrl?: string
   }>(),
-  { placeholder: '', disabled: false },
+  { placeholder: '', disabled: false, baseUrl: '' },
 )
 const emit = defineEmits<{
   'update:modelValue': [value: string]
@@ -30,6 +31,13 @@ const options = computed(() => {
     .filter((model) => !value || model.toLocaleLowerCase().includes(value))
     .sort()
 })
+function upstreamTitle(model: string) {
+  const base = (props.baseUrl || '').trim().replace(/\/+$/, '')
+  const name = (model || '').trim()
+  if (!base) return name
+  return name ? `${base}/${name}` : base
+}
+const tooltip = computed(() => upstreamTitle(props.modelValue))
 
 function close() {
   open.value = false
@@ -145,7 +153,7 @@ onBeforeUnmount(() => {
       :value="modelValue"
       :placeholder="loading ? '正在获取模型…' : placeholder"
       :class="{ 'model-input-loading': loading }"
-      :title="modelValue"
+      :title="tooltip"
       :aria-label="label"
       :aria-controls="`${id}-options`"
       :aria-expanded="open"
@@ -178,7 +186,7 @@ onBeforeUnmount(() => {
             class="model-option"
             role="option"
             :aria-selected="activeIndex < 0 ? model === modelValue : index === activeIndex"
-            :title="model"
+            :title="upstreamTitle(model)"
             @mousedown.prevent
             @click="choose(model)"
           >

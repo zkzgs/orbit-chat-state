@@ -30,7 +30,7 @@ async function openWorkspace(
       )
     }
   }, settings)
-  await page.goto(url)
+  await page.goto(url + '#/image')
   await expect(page.locator('#imageView')).toBeVisible()
 }
 

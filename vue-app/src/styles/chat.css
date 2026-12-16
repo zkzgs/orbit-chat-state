@@ -46,6 +46,35 @@
 .markdown-table-wrap tbody tr:nth-child(even) {
   background: rgba(var(--shade-rgb, 255, 255, 255), 0.025);
 }
+.markdown-math-display {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 12px 0;
+  padding: 2px 0;
+}
+.markdown-math-display .katex-display {
+  margin: 0;
+}
+.markdown-math-display .katex {
+  font-size: 1.08em;
+}
+.markdown-math-inline {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  vertical-align: middle;
+  padding: 1px 0;
+}
+.markdown-math-inline .katex {
+  font-size: 1.05em;
+}
+.markdown-math.is-fallback {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow-wrap: anywhere;
+}
 .markdown-body pre {
   max-width: 100%;
 }
@@ -737,4 +766,144 @@
   background: var(--panel-soft, var(--panel));
   color: var(--muted-2);
   font-size: 11px;
+}
+
+.markdown-image-frame {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  max-width: min(360px, 100%);
+  margin: 10px 0;
+  border-radius: 6px;
+  vertical-align: top;
+}
+.markdown-image-frame.is-loading,
+.markdown-image-frame.is-error {
+  width: min(280px, 100%);
+  aspect-ratio: 3 / 2;
+  border: 1px solid var(--line-strong);
+  background: var(--panel-soft, var(--color-111a28, #111a28));
+  overflow: hidden;
+}
+.markdown-image-frame.is-loading::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(148, 163, 184, 0.14) 42%,
+    rgba(148, 163, 184, 0.24) 50%,
+    rgba(148, 163, 184, 0.14) 58%,
+    transparent 80%
+  );
+  background-size: 200% 100%;
+  animation: markdown-image-shimmer 1.4s linear infinite;
+  pointer-events: none;
+}
+.markdown-image-frame .markdown-inline-image {
+  display: block;
+  max-width: 100%;
+  margin: 0;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+.markdown-image-frame.is-loaded .markdown-inline-image {
+  opacity: 1;
+}
+.markdown-image-frame.is-error .markdown-inline-image {
+  visibility: hidden;
+}
+.markdown-image-status {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px;
+  color: var(--muted, var(--color-8c9aae, #8c9aae));
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  pointer-events: none;
+}
+.markdown-image-frame.is-loading .markdown-image-status,
+.markdown-image-frame.is-error .markdown-image-status {
+  display: flex;
+}
+.markdown-image-frame.is-loading .markdown-image-status::before {
+  content: '';
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: markdown-image-spin 0.8s linear infinite;
+}
+.markdown-image-refresh {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 50%;
+  background: rgba(10, 17, 27, 0.72);
+  color: #f4f8fb;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.markdown-image-frame.is-loaded .markdown-image-refresh,
+.markdown-image-frame.is-error .markdown-image-refresh {
+  opacity: 0.82;
+  pointer-events: auto;
+}
+.markdown-image-refresh:hover,
+.markdown-image-refresh:focus-visible {
+  opacity: 1;
+  transform: scale(1.05);
+}
+.markdown-image-refresh.is-loading {
+  opacity: 1;
+  pointer-events: auto;
+  animation: markdown-image-spin 0.8s linear infinite;
+}
+.markdown-image-refresh:disabled {
+  cursor: wait;
+}
+@keyframes markdown-image-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes markdown-image-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .markdown-image-frame.is-loading::before,
+  .markdown-image-frame.is-loading .markdown-image-status::before,
+  .markdown-image-refresh.is-loading {
+    animation: none;
+  }
 }

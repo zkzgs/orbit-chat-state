@@ -11,7 +11,7 @@ for (const [version, url] of [
 ]) {
   test(version + ' 生图页模型与协议同一行', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
-    await page.goto(url)
+    await page.goto(url + '#/image')
     await expect(page.locator('#imageView')).toBeVisible()
     await page.locator('#imagePrompt').waitFor()
     const info = await page.evaluate(() => {
@@ -62,7 +62,7 @@ test('HTML 视频取文件地址携带鉴权并对普通图片保持直连', asy
       headers: { 'access-control-allow-origin': '*' },
     })
   })
-  await page.goto('/index.html')
+  await page.goto('/index.html#/image')
   await expect(page.locator('#imageView')).toBeVisible()
   const result = await page.evaluate(async () => {
     // 单 HTML 版的 state / resourceFetch / imageStorage 是全局词法绑定, 用间接 eval 取用。

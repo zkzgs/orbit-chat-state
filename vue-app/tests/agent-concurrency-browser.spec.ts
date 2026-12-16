@@ -4,7 +4,7 @@ const png =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aGOQAAAAASUVORK5CYII='
 
 async function open(page: Page, url: string) {
-  await page.goto(url)
+  await page.goto(url + '#/image')
   await page.evaluate(() => {
     localStorage.setItem(
       'orbit-chat-state-v1',

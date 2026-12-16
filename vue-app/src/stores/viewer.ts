@@ -2,6 +2,8 @@ import { defineStore } from 'pinia'
 import { useInterfaceStore } from './interface'
 import { copyImage, downloadImage } from '../utils/images'
 import { errorMessage } from '../utils/format'
+import { imageStorage } from '../storage/database'
+import { useWorkspaceStore } from './workspace'
 
 export const useViewerStore = defineStore('image-viewer', () => {
   const ui = useInterfaceStore()
@@ -15,10 +17,23 @@ export const useViewerStore = defineStore('image-viewer', () => {
     const count = ui.viewer.sources.length
     if (count) ui.viewer.index = (ui.viewer.index + direction + count) % count
   }
+  async function effectiveSource() {
+    const raw = ui.viewer.sources[ui.viewer.index]
+    if (!raw) return ''
+    if (
+      /^https?:\/\//i.test(raw) &&
+      useWorkspaceStore().state.settings.cacheChatImages !== false
+    ) {
+      const peeked = imageStorage.peekChatImage(raw)
+      if (peeked?.src && !peeked.failed) return peeked.src
+      return (await imageStorage.resolveChatImage(raw, { persist: true })).src
+    }
+    return raw
+  }
   async function copy() {
-    const source = ui.viewer.sources[ui.viewer.index]
-    if (!source) return
     try {
+      const source = await effectiveSource()
+      if (!source) return
       await copyImage(source)
       ui.notify('图片已复制')
     } catch (error) {
@@ -26,8 +41,8 @@ export const useViewerStore = defineStore('image-viewer', () => {
     }
   }
   async function download() {
-    const source = ui.viewer.sources[ui.viewer.index]
     try {
+      const source = await effectiveSource()
       if (source) await downloadImage(source)
     } catch (error) {
       ui.notify(errorMessage(error), 'error')

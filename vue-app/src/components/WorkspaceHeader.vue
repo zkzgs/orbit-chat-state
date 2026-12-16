@@ -58,15 +58,6 @@ const activeTitle = computed(
     </div>
     <div class="mode-switcher" role="tablist" aria-label="工作模式">
       <button
-        :class="['mode-tab', { active: ui.activeView === 'image' }]"
-        data-view="image"
-        role="tab"
-        :aria-selected="ui.activeView === 'image'"
-        @click="ui.activeView = 'image'"
-      >
-        <span>生图</span><small>Image</small>
-      </button>
-      <button
         :class="['mode-tab', { active: ui.activeView === 'chat' }]"
         data-view="chat"
         role="tab"
@@ -74,6 +65,15 @@ const activeTitle = computed(
         @click="ui.activeView = 'chat'"
       >
         <span>对话</span><small>Chat</small>
+      </button>
+      <button
+        :class="['mode-tab', { active: ui.activeView === 'image' }]"
+        data-view="image"
+        role="tab"
+        :aria-selected="ui.activeView === 'image'"
+        @click="ui.activeView = 'image'"
+      >
+        <span>生图</span><small>Image</small>
       </button>
     </div>
     <div class="topbar-context">

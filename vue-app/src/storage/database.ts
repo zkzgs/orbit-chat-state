@@ -8,7 +8,8 @@ import { resourceFetch } from '../api/client'
 export const imageStorage = createImageStorage({
   dbName: IMAGE_DB_NAME,
   storeName: IMAGE_STORE_NAME,
-  fetch: (source: string) => resourceFetch(source),
+  fetch: (source: string, init?: RequestInit) => resourceFetch(source, init),
+  fetchChatImage: (source: string, init?: RequestInit) => fetch(source, init),
   decode: (source: string) =>
     runImageWorker('dataUrlToBlob', { dataUrl: source }),
   thumbnail: (blob: Blob) => runImageWorker('createThumbnail', { blob }),

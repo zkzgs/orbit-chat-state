@@ -128,10 +128,13 @@ for (const [version, host, file] of [
       await page.evaluate(() => {
         location.hash = '/unknown?c=a'
       })
-      await expect(page.locator('#imageView')).toBeVisible()
-      await expect(page).toHaveURL(/#\/image$/)
+      await expect(page.locator('#chatView')).toBeVisible()
+      await expect(page).toHaveURL(/#\/chat\?/)
+      await expect(page.locator('.conversation-item.active')).toContainText(
+        '会话B',
+      )
       await page.reload()
-      await expect(page.locator('#imageView')).toBeVisible()
+      await expect(page.locator('#chatView')).toBeVisible()
       await page.evaluate(() => {
         location.hash = '/chat'
       })

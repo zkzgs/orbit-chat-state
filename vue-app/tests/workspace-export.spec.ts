@@ -8,7 +8,7 @@ const png =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aGOQAAAAASUVORK5CYII='
 
 async function seed(page: Page, url: string, count = 3, large = false) {
-  await page.goto(url)
+  await page.goto(url + '#/image')
   await expect(page.locator('#imageView')).toBeVisible()
   await page.evaluate(
     async ({ count, large, png }) => {

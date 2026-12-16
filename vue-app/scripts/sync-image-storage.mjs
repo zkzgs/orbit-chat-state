@@ -1,4 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises'
+import { readKatexCss } from './katex-css.mjs'
 
 const htmlPath = new URL('../../index.html', import.meta.url)
 const source = (
@@ -194,6 +195,10 @@ const purifierLibrary = await readFile(
   new URL('../node_modules/dompurify/dist/purify.min.js', import.meta.url),
   'utf8',
 )
+const katexLibrary = await readFile(
+  new URL('../node_modules/katex/dist/katex.min.js', import.meta.url),
+  'utf8',
+)
 const sidebar = await readFile(
   new URL('../src/utils/sidebar-resize.js', import.meta.url),
   'utf8',
@@ -204,9 +209,11 @@ const chatUi =
   '\n' +
   purifierLibrary.replace(/<\/script/gi, '<\\/script') +
   '\n' +
+  katexLibrary.replace(/<\/script/gi, '<\\/script') +
+  '\n' +
   markdown.replace('export function ', 'function ') +
   '\n' +
-  'const renderMarkdown = createMarkdownRenderer(marked, DOMPurify);\n' +
+  'const renderMarkdown = createMarkdownRenderer(marked, DOMPurify, katex);\n' +
   sidebar.replaceAll('export function ', 'function ') +
   '\n// END SHARED CHAT UI'
 html = html.replace(
@@ -217,10 +224,13 @@ const chatStyles = await readFile(
   new URL('../src/styles/chat.css', import.meta.url),
   'utf8',
 )
+const mathStyles = (await readKatexCss()).trim()
 html = html.replace(
   /\/\* BEGIN SHARED CHAT STYLES \*\/[\s\S]*?\/\* END SHARED CHAT STYLES \*\//,
   () =>
     '/* BEGIN SHARED CHAT STYLES */\n' +
+    mathStyles +
+    '\n' +
     chatStyles.trim() +
     '\n/* END SHARED CHAT STYLES */',
 )

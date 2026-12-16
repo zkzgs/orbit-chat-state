@@ -954,6 +954,7 @@ for (const [version, url] of versions) {
       db.close()
     })
     await page.reload()
+    await page.locator('[data-view="image"]').click()
     const card = page
       .locator('.generation-task-card')
       .filter({ hasText: '视频任务提示词' })

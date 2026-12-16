@@ -52,7 +52,7 @@ for (const [version, url] of [
           json: { error: { message: '测试上游拒绝请求' } },
         })
       })
-      await page.goto(url)
+      await page.goto(url + '#/image')
       await expect(page.locator('#imageView')).toBeVisible()
       await expect(
         page.locator('[aria-controls="imageReasoningEffort-custom-menu"]'),

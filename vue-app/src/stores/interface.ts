@@ -7,7 +7,7 @@ import type {
 } from '../types/models'
 
 export const useInterfaceStore = defineStore('interface', () => {
-  const activeView = ref<WorkspaceView>('image')
+  const activeView = ref<WorkspaceView>('chat')
   const sidebarOpen = ref(false)
   const sidebarCollapsed = ref(false)
   function toggleSidebar() {

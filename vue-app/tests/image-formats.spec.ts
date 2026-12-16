@@ -139,7 +139,7 @@ for (const [version, url] of [
               },
             })
           })
-          await page.goto(url)
+          await page.goto(url + '#/image')
           await expect(page.locator('#imageView')).toBeVisible()
           await expect(page.locator('#imageExperimentalFormat')).toHaveCount(0)
           await page
@@ -393,7 +393,7 @@ for (const [version, url] of [
             json: { data: [{ b64_json: gif.toString('base64') }] },
           })
         })
-        await page.goto(url)
+        await page.goto(url + '#/image')
         await expect(page.locator('#imageView')).toBeVisible()
         const original = await page.evaluate(() => {
           const canvas = document.createElement('canvas')

@@ -21,6 +21,7 @@ async function openApp(page: Page, url: string) {
       )
   })
   await page.goto(url)
+  await page.locator('[data-view="image"]').click()
   await expect(page.locator('#imageView')).toBeVisible()
   await page.locator('#imagePrompt').fill('详情与预览层级')
   await page.locator('#generateImage').click()

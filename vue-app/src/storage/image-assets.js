@@ -3,13 +3,16 @@ export function createImageStorage(options) {
   const prefix = 'orbit-image:'
   const assets = 'image-assets'
   const thumbnails = 'image-thumbnails'
-  const stores = [options.storeName, assets, thumbnails]
+  const remoteStore = 'chat-images'
+  const stores = [options.storeName, assets, thumbnails, remoteStore]
   const placeholder =
     'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs='
   const cache = new Map()
   const reads = new Map()
   const memory = new Map()
   const bindings = new Map()
+  const chatStates = new Map()
+  const chatListeners = new Set()
   let observer
   let connection
   let epoch = 0
@@ -26,7 +29,7 @@ export function createImageStorage(options) {
   function open() {
     if (connection) return connection
     connection = new Promise((resolve, reject) => {
-      const request = indexedDB.open(options.dbName, 2)
+      const request = indexedDB.open(options.dbName, 3)
       request.onupgradeneeded = () => {
         for (const name of stores)
           if (!request.result.objectStoreNames.contains(name))
@@ -804,6 +807,148 @@ export function createImageStorage(options) {
     return saved
   }
 
+  const isHttpUrl = (value) =>
+    typeof value === 'string' && /^https?:\/\//i.test(value)
+
+  function notifyChatImage(url, src, previous) {
+    for (const listener of chatListeners) {
+      try {
+        listener({ url, src, previous })
+      } catch {
+        /* 单个视图刷新失败不影响其他图片 */
+      }
+    }
+  }
+
+  async function fetchChatBlob(url) {
+    // 外链图片直接从图片源站读取，不走接口代理（代理只用于接口转发）。
+    const fetchImage = options.fetchChatImage || options.fetch
+    const response = await fetchImage(url, { cache: 'no-store' })
+    if (!response.ok) throw new Error(`图片读取失败 (${response.status})`)
+    const blob = await response.blob()
+    if (!blob.size || (blob.type && !blob.type.startsWith('image/')))
+      throw new Error('返回内容不是图片')
+    return blob
+  }
+
+  function rememberChatImage(url, blob, cached, persist) {
+    const previous = chatStates.get(url)
+    const src = URL.createObjectURL(blob)
+    const state = {
+      src,
+      cached,
+      persist,
+      version: (previous?.version || 0) + 1,
+    }
+    chatStates.set(url, state)
+    if (previous?.src?.startsWith('blob:'))
+      setTimeout(() => URL.revokeObjectURL(previous.src), 2000)
+    notifyChatImage(url, src, previous?.src || '')
+    return state
+  }
+
+  // 模型回复中的外链图片: 首次读取后写入 IndexedDB, 列表缩略图和大图共用同一 Blob 地址。
+  async function resolveChatImage(url, optionsArg = {}) {
+    const persist = optionsArg.persist !== false
+    if (!isHttpUrl(url)) return { src: url, cached: false }
+    const existing = chatStates.get(url)
+    if (!persist) {
+      if (existing?.src && existing.persist === false)
+        return { src: existing.src, cached: false }
+      return { src: url, cached: false }
+    }
+    if (existing?.loading) return existing.loading
+    if (existing?.src && existing.persist === true)
+      return { src: existing.src, cached: Boolean(existing.cached) }
+    const task = (async () => {
+      try {
+        let blob
+        let fromCache = false
+        try {
+          const record = await get(remoteStore, url)
+          if (record?.blob) {
+            blob = record.blob
+            fromCache = true
+          }
+        } catch {
+          /* 缓存不可用时仍可重新拉取 */
+        }
+        if (!blob) {
+          blob = await fetchChatBlob(url)
+          try {
+            await transaction((tx) =>
+              tx.objectStore(remoteStore).put({
+                id: url,
+                blob,
+                updatedAt: Date.now(),
+              }),
+            )
+          } catch {
+            /* 无 IndexedDB 时仅保留当前页面缓存 */
+          }
+        }
+        const state = rememberChatImage(url, blob, fromCache, true)
+        return { src: state.src, cached: fromCache }
+      } catch {
+        const fallback = {
+          src: url,
+          cached: false,
+          persist: true,
+          failed: true,
+          version: (chatStates.get(url)?.version || 0) + 1,
+        }
+        chatStates.set(url, fallback)
+        return { src: url, cached: false, failed: true }
+      }
+    })()
+    chatStates.set(url, { ...(existing || {}), loading: task })
+    return task
+  }
+
+  // 手动刷新: 绕过缓存重新拉取, 成功后替换所有使用该地址的图片。
+  async function refreshChatImage(url, optionsArg = {}) {
+    const persist = optionsArg.persist !== false
+    if (!isHttpUrl(url)) throw new Error('仅支持刷新外链图片')
+    const blob = await fetchChatBlob(url)
+    if (persist) {
+      try {
+        await transaction((tx) =>
+          tx.objectStore(remoteStore).put({
+            id: url,
+            blob,
+            updatedAt: Date.now(),
+          }),
+        )
+      } catch {
+        /* 无 IndexedDB 时仅保留当前页面缓存 */
+      }
+    } else {
+      try {
+        await transaction((tx) => tx.objectStore(remoteStore).delete(url))
+      } catch {
+        /* ignore */
+      }
+    }
+    const state = rememberChatImage(url, blob, persist, persist)
+    return { src: state.src, cached: persist }
+  }
+
+  function peekChatImage(url) {
+    const state = chatStates.get(url)
+    return state?.src
+      ? {
+          src: state.src,
+          cached: Boolean(state.cached),
+          failed: Boolean(state.failed),
+        }
+      : null
+  }
+
+  function subscribeChatImage(listener) {
+    chatListeners.add(listener)
+    return () => chatListeners.delete(listener)
+  }
+
   // IndexedDB 不可用时, 仅保留本次页面产生的数据。
   function retain(record) {
     memory.set(record.id, record)
@@ -842,5 +987,9 @@ export function createImageStorage(options) {
     deleteAssets,
     videoFrame,
     previewDataUrl,
+    resolveChatImage,
+    refreshChatImage,
+    peekChatImage,
+    subscribeChatImage,
   }
 }

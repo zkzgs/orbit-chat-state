@@ -24,6 +24,7 @@ async function openImage(
       }),
     )
   await page.goto(url)
+  await page.locator('[data-view="image"]').click()
   const data = await page.evaluate(
     ({ width, height }) => {
       const c = document.createElement('canvas')

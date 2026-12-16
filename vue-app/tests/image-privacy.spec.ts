@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test'
 
 async function seed(page: Page, url: string) {
-  await page.goto(url)
+  await page.goto(url + '#/image')
   await expect(page.locator('#imageView')).toBeVisible()
   await page.evaluate(async () => {
     localStorage.setItem(

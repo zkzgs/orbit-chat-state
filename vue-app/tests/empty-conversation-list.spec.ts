@@ -21,7 +21,7 @@ async function open(page: Page, url: string) {
       )
     }
   })
-  await page.goto(url)
+  await page.goto(url + '#/image')
   await expect(page.locator('#imageView')).toBeVisible()
   await page.locator('[data-view="chat"]').click()
 }

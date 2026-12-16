@@ -231,6 +231,7 @@ onUnmounted(() => {
             v-model="workspace.state.settings.chatModel"
             id="chatModelQuick" placeholder="选择模型"
             label="当前对话模型"
+            :base-url="workspace.state.settings.chatBaseUrl"
             :models="workspace.modelChoices('chat')"
         /></label>
         <label class="quick-setting toolbar-bar-reasoning"

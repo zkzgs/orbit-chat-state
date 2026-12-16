@@ -46,7 +46,7 @@ for (const [version, url] of [
           json: { data: [{ b64_json: png.toString('base64') }] },
         })
       })
-      await page.goto(url)
+      await page.goto(url + '#/image')
       await expect(page.locator('#imageView')).toBeVisible()
       await page.locator('#topbarSettings').click()
       await page.locator('#settings-tab-image').click()

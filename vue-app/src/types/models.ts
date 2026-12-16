@@ -59,6 +59,7 @@ export interface PolishTemplate {
 export type ImageProvider = 'openai' | 'xai' | 'gemini'
 export interface Settings {
   theme: 'dark' | 'light' | 'system'
+  defaultView: 'chat' | 'image'
   imageProvider: ImageProvider
   chatImageTools: boolean
   imageAgentInstruction: string
@@ -67,6 +68,7 @@ export interface Settings {
   chatHistoryImages: 'id' | 'all'
   conversationSort: 'updated' | 'created'
   chatImagePreview: boolean
+  cacheChatImages: boolean
   chatSendReasoning: boolean
   showChatMetrics: boolean
   imageAgentRetryErrors: boolean

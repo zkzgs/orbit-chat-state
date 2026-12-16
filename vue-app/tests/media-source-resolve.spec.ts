@@ -6,7 +6,7 @@ for (const [version, url] of [
   ['Vue', '/vue-app/dist/index.html'],
 ]) {
   test(version + ' 浅色尺寸弹窗选中项为浅色底', async ({ page }) => {
-    await page.goto(url)
+    await page.goto(url + '#/image')
     await expect(page.locator('#imageView')).toBeVisible()
     const background = await page.evaluate(() => {
       document.documentElement.dataset.theme = 'light'
@@ -34,7 +34,7 @@ test('HTML 相对视频地址按接口根地址补全并带鉴权', async ({ pag
       headers: { 'access-control-allow-origin': '*' },
     })
   })
-  await page.goto('/index.html')
+  await page.goto('/index.html#/image')
   await expect(page.locator('#imageView')).toBeVisible()
   const result = await page.evaluate(async () => {
     const globals = (0, eval)(
@@ -144,7 +144,7 @@ test('Vue 已有相对视频地址在渲染时补全并带鉴权', async ({ page
       request.onerror = () => reject(request.error)
     })
   })
-  await page.goto('/vue-app/dist/index.html')
+  await page.goto('/vue-app/dist/index.html#/image')
   await expect(page.locator('#imageView')).toBeVisible()
   await expect
     .poll(() => seen.length, { timeout: 10_000 })

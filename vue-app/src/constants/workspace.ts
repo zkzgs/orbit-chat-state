@@ -35,6 +35,7 @@ export const DEFAULT_IMAGE_OPTIONS: ImageOptions = {
 export function createDefaultSettings(): Settings {
   return {
     theme: 'system',
+    defaultView: 'chat',
     imageProvider: 'openai',
     chatImageTools: false,
     imageAgentInstruction: '',
@@ -43,6 +44,7 @@ export function createDefaultSettings(): Settings {
     chatHistoryImages: 'all',
     conversationSort: 'updated',
     chatImagePreview: true,
+    cacheChatImages: true,
     chatSendReasoning: true,
     showChatMetrics: false,
     imageAgentRetryErrors: true,
