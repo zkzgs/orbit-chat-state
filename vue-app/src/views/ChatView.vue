@@ -1,11 +1,35 @@
 <script setup lang="ts">
-import { computed, nextTick } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useWorkspaceStore } from '../stores/workspace'
 import { useChatStore } from '../stores/chat'
 import ChatMessage from '../components/ChatMessage.vue'
+const MESSAGE_BATCH = 60
 const workspace = useWorkspaceStore()
 const chat = useChatStore()
-const messages = computed(() => workspace.activeConversation?.messages || [])
+const allMessages = computed(() => workspace.activeConversation?.messages || [])
+const messageLimit = ref(MESSAGE_BATCH)
+const hiddenMessageCount = computed(() =>
+  Math.max(0, allMessages.value.length - messageLimit.value),
+)
+const messages = computed(() =>
+  hiddenMessageCount.value
+    ? allMessages.value.slice(hiddenMessageCount.value)
+    : allMessages.value,
+)
+watch(
+  () => workspace.state.activeConversationId,
+  () => {
+    messageLimit.value = MESSAGE_BATCH
+  },
+)
+async function showEarlierMessages() {
+  const stage = document.querySelector<HTMLElement>('.content-stage')
+  const beforeHeight = stage?.scrollHeight || 0
+  const beforeTop = stage?.scrollTop || 0
+  messageLimit.value += MESSAGE_BATCH
+  await nextTick()
+  if (stage) stage.scrollTop = beforeTop + (stage.scrollHeight - beforeHeight)
+}
 const agentTimelineOpen = computed(() => {
   const steps =
     messages.value.find((message) => message.id === chat.streamingId)?.steps ||
@@ -50,6 +74,14 @@ async function quickPrompt(text: string) {
       </div>
     </div>
     <div id="messageList" class="message-list" aria-live="polite">
+      <button
+        v-if="hiddenMessageCount"
+        type="button"
+        class="load-earlier-messages"
+        @click="showEarlierMessages"
+      >
+        显示更早的 {{ hiddenMessageCount }} 条消息
+      </button>
       <ChatMessage
         v-for="message in messages"
         :key="message.id"

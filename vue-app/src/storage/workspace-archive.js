@@ -184,7 +184,7 @@ async function zipArchiveEntries(file) {
     if (
       entry.name !== 'manifest.json' &&
       !/^(?:images|inputs|outputs)\/\d+(?:\.[a-z0-9]+)?$/i.test(entry.name) &&
-      !/^files\/\d+\.pdf$/i.test(entry.name)
+      !/^files\/\d+\.(?:pdf|txt)$/i.test(entry.name)
     )
       continue
     if (targets.has(entry.name)) throw new Error('压缩包包含重复文件')
@@ -277,7 +277,7 @@ export function createWorkspaceArchive(
     }
     for (const [index, file] of uniqueFiles.entries()) {
       const blob = await documents.read(file.id)
-      const path = `files/${index}.pdf`
+      const path = `files/${index}.${file.kind === 'text' ? 'txt' : 'pdf'}`
       const entry = new zip.ZipPassThrough(path)
       writer.add(entry)
       for (let offset = 0; offset < blob.size; offset += 256 * 1024) {
@@ -358,7 +358,12 @@ export function createWorkspaceArchive(
         for (const message of conversation.messages || [])
           for (const file of message.files || [])
             if (file.archiveFile)
-              mimeByFile.set(file.archiveFile, 'application/pdf')
+              mimeByFile.set(
+                file.archiveFile,
+                file.kind === 'text' || /\.txt$/i.test(file.archiveFile)
+                  ? 'text/plain'
+                  : 'application/pdf',
+              )
       const totalBytes = [...entries.values()].reduce(
         (sum, entry) => sum + entry.compressed,
         0,
@@ -379,7 +384,7 @@ export function createWorkspaceArchive(
           for (const file of message.files || []) {
             if (!file.archiveFile) continue
             if (!files.get(file.archiveFile))
-              throw new Error(`备份缺少 PDF 文件: ${file.name}`)
+              throw new Error(`备份缺少附件文件: ${file.name}`)
             file.archiveSource = files.get(file.archiveFile)
             delete file.archiveFile
           }

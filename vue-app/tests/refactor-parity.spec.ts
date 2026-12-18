@@ -467,36 +467,21 @@ test('收藏只更新目标记录, 不重写全库, 不覆盖另一个页面的�
   await expect(vue.locator('.history-item')).toHaveCount(19)
 })
 
-test('聊天提示分隔点和接口链接间距与旧版一致', async ({ page, context }) => {
+test('双版输入框下方都不再显示提示文字和接口设置链接', async ({
+  page,
+  context,
+}) => {
   await page.goto('/index.html')
   const vue = await context.newPage()
   await vue.goto('/vue-app/dist/index.html')
-  const measure = async (current: Page) => {
+  for (const current of [page, vue]) {
     await current.locator('[data-view="chat"]').click()
-    return current.locator('.composer-footnote').evaluate((element) => {
-      const separator =
-        element.querySelector('.composer-footnote-separator') ||
-        element.querySelector('span')!
-      const link = element.querySelector('#openSettingsFromFootnote')!
-      const range = new Range()
-      range.selectNodeContents(separator)
-      const point = range.getBoundingClientRect()
-      const copy =
-        element.querySelector('.composer-footnote-copy') || element.firstChild!
-      return {
-        text: `${copy.textContent.trimEnd()} · ${link.textContent.trim()}`,
-        dotLeft: point.left,
-        dotRight: point.right,
-        linkLeft: link.getBoundingClientRect().left,
-      }
-    })
+    await expect(current.locator('.composer-footnote')).toHaveCount(0)
+    await expect(current.locator('#openSettingsFromFootnote')).toHaveCount(0)
+    await expect(current.locator('#composerWrap')).not.toContainText(
+      'AI 可能会犯错',
+    )
   }
-  const old = await measure(page)
-  const next = await measure(vue)
-  expect(next.text).toBe(old.text)
-  expect(Math.abs(next.dotLeft - old.dotLeft)).toBeLessThan(1)
-  expect(Math.abs(next.dotRight - old.dotRight)).toBeLessThan(1)
-  expect(Math.abs(next.linkLeft - old.linkLeft)).toBeLessThan(1)
 })
 
 test('移动端长历史先呈现列表, 视口外图片延迟加载', async ({ page }) => {

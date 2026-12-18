@@ -10,6 +10,7 @@ import ImageWorkspace from './views/ImageWorkspace.vue'
 import ChatComposer from './components/ChatComposer.vue'
 import ImageDetails from './components/ImageDetails.vue'
 import TaskAudit from './components/TaskAudit.vue'
+import TextFilePreview from './components/TextFilePreview.vue'
 import FavoriteFolders from './components/FavoriteFolders.vue'
 import FavoriteDelete from './components/FavoriteDelete.vue'
 import ImageViewer from './components/ImageViewer.vue'
@@ -75,6 +76,7 @@ const { follow, stickToBottom } = useChatScroll(
   </div>
   <ImageDetails />
   <TaskAudit />
+  <TextFilePreview />
   <FavoriteFolders />
   <FavoriteDelete />
   <ImageViewer />

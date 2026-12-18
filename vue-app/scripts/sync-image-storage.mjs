@@ -137,10 +137,34 @@ else
     '// BEGIN SHARED IMAGE STORAGE',
     () => nativeBlock + '\n\n// BEGIN SHARED IMAGE STORAGE',
   )
+const toolCallMarkup = (
+  await readFile(new URL('../src/utils/tool-call-markup.js', import.meta.url), 'utf8')
+)
+  .replaceAll('export function ', 'function ')
+  .trim()
+const markupBlock =
+  '// BEGIN SHARED TOOL CALL MARKUP\n' +
+  toolCallMarkup +
+  '\n// END SHARED TOOL CALL MARKUP'
+const markupStart = html.indexOf('// BEGIN SHARED TOOL CALL MARKUP')
+if (markupStart >= 0)
+  html =
+    html.slice(0, markupStart) +
+    markupBlock +
+    html.slice(
+      html.indexOf('// END SHARED TOOL CALL MARKUP', markupStart) +
+        '// END SHARED TOOL CALL MARKUP'.length,
+    )
+else
+  html = html.replace(
+    '// BEGIN SHARED IMAGE AGENT',
+    () => markupBlock + '\n\n// BEGIN SHARED IMAGE AGENT',
+  )
 const agent = (
   await readFile(new URL('../src/api/image-agent.js', import.meta.url), 'utf8')
 )
   .replace(/^import .* from '\.\/request-error\.js'\r?\n/m, '')
+  .replace(/^import .* from '\.\.\/utils\/tool-call-markup\.js'\r?\n/m, '')
   .replaceAll('export function ', 'function ')
   .replaceAll('export async function ', 'async function ')
   .trim()
@@ -152,6 +176,7 @@ const chatFiles = (
 )
   .replaceAll('export const ', 'const ')
   .replaceAll('export async function ', 'async function ')
+  .replaceAll('export function ', 'function ')
 const agentBlock =
   '// BEGIN SHARED IMAGE AGENT\n' +
   agent +

@@ -1,10 +1,13 @@
 import { defineStore } from 'pinia'
 import { reactive, ref } from 'vue'
 import type {
+  ChatFile,
   GenerationBatch,
   GenerationTask,
   WorkspaceView,
 } from '../types/models'
+import { chatDocuments } from '../api/chat-files.js'
+import { errorMessage } from '../utils/format'
 
 export const useInterfaceStore = defineStore('interface', () => {
   const activeView = ref<WorkspaceView>('chat')
@@ -58,6 +61,14 @@ export const useInterfaceStore = defineStore('interface', () => {
     deleteImages: false,
   })
   const audit = reactive({ open: false, content: '' })
+  const textPreview = reactive({
+    open: false,
+    id: '',
+    name: '',
+    content: '',
+    loading: false,
+    error: '',
+  })
   const dataScope = reactive({
     open: false,
     action: 'export' as 'export' | 'clear',
@@ -94,8 +105,39 @@ export const useInterfaceStore = defineStore('interface', () => {
       imageId,
     })
   }
+  async function openTextPreview(file: ChatFile) {
+    Object.assign(textPreview, {
+      open: true,
+      id: file.id,
+      name: file.name,
+      content: '',
+      loading: true,
+      error: '',
+    })
+    try {
+      const content = file.file
+        ? await file.file.text()
+        : await chatDocuments.readText(file.id)
+      if (!textPreview.open || textPreview.id !== file.id) return
+      textPreview.content = content
+    } catch (error) {
+      if (!textPreview.open || textPreview.id !== file.id) return
+      textPreview.error = errorMessage(error)
+    } finally {
+      if (textPreview.open && textPreview.id === file.id)
+        textPreview.loading = false
+    }
+  }
+  function closeTextPreview() {
+    textPreview.open = false
+    textPreview.id = ''
+    textPreview.content = ''
+    textPreview.error = ''
+    textPreview.loading = false
+  }
   function closeTopDialog() {
-    if (favoriteDelete.open) favoriteDelete.open = false
+    if (textPreview.open) closeTextPreview()
+    else if (favoriteDelete.open) favoriteDelete.open = false
     else if (favorite.open) favorite.open = false
     else if (viewer.open) viewer.open = false
     else if (audit.open) audit.open = false
@@ -133,9 +175,12 @@ export const useInterfaceStore = defineStore('interface', () => {
     favoriteDelete,
     audit,
     dataScope,
+    textPreview,
     notify,
     openViewer,
     openDetails,
+    openTextPreview,
+    closeTextPreview,
     closeTopDialog,
     dispose,
   }

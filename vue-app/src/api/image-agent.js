@@ -1,4 +1,5 @@
 import { isHtmlResponse, readApiChunk, readApiJson, readRequestError } from './request-error.js'
+import { parseDsmlToolCalls, stripDsmlMarkup } from '../utils/tool-call-markup.js'
 
 export function agentImageFields(
   provider = 'openai',
@@ -479,9 +480,11 @@ export async function requestToolChat(
   if (!response.ok || isHtmlResponse(response))
     throw new Error(await readRequestError(response, settings.proxyEnabled))
   let content = '',
+    rawContent = '',
     reasoning = ''
   let usage
   let serverToolCalls
+  let dsmlCalls = []
   const calls = new Map()
   const sources = []
   function consume(message, delta = false) {
@@ -492,12 +495,15 @@ export async function requestToolChat(
       typeof message?.content === 'string'
         ? message.content
         : (message?.content || []).map((part) => part.text || '').join('')
-    content += text
+    rawContent += text
     reasoning +=
       message?.reasoning_content ||
       message?.reasoning_text ||
       (typeof message?.reasoning === 'string' ? message.reasoning : '') ||
       ''
+    const parsed = parseDsmlToolCalls(rawContent)
+    content = parsed.content
+    if (parsed.calls.length) dsmlCalls = parsed.calls
     for (const [index, call] of (message?.tool_calls || []).entries()) {
       const key = call.index ?? index
       const previous = calls.get(key) || {
@@ -517,7 +523,11 @@ export async function requestToolChat(
           : call.function.arguments
       calls.set(key, previous)
     }
-    onChunk?.(content, reasoning, [...calls.values()])
+    onChunk?.(
+      stripDsmlMarkup(rawContent),
+      stripDsmlMarkup(reasoning),
+      [...calls.values(), ...dsmlCalls],
+    )
   }
   if (
     response.headers.get('content-type')?.includes('text/event-stream') &&
@@ -577,7 +587,11 @@ export async function requestToolChat(
     if (payload.usage) usage = payload.usage
     consume(payload.choices?.[0]?.message)
   }
-  const tool_calls = [...calls.values()]
+  const parsed = parseDsmlToolCalls(rawContent)
+  content = parsed.content
+  if (parsed.calls.length) dsmlCalls = parsed.calls
+  reasoning = stripDsmlMarkup(reasoning)
+  const tool_calls = [...calls.values(), ...dsmlCalls]
   if (!content && !reasoning && !tool_calls.length && !serverToolCalls?.length)
     throw new Error('接口没有返回可显示的内容')
   return {
@@ -588,6 +602,17 @@ export async function requestToolChat(
     usage,
     ...(serverToolCalls ? { server_tool_calls: serverToolCalls } : {}),
   }
+}
+
+function withFinalRoundInstruction(messages) {
+  const next = [...messages]
+  const first = next[0]
+  if (first?.role === 'system' && typeof first.content === 'string')
+    next[0] = {
+      ...first,
+      content: `${first.content}\n\n本轮工具调用次数已用完，请直接根据已有信息回答用户，不要再调用工具。`,
+    }
+  return next
 }
 
 export async function runImageAgent(options) {
@@ -713,10 +738,14 @@ export async function runImageAgent(options) {
     const textStep = startTextStep()
     const toolSteps = new Map()
     const stream = Boolean(options.onChunk)
+    const lastRound = index === rounds - 1
+    const requestMessages = lastRound
+      ? withFinalRoundInstruction(messages)
+      : messages
     const result = await requestToolChat(
       options.fetch,
       options.settings,
-      messages,
+      requestMessages,
       options.signal,
       stream
         ? (content, reasoning, toolCalls) => {
@@ -727,7 +756,7 @@ export async function runImageAgent(options) {
             emitSteps()
           }
         : undefined,
-      index === rounds - 1 ? [] : tools,
+      lastRound ? [] : tools,
     )
     for (const source of result.sources)
       if (!sources.some((item) => item.url === source.url)) sources.push(source)

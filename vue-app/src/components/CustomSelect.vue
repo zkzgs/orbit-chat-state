@@ -78,6 +78,9 @@ function positionMenu() {
   popup.style.overflowY = 'hidden'
 
   const rect = element.getBoundingClientRect()
+  element.classList.remove('align-right')
+  if (rect.left + popup.offsetWidth > window.innerWidth - 8)
+    element.classList.add('align-right')
   let top = 8
   let bottom = window.innerHeight - 8
   for (

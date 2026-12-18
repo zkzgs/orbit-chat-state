@@ -732,11 +732,14 @@ select:not(:disabled):hover {
   padding: 4px 24px 23px;
 }
 .context-toolbar {
+  grid-area: toolbar;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
   gap: 6px;
-  padding: 0 2px 8px;
+  min-width: 0;
+  margin-top: 7px;
+  padding: 0 2px;
 }
 .context-mode {
   display: flex;
@@ -801,12 +804,31 @@ select:not(:disabled):hover {
   color: var(--ink);
 }
 .composer-box {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'banner banner banner'
+    'attach attach attach'
+    'files files files'
+    'prompt prompt prompt'
+    'left toolbar send';
+  align-items: center;
+  column-gap: 8px;
   padding: 12px 13px 9px;
   border: 1px solid var(--line-strong);
   border-radius: 9px;
   background: var(--panel-soft);
   box-shadow: 0 10px 32px rgba(0, 0, 0, 0.12);
   transition: 0.2s ease;
+}
+.composer-input {
+  display: contents;
+}
+.composer-box > .composer-input > .attachment-preview {
+  grid-area: attach;
+}
+.composer-box > .composer-input > .chat-files {
+  grid-area: files;
 }
 .composer-box:focus-within {
   border-color: rgba(var(--interaction-rgb, 116, 212, 203), 0.45);
@@ -833,6 +855,10 @@ select:not(:disabled):hover {
 .composer-box textarea::placeholder {
   color: var(--muted-2);
 }
+.chat-composer-prompt {
+  grid-area: prompt;
+  min-width: 0;
+}
 .chat-composer-prompt > textarea {
   min-height: 28px;
   padding: 0;
@@ -850,6 +876,7 @@ select:not(:disabled):hover {
   font-size: 15px;
 }
 .editing-banner {
+  grid-area: banner;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -874,15 +901,19 @@ select:not(:disabled):hover {
   text-decoration: underline;
 }
 .composer-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 7px;
+  display: contents;
 }
 .composer-left-actions {
+  grid-area: left;
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  margin-top: 7px;
+}
+.composer-box .send-button {
+  grid-area: send;
+  margin-top: 7px;
 }
 .composer-icon {
   width: 27px;
@@ -960,26 +991,6 @@ select:not(:disabled):hover {
   font-size: 13px;
   line-height: 14px;
 }
-.composer-footnote {
-  padding-top: 10px;
-  color: var(--muted-2);
-  text-align: center;
-  font-size: 11px;
-}
-.composer-footnote-separator {
-  padding: 0 3px;
-  margin-left: 2.75px;
-  margin-right: 2.75px;
-}
-.composer-footnote button {
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
 .image-view {
   width: min(1240px, 100%);
   height: 100%;
@@ -2883,6 +2894,9 @@ select:not(:disabled):hover {
   gap: 9px;
   width: 100%;
 }
+.attachment-preview[hidden] {
+  display: none;
+}
 .attachment-preview .attachment-item {
   position: relative;
 }
@@ -4173,9 +4187,12 @@ select:not(:disabled):hover {
 .custom-select-menu {
   position: absolute;
   top: calc(100% + 4px);
-  right: 0;
+  right: auto;
   left: 0;
   z-index: 120;
+  width: max-content;
+  min-width: 100%;
+  max-width: min(calc(100vw - 16px), 420px);
   max-height: none;
   overflow-y: hidden;
   padding: 4px;
@@ -4187,6 +4204,10 @@ select:not(:disabled):hover {
 .custom-select-host.open-up .custom-select-menu {
   top: auto;
   bottom: calc(100% + 4px);
+}
+.custom-select-host.align-right .custom-select-menu {
+  right: 0;
+  left: auto;
 }
 .custom-select-menu[hidden] {
   display: none;
@@ -4202,6 +4223,9 @@ select:not(:disabled):hover {
   color: var(--muted);
   font-size: 13px;
   text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .custom-select-option:hover,
 .custom-select-option:focus-visible {
@@ -4652,6 +4676,46 @@ select:not(:disabled):hover {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.text-preview-modal {
+  width: min(760px, 100%);
+}
+.text-preview-modal .modal-header > div {
+  min-width: 0;
+}
+.text-preview-modal .modal-header h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.text-preview-body {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 18px 24px 24px;
+}
+.text-preview-content {
+  max-height: min(66vh, 640px);
+  margin: 0;
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field, var(--color-0b121d, #0b121d));
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.text-preview-status {
+  padding: 24px 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
 .image-mode .history-selection-bar {
   position: absolute;
   right: 8px;
@@ -5984,5 +6048,65 @@ select:not(:disabled):hover {
   }
   .reference-upload {
     white-space: nowrap;
+  }
+}
+
+/* 手机端：工具栏放在输入框外上方，图标与发送按钮和输入行同行。 */
+@media (max-width: 780px) {
+  .composer-box {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 9px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .composer-box > .context-toolbar {
+    margin-top: 0;
+  }
+  .composer-box:focus-within {
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .composer-box.image-drop-active {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+  .composer-input {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'banner banner banner'
+      'attach attach attach'
+      'files files files'
+      'left prompt send';
+    align-items: center;
+    column-gap: 8px;
+    padding: 10px 10px 8px;
+    border: 1px solid var(--line-strong);
+    border-radius: 19px;
+    background: var(--paper);
+    box-shadow: 0 5px 24px rgba(11, 44, 56, 0.03);
+    transition: 0.2s ease;
+  }
+  .composer-input:focus-within {
+    border-color: rgba(var(--interaction-rgb, 116, 212, 203), 0.45);
+    box-shadow: 0 0 0 3px rgba(var(--interaction-rgb, 116, 212, 203), 0.06);
+  }
+  .composer-box.image-drop-active .composer-input {
+    border-color: var(--cyan);
+    background: rgba(var(--interaction-rgb, 116, 212, 203), 0.06);
+    box-shadow: 0 0 0 3px rgba(var(--interaction-rgb, 116, 212, 203), 0.1);
+  }
+  .composer-box > .composer-input > .attachment-preview {
+    margin-bottom: 0;
+  }
+  .composer-left-actions,
+  .composer-box .send-button {
+    margin-top: 0;
   }
 }

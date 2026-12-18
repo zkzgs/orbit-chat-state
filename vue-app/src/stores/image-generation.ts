@@ -38,6 +38,7 @@ import { nativeMediaRequest, mediaAudit } from '../api/native-media.js'
 import {
   readImagePromptDraft,
   saveImagePromptDraft,
+  scheduleImagePromptDraft,
 } from '../storage/input-drafts.js'
 
 export const useImageGenerationStore = defineStore('image-generation', () => {
@@ -86,7 +87,7 @@ export const useImageGenerationStore = defineStore('image-generation', () => {
     prompt,
     (value) => {
       if (workspace.state.settings.persistInputContent)
-        saveImagePromptDraft(value)
+        scheduleImagePromptDraft(value)
     },
     { flush: 'sync' },
   )

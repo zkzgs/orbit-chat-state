@@ -18,8 +18,9 @@ const maxCount = 10;
 const defaultCount = 5;
 const maxBodyBytes = 64 * 1024;
 const userAgent = 'Mozilla/5.0 (compatible; OrbitWebSearch/1.0)';
+const searchPageUserAgent = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
 
-const providers = ['bing', 'searxng', 'tavily'];
+const providers = ['so', 'bing', 'searxng', 'tavily'];
 function resolveProvider() {
   const explicit = String(process.env.ORBIT_SEARCH_PROVIDER || '').trim().toLowerCase();
   if (explicit) {
@@ -28,7 +29,7 @@ function resolveProvider() {
   }
   if (process.env.ORBIT_SEARXNG_URL) return 'searxng';
   if (process.env.ORBIT_TAVILY_API_KEY) return 'tavily';
-  return 'bing';
+  return 'so';
 }
 const provider = resolveProvider();
 
@@ -104,6 +105,47 @@ function parseBingRss(xml) {
   return items;
 }
 
+function parseSoResults(html) {
+  const source = String(html || '');
+  const starts = [];
+  const blockRe = /<li[^>]*class="[^"]*\bres-list\b[^"]*"[^>]*>/gi;
+  let match;
+  while ((match = blockRe.exec(source))) starts.push({ index: match.index, end: blockRe.lastIndex });
+  const items = [];
+  for (let i = 0; i < starts.length; i++) {
+    const block = source.slice(starts[i].end, starts[i + 1]?.index ?? source.length);
+    const heading = block.match(/<h3[^>]*class="[^"]*\bres-title\b[^"]*"[^>]*>([\s\S]*?)<\/h3>/i);
+    if (!heading) continue;
+    const anchor = heading[1].match(/<a\b([^>]*)>([\s\S]*?)<\/a>/i);
+    if (!anchor) continue;
+    const mdurl = anchor[1].match(/\bdata-mdurl="([^"]*)"/i);
+    const href = anchor[1].match(/\bhref="([^"]*)"/i);
+    const url = cleanText(mdurl?.[1] || href?.[1] || '');
+    if (!/^https?:\/\//i.test(url)) continue;
+    const inline = (value) => cleanText(String(value || '').replace(/<[^>]*>/g, ''));
+    const title = inline(anchor[2]);
+    if (!title) continue;
+    const summary = block.match(/\bdata-result-summary\b[^>]*>([\s\S]*?)<\/span>/i)
+      || block.match(/<p[^>]*class="[^"]*\bres-desc\b[^"]*"[^>]*>([\s\S]*?)<\/p>/i);
+    items.push({ title, url, snippet: summary ? inline(summary[1]) : '' });
+  }
+  return items;
+}
+
+async function searchSo(query, count) {
+  const url = new URL(process.env.ORBIT_SO_URL || 'https://www.so.com/s');
+  url.searchParams.set('q', query);
+  const response = await fetchWithTimeout(url, {
+    headers: {
+      'User-Agent': searchPageUserAgent,
+      Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
+    },
+  });
+  if (!response.ok) throw new Error(`搜索服务返回 HTTP ${response.status}`);
+  return parseSoResults(await response.text());
+}
+
 async function searchBing(query, count) {
   const url = new URL(process.env.ORBIT_BING_URL || 'https://www.bing.com/search');
   url.searchParams.set('format', 'rss');
@@ -154,10 +196,24 @@ async function searchTavily(query, count) {
 }
 
 async function search(query, count) {
-  const raw = provider === 'searxng' ? await searchSearxng(query, count)
-    : provider === 'tavily' ? await searchTavily(query, count)
-    : await searchBing(query, count);
-  return normalizeResults(raw, count);
+  if (provider === 'searxng')
+    return { results: normalizeResults(await searchSearxng(query, count), count), provider };
+  if (provider === 'tavily')
+    return { results: normalizeResults(await searchTavily(query, count), count), provider };
+  if (provider === 'bing')
+    return { results: normalizeResults(await searchBing(query, count), count), provider };
+  let soError;
+  try {
+    const results = normalizeResults(await searchSo(query, count), count);
+    if (results.length) return { results, provider: 'so' };
+  } catch (error) {
+    soError = error;
+  }
+  try {
+    return { results: normalizeResults(await searchBing(query, count), count), provider: 'bing' };
+  } catch (error) {
+    throw soError || error;
+  }
 }
 
 function httpError(message, status) {
@@ -460,8 +516,8 @@ const server = http.createServer(async (request, response) => {
     return;
   }
   try {
-    const results = await search(query, count);
-    sendJson(request, response, 200, { query, provider, results });
+    const { results, provider: usedProvider } = await search(query, count);
+    sendJson(request, response, 200, { query, provider: usedProvider, results });
   } catch (error) {
     const timedOut = error?.name === 'TimeoutError' || error?.name === 'AbortError';
     const status = timedOut ? 504 : 502;

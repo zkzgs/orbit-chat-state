@@ -3,7 +3,7 @@
 // 请求路径: /<SEARCH_KEY>/websearch/health、/<SEARCH_KEY>/websearch/search (POST JSON {q,count} 或 GET ?q=)
 // 以及 /<SEARCH_KEY>/websearch/read (POST JSON {url}) 读取网页正文；同时兼容不带 websearch 的旧路径
 // 密钥通过 Worker Secret 环境变量 SEARCH_KEY 配置, 不写死在代码里
-// 搜索源通过环境变量选择: SEARXNG_URL / TAVILY_API_KEY, 默认 Bing RSS
+// 搜索源通过环境变量选择: SO_URL / SEARXNG_URL / TAVILY_API_KEY, 默认 360 搜索（失败时回退 Bing RSS）
 
 const maxQueryLength = 500;
 const maxCount = 10;
@@ -13,6 +13,7 @@ const readTimeoutMs = 15000;
 const maxReadBytes = 1024 * 1024;
 const maxContentChars = 16000;
 const userAgent = 'Mozilla/5.0 (compatible; OrbitWebSearch/1.0)';
+const searchPageUserAgent = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
 
 function timingSafeEqual(a, b) {
   const encoder = new TextEncoder();
@@ -122,6 +123,47 @@ function parseBingRss(xml) {
   return items;
 }
 
+function parseSoResults(html) {
+  const source = String(html || '');
+  const starts = [];
+  const blockRe = /<li[^>]*class="[^"]*\bres-list\b[^"]*"[^>]*>/gi;
+  let match;
+  while ((match = blockRe.exec(source))) starts.push({ index: match.index, end: blockRe.lastIndex });
+  const items = [];
+  for (let i = 0; i < starts.length; i++) {
+    const block = source.slice(starts[i].end, starts[i + 1]?.index ?? source.length);
+    const heading = block.match(/<h3[^>]*class="[^"]*\bres-title\b[^"]*"[^>]*>([\s\S]*?)<\/h3>/i);
+    if (!heading) continue;
+    const anchor = heading[1].match(/<a\b([^>]*)>([\s\S]*?)<\/a>/i);
+    if (!anchor) continue;
+    const mdurl = anchor[1].match(/\bdata-mdurl="([^"]*)"/i);
+    const href = anchor[1].match(/\bhref="([^"]*)"/i);
+    const url = cleanText(mdurl?.[1] || href?.[1] || '');
+    if (!/^https?:\/\//i.test(url)) continue;
+    const inline = (value) => cleanText(String(value || '').replace(/<[^>]*>/g, ''));
+    const title = inline(anchor[2]);
+    if (!title) continue;
+    const summary = block.match(/\bdata-result-summary\b[^>]*>([\s\S]*?)<\/span>/i)
+      || block.match(/<p[^>]*class="[^"]*\bres-desc\b[^"]*"[^>]*>([\s\S]*?)<\/p>/i);
+    items.push({ title, url, snippet: summary ? inline(summary[1]) : '' });
+  }
+  return items;
+}
+
+async function searchSo(query, count, env) {
+  const url = new URL(env.SO_URL || 'https://www.so.com/s');
+  url.searchParams.set('q', query);
+  const response = await fetchWithTimeout(url, {
+    headers: {
+      'User-Agent': searchPageUserAgent,
+      Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
+    },
+  });
+  if (!response.ok) throw new Error(`搜索服务返回 HTTP ${response.status}`);
+  return parseSoResults(await response.text());
+}
+
 async function searchBing(query, count, env) {
   const url = new URL(env.BING_URL || 'https://www.bing.com/search');
   url.searchParams.set('format', 'rss');
@@ -164,10 +206,28 @@ async function searchTavily(query, count, env) {
 
 function resolveProvider(env) {
   const explicit = String(env.SEARCH_PROVIDER || '').trim().toLowerCase();
-  if (explicit) return ['bing', 'searxng', 'tavily'].includes(explicit) ? explicit : 'bing';
+  if (explicit) return ['so', 'bing', 'searxng', 'tavily'].includes(explicit) ? explicit : 'so';
   if (env.SEARXNG_URL) return 'searxng';
   if (env.TAVILY_API_KEY) return 'tavily';
-  return 'bing';
+  return 'so';
+}
+
+async function searchWeb(query, count, env, provider) {
+  if (provider === 'searxng') return { results: normalizeResults(await searchSearxng(query, count, env), count), provider };
+  if (provider === 'tavily') return { results: normalizeResults(await searchTavily(query, count, env), count), provider };
+  if (provider === 'bing') return { results: normalizeResults(await searchBing(query, count, env), count), provider };
+  let soError;
+  try {
+    const results = normalizeResults(await searchSo(query, count, env), count);
+    if (results.length) return { results, provider: 'so' };
+  } catch (error) {
+    soError = error;
+  }
+  try {
+    return { results: normalizeResults(await searchBing(query, count, env), count), provider: 'bing' };
+  } catch (error) {
+    throw soError || error;
+  }
 }
 
 function parseQuery(value, countValue) {
@@ -434,10 +494,8 @@ async function handleSearch(request, url, env) {
   }
   const provider = resolveProvider(env);
   try {
-    const raw = provider === 'searxng' ? await searchSearxng(query, count, env)
-      : provider === 'tavily' ? await searchTavily(query, count, env)
-      : await searchBing(query, count, env);
-    return json(request, 200, { query, provider, results: normalizeResults(raw, count) });
+    const { results, provider: usedProvider } = await searchWeb(query, count, env, provider);
+    return json(request, 200, { query, provider: usedProvider, results });
   } catch (error) {
     const timedOut = error?.name === 'TimeoutError' || error?.name === 'AbortError';
     return json(request, timedOut ? 504 : 502, { error: { message: timedOut ? '联网搜索超时' : error?.message || '联网搜索失败' } });

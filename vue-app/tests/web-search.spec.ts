@@ -43,6 +43,22 @@ async function send(page: Page, text = '查一下') {
   await expect(page.locator('#sendButton')).toHaveAttribute('data-mode', 'send')
 }
 
+async function waitSavedMessages(page: Page, count: number, last: string) {
+  await page.waitForFunction(
+    ({ count, last }) => {
+      const raw = JSON.parse(
+        localStorage.getItem('orbit-chat-state-v1') || '{}',
+      )
+      const conversation = raw.conversations?.find(
+        (item: any) => item.id === raw.activeConversationId,
+      )
+      const messages = conversation?.messages || []
+      return messages.length >= count && messages.at(-1)?.content === last
+    },
+    { count, last },
+  )
+}
+
 for (const [version, url] of [
   ['HTML', '/index.html'],
   ['Vue', '/vue-app/dist/index.html'],
@@ -631,6 +647,127 @@ for (const [version, url] of [
 
   for (const stream of [false, true]) {
     test(
+      version + ' 外部模块解析正文里的 DSML 工具调用且不显示标记 ' + stream,
+      async ({ page }) => {
+        const bodies: any[] = []
+        let turn = 0
+        const calls = await routeModule(page, 'https://search-module.test', {
+          search: () => ({
+            payload: {
+              results: [
+                { title: '日本首相', url: 'https://r.test/1', snippet: '高市早苗' },
+              ],
+            },
+          }),
+          read: () => ({
+            payload: {
+              url: 'https://page.test/a',
+              title: '日本首相网页',
+              content: '高市早苗是日本现任首相',
+              truncated: false,
+            },
+          }),
+        })
+        const searchMarkup = `好的，我来查一下。
+<｜｜DSML｜｜ calls>
+<｜｜DSML｜｜ invoke name="web_search">
+<｜｜DSML｜｜ parameter name="query" string="true">现在日本首相是谁</｜｜DSML｜｜ parameter>
+</｜｜DSML｜｜ invoke>
+</｜｜DSML｜｜ calls>`
+        const readMarkup = `我再读一下。
+<｜｜DSML｜｜ invoke name="read_url">
+<｜｜DSML｜｜ parameter name="url" string="true">https://page.test/a</｜｜DSML｜｜ parameter>
+</｜｜DSML｜｜ invoke>`
+        const finalAnswer = '根据搜索结果，现任首相是高市早苗 [1]'
+        const streamBody = (chunks: string[]) =>
+          chunks
+            .map(
+              (content) =>
+                'data: ' +
+                JSON.stringify({ choices: [{ delta: { content } }] }) +
+                '\n\n',
+            )
+            .join('') + 'data: [DONE]\n\n'
+        await page.route(api + '/chat/completions', (route) => {
+          bodies.push(route.request().postDataJSON())
+          const index = turn++
+          if (!stream) {
+            const content =
+              index === 0
+                ? searchMarkup
+                : index === 1
+                  ? readMarkup
+                  : finalAnswer
+            return route.fulfill({ json: textResponse(content) })
+          }
+          const chunks =
+            index === 0
+              ? [
+                  '好的，我来查一下。\n<｜｜DS',
+                  'ML｜｜ calls>\n<｜｜DSML｜｜ invoke name="web_search">\n<｜｜DSML｜｜ parameter name="query" string="true">现在日本首相是谁</｜｜DSML｜｜ parameter>\n</｜｜DSML｜｜ invoke>\n</｜｜DSML｜｜ calls>',
+                ]
+              : index === 1
+                ? [
+                    '我再读一下。\n<｜｜DSML｜｜ invoke name="read_url">\n<｜｜DSML｜｜ parameter name="url" string="true">https://page.test/a</｜｜DSML｜｜ parameter>\n</｜｜DSML',
+                    '｜｜ invoke>',
+                  ]
+                : ['根据搜索结果，', '现任首相是高市早苗 [1]']
+          return route.fulfill({
+            contentType: 'text/event-stream',
+            body: streamBody(chunks),
+          })
+        })
+        await open(page, url, {
+          chatStream: stream,
+          chatWebSearchMode: 'module',
+          webSearchModuleUrl: 'https://search-module.test',
+        })
+        await send(page, '查一下现在日本首相是谁')
+        await expect(
+          page.locator('.message.assistant .message-text'),
+        ).toContainText('现任首相是高市早苗')
+        expect(calls.search).toEqual([{ q: '现在日本首相是谁', count: 5 }])
+        expect(calls.read).toEqual([{ url: 'https://page.test/a' }])
+        expect(bodies).toHaveLength(3)
+        const secondMessages = bodies[1].messages
+        const assistantToolCall = secondMessages.find(
+          (message: any) =>
+            message.role === 'assistant' && message.tool_calls?.length,
+        )
+        expect(assistantToolCall.tool_calls[0].function.name).toBe(
+          'web_search',
+        )
+        expect(assistantToolCall.tool_calls[0].id).toMatch(/^call_dsml_/)
+        const toolResult = secondMessages.find(
+          (message: any) =>
+            message.role === 'tool' &&
+            message.tool_call_id === assistantToolCall.tool_calls[0].id,
+        )
+        expect(toolResult.content).toContain('[1] 日本首相')
+        const assistantText = await page
+          .locator('.message.assistant')
+          .innerText()
+        expect(assistantText).not.toMatch(/DSML|<｜|invoke|parameter/)
+        const answerText = await page
+          .locator('.message.assistant .message-text')
+          .innerText()
+        expect(answerText).not.toContain('我来查一下')
+        expect(answerText).not.toContain('我再读一下')
+        await expect(
+          page.locator('.message.assistant .message-steps'),
+        ).toContainText('联网搜索')
+        await expect(
+          page.locator('.message.assistant .message-steps'),
+        ).toContainText('读取网页')
+        await expect(
+          page.locator('.message.assistant .message-sources a'),
+        ).toHaveText(['日本首相', '日本首相网页'])
+      },
+    )
+  }
+
+  for (const stream of [false, true]) {
+    test(
       version + ' 联网工具步骤保留并在等待下一轮时持续显示进度 ' + stream,
       async ({ page }) => {
         let resolveSearch!: () => void
@@ -1178,6 +1315,7 @@ for (const [version, url] of [
     await expect(
       page.locator('.message.assistant .message-text'),
     ).toContainText('模型自己的回答')
+    await waitSavedMessages(page, 2, '模型自己的回答')
     expect(bodies).toHaveLength(1)
     const serialized = JSON.stringify(bodies[0])
     expect(serialized).not.toContain('【当前本地时间】')
@@ -1216,6 +1354,7 @@ for (const [version, url] of [
     await expect(
       page.locator('.message.assistant .message-text').last(),
     ).toContainText('好的')
+    await waitSavedMessages(page, 4, '好的')
     expect(otherBodies).toHaveLength(1)
     const otherSerialized = JSON.stringify(otherBodies[0])
     expect(otherSerialized).not.toContain('【当前本地时间】')
@@ -1235,6 +1374,7 @@ for (const [version, url] of [
     await expect(
       page.locator('.message.assistant .message-text').last(),
     ).toContainText('好的')
+    await waitSavedMessages(page, 6, '好的')
     expect(otherBodies).toHaveLength(2)
     const offlineSerialized = JSON.stringify(otherBodies[1])
     expect(offlineSerialized).not.toContain('【当前本地时间】')

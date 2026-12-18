@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onBeforeUnmount, ref } from 'vue'
+import { computed, nextTick, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { useEventListener } from '../composables/useEventListener'
 import {
   bindSidebarResize,
@@ -55,6 +55,30 @@ const visibleConversations = computed(() => {
   }
   return rows
 })
+const CONVERSATION_BATCH = 60
+const conversationLimit = ref(CONVERSATION_BATCH)
+const renderedConversations = computed(() =>
+  visibleConversations.value.slice(0, conversationLimit.value),
+)
+const hiddenConversationCount = computed(() =>
+  Math.max(0, visibleConversations.value.length - conversationLimit.value),
+)
+function loadMoreConversations() {
+  conversationLimit.value += CONVERSATION_BATCH
+}
+watch(
+  () => workspace.state.activeConversationId,
+  (id) => {
+    const index = visibleConversations.value.findIndex(
+      (row) => row.kind === 'conversation' && row.conversation.id === id,
+    )
+    if (index >= conversationLimit.value)
+      conversationLimit.value = Math.min(
+        visibleConversations.value.length,
+        index + 1,
+      )
+  },
+)
 const editingId = ref('')
 const editingTitle = ref('')
 const titleInput = ref<HTMLInputElement | null>(null)
@@ -257,9 +281,19 @@ function onRenameKeydown(event: KeyboardEvent) {
         完成
       </button>
     </div>
-    <div class="conversation-list" id="conversationList">
+    <div
+      class="conversation-list"
+      id="conversationList"
+      @scroll.passive="
+        (event) => {
+          const el = event.currentTarget as HTMLElement
+          if (el.scrollTop + el.clientHeight >= el.scrollHeight - 80)
+            loadMoreConversations()
+        }
+      "
+    >
       <template
-        v-for="row in visibleConversations"
+        v-for="row in renderedConversations"
         :key="row.kind === 'conversation' ? row.conversation.id : 'archive'"
       >
         <button
@@ -357,6 +391,14 @@ function onRenameKeydown(event: KeyboardEvent) {
           </template>
         </div>
       </template>
+      <button
+        v-if="hiddenConversationCount"
+        type="button"
+        class="load-more-conversations"
+        @click="loadMoreConversations"
+      >
+        显示更多对话（还有 {{ hiddenConversationCount }} 个）
+      </button>
     </div>
   </aside>
   <Teleport to="body">

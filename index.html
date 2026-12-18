@@ -142,7 +142,7 @@ select:not(:disabled):hover { border-color: rgba(var(--interaction-rgb, 116, 212
 @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-3px); opacity: 1; } }
 
 .composer-wrap { width: 100%; max-width: 900px; margin: 0 auto; padding: 4px 24px 23px; }
-.context-toolbar { display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding: 0 2px 8px; }
+.context-toolbar { grid-area: toolbar; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; margin-top: 7px; padding: 0 2px; }
 .context-mode { display: flex; align-items: center; gap: 2px; }
 .toolbar-label { margin-right: 6px; color: var(--muted-2); font-size: 11px; }
 .context-option { padding: 4px 7px; border: 0; border-radius: 4px; background: transparent; color: var(--muted-2); font-size: 12px; }
@@ -155,7 +155,11 @@ select:not(:disabled):hover { border-color: rgba(var(--interaction-rgb, 116, 212
 @media (min-width: 781px) { .quick-setting #chatModelQuick { width: 190px; } }
 .quick-setting select { width: 70px; }
 .quick-setting input:focus, .quick-setting select:focus { border-color: rgba(var(--interaction-rgb, 116, 212, 203), .55); color: var(--ink); }
-.composer-box { padding: 12px 13px 9px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--panel-soft); box-shadow: 0 10px 32px rgba(0,0,0,.12); transition: .2s ease; }
+.composer-box { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'banner banner banner' 'attach attach attach' 'files files files' 'prompt prompt prompt' 'left toolbar send'; align-items: center; column-gap: 8px; padding: 12px 13px 9px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--panel-soft); box-shadow: 0 10px 32px rgba(0,0,0,.12); transition: .2s ease; }
+.composer-input { display: contents; }
+.composer-box > .composer-input > .attachment-preview { grid-area: attach; }
+.composer-box > .composer-input > .chat-files { grid-area: files; }
+.chat-composer-prompt { grid-area: prompt; min-width: 0; }
 .composer-box:focus-within { border-color: rgba(var(--interaction-rgb, 116, 212, 203), .45); box-shadow: 0 0 0 3px rgba(var(--interaction-rgb, 116, 212, 203), .06); }
 .composer-box.image-drop-active { border-color: var(--cyan); background: rgba(var(--interaction-rgb, 116, 212, 203), .06); box-shadow: 0 0 0 3px rgba(var(--interaction-rgb, 116, 212, 203), .1); }
 .composer-box textarea { width: 100%; min-height: 28px; max-height: 150px; resize: none; padding: 0; border: 0; outline: 0; background: transparent; color: var(--ink); line-height: 1.55;
@@ -166,9 +170,10 @@ select:not(:disabled):hover { border-color: rgba(var(--interaction-rgb, 116, 212
 .chat-composer-prompt > .image-prompt-mirror { padding: 0; border: 0; border-radius: 0; line-height: 1.55;
   font-size: 15px;
 }
-.editing-banner { display: flex; align-items: center; justify-content: space-between; margin: -3px 0 10px; padding: 6px 8px; border-left: 2px solid var(--accent); background: rgba(var(--accent-rgb, 230, 243, 107), .06); color: var(--muted); font-size: 11px; }.editing-banner[hidden] { display: none; }.editing-banner button { padding: 0; border: 0; background: transparent; color: var(--cyan); font-size: 11px; }.editing-banner button:hover { text-decoration: underline; }
-.composer-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 7px; }
-.composer-left-actions { display: flex; align-items: center; gap: 8px; }
+.editing-banner { grid-area: banner; display: flex; align-items: center; justify-content: space-between; margin: -3px 0 10px; padding: 6px 8px; border-left: 2px solid var(--accent); background: rgba(var(--accent-rgb, 230, 243, 107), .06); color: var(--muted); font-size: 11px; }.editing-banner[hidden] { display: none; }.editing-banner button { padding: 0; border: 0; background: transparent; color: var(--cyan); font-size: 11px; }.editing-banner button:hover { text-decoration: underline; }
+.composer-actions { display: contents; }
+.composer-left-actions { grid-area: left; display: flex; align-items: center; gap: 8px; min-width: 0; margin-top: 7px; }
+.composer-box .send-button { grid-area: send; margin-top: 7px; }
 .composer-icon { width: 27px; height: 27px; font-size: 19px; }
 .composer-hint { color: var(--muted-2); font-size: 11px; }
 .send-button { width: 29px; height: 29px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 7px; background: var(--accent); color: var(--accent-ink); font-size: 18px; font-weight: 700; transition: .2s ease; }
@@ -182,8 +187,6 @@ select:not(:disabled):hover { border-color: rgba(var(--interaction-rgb, 116, 212
 .attachment-preview { position: relative; width: fit-content; margin-bottom: 9px; }
 .attachment-preview img { width: 68px; height: 55px; border-radius: 5px; border: 1px solid var(--line-strong); object-fit: cover; }
 .remove-attachment { position: absolute; top: -7px; right: -7px; width: 18px; height: 18px; padding: 0; border: 1px solid var(--panel-soft); border-radius: 50%; background: var(--color-314157, #314157); color: var(--ink); font-size: 13px; line-height: 14px; }
-.composer-footnote { padding-top: 10px; color: var(--muted-2); text-align: center; font-size: 11px; }
-.composer-footnote span { padding: 0 3px; }.composer-footnote button { padding: 0; border: 0; background: transparent; color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
 
 .image-view { width: min(1240px, 100%); height: 100%; min-height: 0; margin: 0 auto; padding: 34px 24px 42px; overflow: hidden; }
 .image-workspace { height: 100%; min-height: 0; display: grid; grid-template-columns: minmax(300px, .75fr) minmax(0, 1.25fr); gap: 34px; align-items: stretch; }
@@ -422,6 +425,7 @@ select:not(:disabled):hover { border-color: rgba(var(--interaction-rgb, 116, 212
 *::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 8px; background: rgba(var(--interaction-rgb, 116, 212, 203), .28); background-clip: padding-box; }
 *::-webkit-scrollbar-thumb:hover { background: rgba(var(--interaction-rgb, 116, 212, 203), .52); background-clip: padding-box; }
 .attachment-preview { display: flex; flex-wrap: wrap; gap: 9px; width: 100%; }
+.attachment-preview[hidden] { display: none; }
 .attachment-preview .attachment-item { position: relative; }
 .attachment-preview img { cursor: zoom-in; }
 .attachment-preview .attachment-item img { width: 76px; height: 60px; }
@@ -665,10 +669,11 @@ select:not(:disabled):hover { border-color: rgba(var(--interaction-rgb, 116, 212
 .custom-select-trigger:hover, .custom-select-trigger[aria-expanded="true"] { border-color: rgba(var(--interaction-rgb, 116, 212, 203), .55); }
 .custom-select-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .custom-select-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.custom-select-menu { position: absolute; top: calc(100% + 4px); right: 0; left: 0; z-index: 120; max-height: none; overflow-y: hidden; padding: 4px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--color-162235, #162235); box-shadow: 0 16px 36px rgba(0,0,0,.42); }
+.custom-select-menu { position: absolute; top: calc(100% + 4px); right: auto; left: 0; z-index: 120; width: max-content; min-width: 100%; max-width: min(calc(100vw - 16px), 420px); max-height: none; overflow-y: hidden; padding: 4px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--color-162235, #162235); box-shadow: 0 16px 36px rgba(0,0,0,.42); }
 .custom-select-host.open-up .custom-select-menu { top: auto; bottom: calc(100% + 4px); }
+.custom-select-host.align-right .custom-select-menu { right: 0; left: auto; }
 .custom-select-menu[hidden] { display: none; }
-.custom-select-option { display: block; width: 100%; min-height: 30px; padding: 6px 8px; border: 0; border-radius: 4px; background: transparent; color: var(--muted); font-size: 13px; text-align: left; }
+.custom-select-option { display: block; width: 100%; min-height: 30px; padding: 6px 8px; border: 0; border-radius: 4px; background: transparent; color: var(--muted); font-size: 13px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .custom-select-option:hover, .custom-select-option:focus-visible { background: rgba(var(--interaction-rgb, 116, 212, 203), .1); color: var(--ink); outline: 0; }
 .custom-select-option.selected { background: rgba(var(--accent-rgb, 230, 243, 107), .1); color: var(--accent); }
 .quick-setting .custom-select-trigger { width: 70px; height: 27px; min-height: 27px; padding: 0 20px 0 7px; font-size: 12px; }
@@ -1032,6 +1037,60 @@ select:not(:disabled):hover { border-color: rgba(var(--interaction-rgb, 116, 212
 .conversation-selection-bar button:disabled { opacity: .35; cursor: not-allowed; }
 .conversation-select-item { padding-right: 10px; cursor: pointer; }
 .conversation-select-item input { flex: 0 0 auto; width: 14px; height: 14px; margin: 0; accent-color: var(--cyan); }
+
+
+/* 手机端：工具栏放在输入框外上方，图标与发送按钮和输入行同行。 */
+@media (max-width: 780px) {
+  .composer-box { display: flex; flex-direction: column; align-items: stretch; gap: 9px; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  .composer-box > .context-toolbar { margin-top: 0; }
+  .composer-box:focus-within { border-color: transparent; box-shadow: none; }
+  .composer-box.image-drop-active { border-color: transparent; background: transparent; box-shadow: none; }
+  .composer-input { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'banner banner banner' 'attach attach attach' 'files files files' 'left prompt send'; align-items: center; column-gap: 8px; padding: 10px 10px 8px; border: 1px solid var(--line-strong); border-radius: 19px; background: var(--paper); box-shadow: 0 5px 24px rgba(11, 44, 56, .03); transition: .2s ease; }
+  .composer-input:focus-within { border-color: rgba(var(--interaction-rgb, 116, 212, 203), .45); box-shadow: 0 0 0 3px rgba(var(--interaction-rgb, 116, 212, 203), .06); }
+  .composer-box.image-drop-active .composer-input { border-color: var(--cyan); background: rgba(var(--interaction-rgb, 116, 212, 203), .06); box-shadow: 0 0 0 3px rgba(var(--interaction-rgb, 116, 212, 203), .1); }
+  .composer-box > .composer-input > .attachment-preview { margin-bottom: 0; }
+  .composer-left-actions, .composer-box .send-button { margin-top: 0; }
+}
+
+
+.text-preview-modal {
+  width: min(760px, 100%);
+}
+.text-preview-modal .modal-header > div {
+  min-width: 0;
+}
+.text-preview-modal .modal-header h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.text-preview-body {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: auto;
+  padding: 18px 24px 24px;
+}
+.text-preview-content {
+  max-height: min(66vh, 640px);
+  margin: 0;
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field, var(--color-0b121d, #0b121d));
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.text-preview-status {
+  padding: 24px 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
 
 /* BEGIN SHARED THEME */
 :root[data-theme='light'] {
@@ -1721,8 +1780,11 @@ video[hidden] {
 .chat-files {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 8px 0;
+  gap: 6px;
+  padding: 4px 0 2px;
+}
+.composer-box > .composer-input > .chat-files {
+  padding: 0 0 8px;
 }
 .chat-files[hidden] {
   display: none;
@@ -1744,17 +1806,79 @@ video[hidden] {
   font-size: 11px;
 }
 .chat-file-name {
+  min-width: 0;
+  flex: 0 1 auto;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.chat-file.is-text {
+  width: fit-content;
+  max-width: min(100%, 200px);
+  gap: 5px;
+  padding: 4px 7px;
+  border-radius: 8px;
+  background: var(--panel-soft, var(--panel));
+  line-height: 1.35;
+}
+.chat-file.is-previewable {
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.chat-file.is-previewable:hover,
+.chat-file.is-previewable:focus-visible {
+  border-color: rgba(var(--interaction-rgb, 116, 212, 203), 0.55);
+  outline: 0;
+}
+.chat-file-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--sea, var(--cyan));
+}
 .chat-file button {
   flex: none;
+  width: 16px;
+  height: 16px;
+  padding: 0;
   border: 0;
   background: transparent;
-  color: var(--ink);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1;
   cursor: pointer;
 }
+.chat-file button:hover {
+  color: var(--ink);
+}
+.load-earlier-messages,
+.load-more-conversations {
+  display: block;
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-soft, transparent);
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+.load-earlier-messages:hover,
+.load-more-conversations:hover {
+  border-color: rgba(var(--interaction-rgb, 116, 212, 203), 0.45);
+  color: var(--ink);
+}
+.conversation-list > .load-more-conversations {
+  margin: 8px 10px;
+  width: calc(100% - 20px);
+}
+
 #settings-panel-chat-policy .toggle-row,
 #settings-panel-agent .toggle-row {
   gap: 16px;
@@ -1970,9 +2094,11 @@ video[hidden] {
   left: auto;
   bottom: calc(100% + 6px);
   z-index: 240;
-  min-width: 168px;
-  max-width: min(280px, calc(100vw - 16px));
-  padding: 8px;
+  width: max-content;
+  min-width: 264px;
+  max-width: min(324px, calc(100vw - 16px));
+  overflow: visible;
+  padding: 10px;
   border: 1px solid var(--line-strong);
   border-radius: 7px;
   background: var(--panel);
@@ -1983,9 +2109,59 @@ video[hidden] {
 }
 .toolbar-more-menu .context-mode {
   width: 100%;
-  flex-direction: column;
-  align-items: stretch;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas:
+    'label label'
+    'client single'
+    'web web'
+    'mode mode'
+    'stream stream';
+  align-items: center;
   gap: 6px;
+}
+.toolbar-more-menu .context-mode > .toolbar-label {
+  grid-area: label;
+}
+.toolbar-more-menu .context-mode > .context-option[data-context='client'] {
+  grid-area: client;
+}
+.toolbar-more-menu .context-mode > .context-option[data-context='single'] {
+  grid-area: single;
+}
+.toolbar-more-menu .context-mode > .toolbar-more-web-search {
+  grid-area: web;
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.toolbar-more-menu .context-mode > .toolbar-more-stream {
+  grid-area: stream;
+}
+.toolbar-more-menu .context-mode > .toolbar-more-mode {
+  grid-area: mode;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.search-mode-label {
+  color: var(--muted-2);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.toolbar-more-menu .context-mode > .toolbar-more-mode > .search-mode-label {
+  flex: none;
+  font-size: 12px;
+}
+.toolbar-more-menu .context-mode > .toolbar-more-mode > .custom-select-host {
+  width: auto;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.toolbar-more-menu .context-mode > .toolbar-more-mode .custom-select-trigger {
+  width: 100%;
+  flex-basis: auto;
 }
 .toolbar-more-menu .toolbar-label,
 .toolbar-more-menu .context-option,
@@ -1993,6 +2169,15 @@ video[hidden] {
   margin: 0;
   width: 100%;
   justify-content: flex-start;
+}
+.toolbar-more-menu .context-option {
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  text-align: center;
+}
+.toolbar-more-menu .context-option.active {
+  border-color: rgba(var(--interaction-rgb, 116, 212, 203), 0.45);
 }
 .context-toolbar.toolbar-is-compact > .toolbar-inline-extras {
   display: none;
@@ -2006,6 +2191,22 @@ video[hidden] {
 .context-toolbar.toolbar-is-tight .toolbar-more-host {
   margin-left: 0;
 }
+.context-toolbar.toolbar-is-compact .quick-setting:has(#chatModelQuick),
+.context-toolbar.toolbar-is-tight .quick-setting:has(#chatModelQuick) {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.context-toolbar.toolbar-is-compact .quick-setting:has(#chatModelQuick) > input,
+.context-toolbar.toolbar-is-compact .quick-setting:has(#chatModelQuick) > .model-input-host {
+  flex: 0 1 190px;
+  width: 190px;
+  min-width: 64px;
+  max-width: 190px;
+}
+.context-toolbar.toolbar-is-compact .quick-setting:has(#chatModelQuick) .model-input-host > input {
+  width: 100%;
+  min-width: 0;
+}
 .toolbar-agent-group {
   display: flex;
   flex-wrap: wrap;
@@ -2017,18 +2218,15 @@ video[hidden] {
 .context-toolbar.toolbar-measuring .quick-setting:has(#chatModelQuick) {
   flex: 0 0 auto;
 }
-.context-toolbar.toolbar-measuring .quick-setting.model-combo-host input,
-.context-toolbar.toolbar-measuring .quick-setting:has(#chatModelQuick) input,
-.context-toolbar.toolbar-measuring .quick-setting.model-combo-host .custom-select-host,
-.context-toolbar.toolbar-measuring .quick-setting:has(#chatModelQuick) .custom-select-host,
-.context-toolbar.toolbar-measuring .quick-setting.model-combo-host .custom-select-trigger,
-.context-toolbar.toolbar-measuring .quick-setting:has(#chatModelQuick) .custom-select-trigger {
-  flex: none;
+.context-toolbar.toolbar-measuring .quick-setting:has(#chatModelQuick) > input,
+.context-toolbar.toolbar-measuring .quick-setting:has(#chatModelQuick) > .model-input-host {
+  flex: 0 0 auto;
   width: 132px;
+  max-width: 132px;
 }
-@media (min-width: 781px) {
-  .context-toolbar.toolbar-measuring .quick-setting #chatModelQuick {
-    width: 190px;
+@media (max-width: 1100px) {
+  .composer-hint {
+    display: none;
   }
 }
 .chat-quick-settings > .search-toggle,
@@ -2449,7 +2647,9 @@ body .topbar {background:var(--paper);padding:0 clamp(18px,3vw,54px);gap:22px;he
 .custom-select-trigger[aria-expanded=true]:after {transform:translateY(2px) rotate(225deg)}
 .conversation-row-menu,.toolbar-more-menu {border-radius:12px;background:var(--paper)}
 :root[data-theme] body :is(.custom-select-menu,.model-dropdown) {border:1px solid var(--line-strong);border-radius:12px;background:var(--paper);box-shadow:0 10px 28px rgba(3,20,28,.18);padding:4px;color:var(--ink);font-size:13px}
-:root[data-theme] :is(.custom-select-menu,.model-dropdown) :is(.custom-select-option,.model-option) {min-height:36px;padding:8px 10px;line-height:1.45;font-size:13px;font-weight:500;border-radius:8px;color:var(--ink);white-space:normal;overflow-wrap:anywhere}
+:root[data-theme] :is(.custom-select-menu,.model-dropdown) :is(.custom-select-option,.model-option) {min-height:36px;padding:8px 10px;line-height:1.45;font-size:13px;font-weight:500;border-radius:8px;color:var(--ink)}
+:root[data-theme] .custom-select-option {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-theme] .model-option {white-space:normal;overflow-wrap:anywhere}
 :root[data-theme] .custom-select-menu .custom-select-option.template-group-child {padding-inline-start:24px}
 :root[data-theme] body :is(.custom-select-option,.model-option):is(:hover,:focus-visible) {background:var(--hover);outline:0}
 :root[data-theme] body :is(.custom-select-option,.model-option):is(.selected,[aria-selected=true]) {background:rgba(var(--accent-rgb),.13);color:var(--sea)}
@@ -2490,12 +2690,15 @@ body .topbar {background:var(--paper);padding:0 clamp(18px,3vw,54px);gap:22px;he
 .sidebar .shortcut-hint {color:var(--muted-2)}
 .sidebar .sidebar-section-heading {letter-spacing:0;font-size:13px}
 .composer-wrap .composer-box {border-radius:19px;padding:18px 18px 12px;background:var(--paper);box-shadow:0 5px 24px #0b2c3808}
+@media (min-width: 781px) {
+  .composer-wrap .composer-box:has(.chat-files:not([hidden]), .attachment-preview:not([hidden])) {padding-top:12px}
+}
 .composer-wrap .composer-box:focus-within {border-color:var(--sea);box-shadow:inset 0 0 0 1px var(--sea)}
 .composer-actions .send-button {border-radius:50%;width:40px;height:40px}
 .composer-icon.file-upload-button {--icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M20 12l-8 8a6 6 0 0 1-8-8l9-9a4 4 0 0 1 6 6L10 18a2 2 0 0 1-3-3l8-8'/%3E%3C/svg%3E")}
 .composer-actions .composer-icon {width:38px;height:38px;cursor:pointer}
 .composer-actions .composer-icon:before {width:21px;height:21px}
-.context-toolbar {padding-bottom:12px}
+.context-toolbar {padding-bottom:0}
 .context-toolbar :is(.quick-setting input:not([type=checkbox]),.quick-setting .custom-select-trigger,.toolbar-more-button,.agent-settings-button) {min-height:34px;border-radius:8px;background:var(--paper);font-size:13px}
 .modal-backdrop :is(.settings-modal,.template-library-dialog,.image-size-modal) {border-radius:18px;background:var(--paper)}
 .settings-modal .settings-tabs button,.modal-backdrop .secondary-button,.modal-backdrop .primary-button {border-radius:8px;min-height:37px}
@@ -2548,15 +2751,24 @@ body .topbar {background:var(--paper);padding:0 clamp(18px,3vw,54px);gap:22px;he
   .sky-options {padding-top:13px;margin:13px 0 9px}
   .image-mode .image-history-section {min-height:calc(100dvh - var(--topbar-height) - 20px);overflow:visible!important}
   .image-mode .image-history {padding-top:14px;overflow:visible}
-  .history-heading {margin-bottom:10px;align-items:center}
+  .image-mode .favorite-folder-card {height:224px;min-height:224px;max-height:224px}
+  .image-mode .favorite-folder-visual {flex-basis:118px}
+  .image-mode .favorite-folder-info {padding:7px 9px}
+  .image-mode .favorite-folder-actions {min-height:34px;padding-bottom:4px}
+  .image-mode .history-heading {position:sticky;top:0;z-index:4;margin-bottom:10px;padding:6px 0 8px;background:var(--paper);align-items:center}
   .history-filterbar .history-search-wrap {flex-basis:100%}
   .history-filterbar>.custom-select-host {flex:1 1 40%;width:auto}
   .history-filterbar input.history-search {font-size:16px}
   .chat-view .quick-actions {width:min(260px,100%);margin:auto;gap:9px}
   .chat-view .quick-action {border-radius:12px;justify-content:flex-start;padding:0 20px;min-height:48px}
   .composer-wrap {padding:4px 12px max(12px,env(safe-area-inset-bottom))}
-  .composer-wrap .composer-box {padding:14px 12px 10px}
-  .context-toolbar {padding-bottom:9px}
+  .composer-wrap .composer-box {padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+  .composer-wrap .composer-box:focus-within {border-color:transparent;box-shadow:none}
+  .composer-wrap .composer-box.image-drop-active {border-color:transparent;background:transparent;box-shadow:none}
+  .composer-wrap .composer-input {padding:14px 12px 10px;border-radius:19px;background:var(--paper);box-shadow:0 5px 24px #0b2c3808}
+  .composer-wrap .composer-input:focus-within {border-color:var(--sea);box-shadow:inset 0 0 0 1px var(--sea)}
+  .composer-wrap .composer-box.image-drop-active .composer-input {border-color:var(--cyan);background:rgba(var(--interaction-rgb,116,212,203),.06);box-shadow:0 0 0 3px rgba(var(--interaction-rgb,116,212,203),.1)}
+  .context-toolbar {padding-bottom:0}
   .context-toolbar :is(.quick-setting input:not([type=checkbox]),.quick-setting .custom-select-trigger,.toolbar-more-button) {min-height:38px}
   .modal-backdrop .settings-modal {border-radius:14px}
 }
@@ -2692,14 +2904,15 @@ body .topbar {background:var(--paper);padding:0 clamp(18px,3vw,54px);gap:22px;he
 
       <div class="chat-scroll-anchor" id="chatScrollAnchor"><button id="scrollChatBottom" class="chat-scroll-bottom" type="button" aria-label="回到底部" hidden>↓</button></div>
       <footer class="composer-wrap" id="composerWrap">
+        <div class="composer-box" id="composerBox">
         <div class="context-toolbar" id="contextToolbar">
           <div class="context-mode toolbar-inline-extras" id="contextModeGroup" role="group" aria-label="上下文策略">
             <span class="toolbar-label">上下文</span>
             <button class="context-option active" data-context="client" title="每次请求都带上本会话的历史消息">客户端拼接</button>
             <button class="context-option" data-context="single" title="每次只发送当前问题和系统提示词">单轮请求</button>
-            <label class="search-toggle" title="开启后允许模型联网搜索"><input type="checkbox" id="chatWebSearch"><span>联网搜索</span></label>
-            <label class="quick-setting search-mode-setting" title="选择联网方式"><select id="chatWebSearchMode" aria-label="联网方式"><option value="web_search_options">参数</option><option value="web_search">工具</option><option value="deepseek">DeepSeek</option><option value="module">自定义服务</option></select></label>
-            <label class="search-toggle" title="开启后边生成边显示回复；关闭则等完整回复后一次显示"><input type="checkbox" id="chatStream"><span>流式输出</span></label>
+            <label class="search-toggle toolbar-more-web-search" title="开启后允许模型联网搜索"><input type="checkbox" id="chatWebSearch"><span>联网搜索</span></label>
+            <label class="quick-setting search-mode-setting toolbar-more-mode" title="选择联网方式"><span class="search-mode-label">联网方式</span><select id="chatWebSearchMode" aria-label="联网方式"><option value="web_search_options">参数</option><option value="web_search">工具</option><option value="deepseek">DeepSeek</option><option value="module">自定义服务</option></select></label>
+            <label class="search-toggle toolbar-more-stream" title="开启后边生成边显示回复；关闭则等完整回复后一次显示"><input type="checkbox" id="chatStream"><span>流式输出</span></label>
           </div>
           <div class="chat-quick-settings" aria-label="当前对话模型设置">
             <div class="toolbar-agent-group">
@@ -2714,7 +2927,7 @@ body .topbar {background:var(--paper);padding:0 clamp(18px,3vw,54px);gap:22px;he
             <div class="toolbar-more-menu" id="toolbarMoreMenu" hidden><div class="toolbar-more-extra" id="toolbarMoreExtra" hidden></div></div>
           </div>
         </div>
-        <div class="composer-box" id="composerBox">
+          <div class="composer-input">
           <div class="editing-banner" id="editingBanner" hidden><span>正在修改一条消息</span><button type="button" id="cancelEdit">取消修改</button></div>
           <div class="attachment-preview" id="attachmentPreview" hidden></div>
           <div class="chat-files" id="fileAttachmentPreview" hidden></div>
@@ -2727,8 +2940,8 @@ body .topbar {background:var(--paper);padding:0 clamp(18px,3vw,54px);gap:22px;he
             </div>
             <button class="send-button" id="sendButton" title="发送消息" aria-label="发送消息" data-mode="send"><span>↑</span></button>
           </div>
+          </div>
         </div>
-        <div class="composer-footnote">AI 可能会犯错, 请核对重要信息 <span>·</span> <button id="openSettingsFromFootnote">配置你的接口</button></div>
       </footer>
     </main>
   </div>
@@ -2745,6 +2958,13 @@ body .topbar {background:var(--paper);padding:0 clamp(18px,3vw,54px);gap:22px;he
     <section class="settings-modal task-audit-modal" role="dialog" aria-modal="true" aria-labelledby="taskAuditTitle">
       <div class="modal-header"><div><div class="eyebrow">Request audit</div><h2 id="taskAuditTitle">请求与响应</h2></div><button class="icon-button" id="closeTaskAudit" aria-label="关闭请求详情">×</button></div>
       <div class="task-audit-body"><pre id="taskAuditContent"></pre></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="textPreviewBackdrop" hidden>
+    <section class="settings-modal text-preview-modal" role="dialog" aria-modal="true" aria-labelledby="textPreviewTitle">
+      <div class="modal-header"><div><div class="eyebrow">Text attachment</div><h2 id="textPreviewTitle"></h2></div><button class="icon-button" id="closeTextPreview" type="button" aria-label="关闭文本预览">×</button></div>
+      <div class="text-preview-body"><div class="text-preview-status" id="textPreviewStatus" role="status" hidden></div><pre class="text-preview-content" id="textPreviewContent" hidden></pre></div>
     </section>
   </div>
 
@@ -3163,14 +3383,57 @@ function updateDrafts(update) {
   } catch {}
 }
 
+let draftSaveTimer
+let pendingImagePrompt
+const pendingChatDrafts = new Map()
+
+function cancelDraftSave() {
+  if (draftSaveTimer) clearTimeout(draftSaveTimer)
+  draftSaveTimer = undefined
+}
+
+function flushInputDrafts() {
+  cancelDraftSave()
+  if (pendingImagePrompt === undefined && !pendingChatDrafts.size) return
+  const imagePrompt = pendingImagePrompt
+  const chat = [...pendingChatDrafts]
+  pendingImagePrompt = undefined
+  pendingChatDrafts.clear()
+  updateDrafts((drafts) => {
+    if (imagePrompt !== undefined) drafts.imagePrompt = imagePrompt
+    for (const [id, value] of chat) {
+      if (value) drafts.chat[id] = value
+      else delete drafts.chat[id]
+    }
+  })
+}
+
+function scheduleDraftSave() {
+  if (draftSaveTimer) clearTimeout(draftSaveTimer)
+  draftSaveTimer = setTimeout(flushInputDrafts, 180)
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', flushInputDrafts)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushInputDrafts()
+  })
+}
+
 function readImagePromptDraft() {
   return readDrafts().imagePrompt
 }
 
 function saveImagePromptDraft(value) {
+  pendingImagePrompt = undefined
   updateDrafts((drafts) => {
     drafts.imagePrompt = value
   })
+}
+
+function scheduleImagePromptDraft(value) {
+  pendingImagePrompt = value
+  scheduleDraftSave()
 }
 
 function clearImagePromptDraft() {
@@ -3183,19 +3446,27 @@ function readChatDraft(id) {
 }
 
 function saveChatDraft(id, value) {
+  pendingChatDrafts.delete(id)
   updateDrafts((drafts) => {
     if (value) drafts.chat[id] = value
     else delete drafts.chat[id]
   })
 }
 
+function scheduleChatDraft(id, value) {
+  pendingChatDrafts.set(id, value)
+  scheduleDraftSave()
+}
+
 function removeChatDraft(id) {
+  pendingChatDrafts.delete(id)
   updateDrafts((drafts) => {
     delete drafts.chat[id]
   })
 }
 
 function clearChatDrafts() {
+  pendingChatDrafts.clear()
   updateDrafts((drafts) => {
     drafts.chat = {}
   })
@@ -3557,11 +3828,17 @@ function saveFavoriteFolders() {
   try { localStorage.setItem(FAVORITE_FOLDER_STORAGE_KEY, JSON.stringify(favoriteFolders)); } catch { }
 }
 
+let appliedThemeKey = '';
 function applyTheme(theme = state.settings.theme) {
   const light = theme === 'light' || (theme === 'system' && matchMedia('(prefers-color-scheme: light)').matches);
-  document.documentElement.dataset.theme = light ? 'light' : 'dark';
-  document.querySelector('meta[name="theme-color"]').content = light ? '#f5f7fa' : '#101827';
-  try { localStorage.setItem('orbit-theme-v1', theme); } catch {}
+  const next = light ? 'light' : 'dark';
+  const key = next + '|' + theme;
+  if (appliedThemeKey === key) return;
+  appliedThemeKey = key;
+  if (document.documentElement.dataset.theme !== next) document.documentElement.dataset.theme = next;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta && meta.content !== (light ? '#f5f7fa' : '#101827')) meta.content = light ? '#f5f7fa' : '#101827';
+  try { if (localStorage.getItem('orbit-theme-v1') !== theme) localStorage.setItem('orbit-theme-v1', theme); } catch {}
 }
 matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme);
 applyTheme();
@@ -3659,9 +3936,13 @@ function persist() {
   discardAbandonedEmptyConversations();
   applyTheme();
   syncNativeMediaControls();
-  if ($('#imageModelQuick')) $('#imageModelQuick').value = state.settings.imageModel;
-  if ($('#imageProviderQuick')) $('#imageProviderQuick').value = state.settings.imageProvider;
-  $('#agentImageSettings').textContent = '生图参数' + (state.settings.imageAgentAutoParameters ? ' · AI' : '');
+  const imageModelQuick = $('#imageModelQuick');
+  if (imageModelQuick && imageModelQuick.value !== state.settings.imageModel) imageModelQuick.value = state.settings.imageModel;
+  const imageProviderQuick = $('#imageProviderQuick');
+  if (imageProviderQuick && imageProviderQuick.value !== state.settings.imageProvider) imageProviderQuick.value = state.settings.imageProvider;
+  const agentImageSettings = $('#agentImageSettings');
+  const agentImageSettingsText = '生图参数' + (state.settings.imageAgentAutoParameters ? ' · AI' : '');
+  if (agentImageSettings && agentImageSettings.textContent !== agentImageSettingsText) agentImageSettings.textContent = agentImageSettingsText;
   updateModelTitles();
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -3858,7 +4139,7 @@ async function zipArchiveEntries(file) {
     if (
       entry.name !== 'manifest.json' &&
       !/^(?:images|inputs|outputs)\/\d+(?:\.[a-z0-9]+)?$/i.test(entry.name) &&
-      !/^files\/\d+\.pdf$/i.test(entry.name)
+      !/^files\/\d+\.(?:pdf|txt)$/i.test(entry.name)
     )
       continue
     if (targets.has(entry.name)) throw new Error('压缩包包含重复文件')
@@ -3951,7 +4232,7 @@ function createWorkspaceArchive(
     }
     for (const [index, file] of uniqueFiles.entries()) {
       const blob = await documents.read(file.id)
-      const path = `files/${index}.pdf`
+      const path = `files/${index}.${file.kind === 'text' ? 'txt' : 'pdf'}`
       const entry = new zip.ZipPassThrough(path)
       writer.add(entry)
       for (let offset = 0; offset < blob.size; offset += 256 * 1024) {
@@ -4032,7 +4313,12 @@ function createWorkspaceArchive(
         for (const message of conversation.messages || [])
           for (const file of message.files || [])
             if (file.archiveFile)
-              mimeByFile.set(file.archiveFile, 'application/pdf')
+              mimeByFile.set(
+                file.archiveFile,
+                file.kind === 'text' || /\.txt$/i.test(file.archiveFile)
+                  ? 'text/plain'
+                  : 'application/pdf',
+              )
       const totalBytes = [...entries.values()].reduce(
         (sum, entry) => sum + entry.compressed,
         0,
@@ -4053,7 +4339,7 @@ function createWorkspaceArchive(
           for (const file of message.files || []) {
             if (!file.archiveFile) continue
             if (!files.get(file.archiveFile))
-              throw new Error(`备份缺少 PDF 文件: ${file.name}`)
+              throw new Error(`备份缺少附件文件: ${file.name}`)
             file.archiveSource = files.get(file.archiveFile)
             delete file.archiveFile
           }
@@ -4704,6 +4990,124 @@ async function requestNativeMedia(
 }
 // END SHARED NATIVE MEDIA
 
+// BEGIN SHARED TOOL CALL MARKUP
+// 部分模型（如 DeepSeek）在未按结构化 tool_calls 返回时，会把工具调用
+// 以 DSML 标记直接写进正文。这里负责把标记从展示文本中移除并还原成工具调用。
+const BAR = '[｜|]+'
+const OPEN = `<${BAR}\\s*DSML\\s*${BAR}\\s*`
+const CLOSE = `<\\/${BAR}\\s*DSML\\s*${BAR}\\s*`
+const CALLS_BLOCK_RE = new RegExp(
+  `${OPEN}(?:calls|function_calls)\\s*>[\\s\\S]*?${CLOSE}(?:calls|function_calls)\\s*>`,
+  'gi',
+)
+const INVOKE_BLOCK_RE = new RegExp(
+  `${OPEN}invoke\\b([^>]*)>[\\s\\S]*?${CLOSE}invoke\\s*>`,
+  'gi',
+)
+const INVOKE_INNER_RE = new RegExp(
+  `${OPEN}invoke\\b([^>]*)>([\\s\\S]*?)${CLOSE}invoke\\s*>`,
+  'gi',
+)
+const PARAM_RE = new RegExp(
+  `${OPEN}parameter\\b([^>]*)>([\\s\\S]*?)${CLOSE}parameter\\s*>`,
+  'gi',
+)
+const OPEN_CALLS_TAIL_RE = new RegExp(
+  `${OPEN}(?:calls|function_calls)\\s*>[\\s\\S]*$`,
+  'i',
+)
+const OPEN_INVOKE_TAIL_RE = new RegExp(
+  `${OPEN}invoke\\b[^>]*>[\\s\\S]*$`,
+  'i',
+)
+const ANY_TAG_RE = new RegExp(
+  `<\\/?\\s*(?:${BAR}\\s*DSML\\s*${BAR}|DSML\\b)[^>]*>`,
+  'gi',
+)
+const PARTIAL_TAG_RE = /<\/?(?:[｜|]|DSML\b)[^>]*$/i
+
+function hashText(value) {
+  let hash = 0
+  for (let i = 0; i < value.length; i++)
+    hash = (Math.imul(hash, 31) + value.charCodeAt(i)) >>> 0
+  return hash.toString(36)
+}
+
+function parseAttributes(raw) {
+  const attrs = {}
+  for (const match of String(raw || '').matchAll(
+    /([A-Za-z_][\w-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g,
+  )) {
+    attrs[match[1]] = match[2] ?? match[3] ?? ''
+  }
+  return attrs
+}
+
+function parseParameterValue(raw, attrs) {
+  const text = String(raw || '')
+    .replace(/^\r?\n/, '')
+    .replace(/\r?\n$/, '')
+    .trim()
+  if (String(attrs.string || '').toLowerCase() === 'false') {
+    try {
+      return JSON.parse(text)
+    } catch {
+      return text
+    }
+  }
+  return text
+}
+
+function parseInvoke(attrsRaw, body, index) {
+  const attrs = parseAttributes(attrsRaw)
+  const name = String(attrs.name || '').trim()
+  if (!name) return null
+  const args = {}
+  for (const match of String(body || '').matchAll(PARAM_RE)) {
+    const paramAttrs = parseAttributes(match[1])
+    const key = String(paramAttrs.name || '').trim()
+    if (!key) continue
+    args[key] = parseParameterValue(match[2], paramAttrs)
+  }
+  const serialized = JSON.stringify(args)
+  return {
+    id: `call_dsml_${index}_${hashText(`${name}\n${serialized}`)}`,
+    type: 'function',
+    function: { name, arguments: serialized },
+  }
+}
+
+function stripDsmlMarkup(text) {
+  let value = String(text || '')
+  value = value.replace(CALLS_BLOCK_RE, '')
+  value = value.replace(INVOKE_BLOCK_RE, '')
+  value = value.replace(OPEN_CALLS_TAIL_RE, '')
+  value = value.replace(OPEN_INVOKE_TAIL_RE, '')
+  value = value.replace(ANY_TAG_RE, '')
+  const partial = value.match(PARTIAL_TAG_RE)
+  if (partial) value = value.slice(0, partial.index)
+  return value.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n')
+}
+
+function parseDsmlToolCalls(text) {
+  const raw = String(text || '')
+  const calls = []
+  let cleaned = raw.replace(CALLS_BLOCK_RE, (block) => {
+    for (const match of block.matchAll(INVOKE_INNER_RE)) {
+      const call = parseInvoke(match[1], match[2], calls.length)
+      if (call) calls.push(call)
+    }
+    return ''
+  })
+  cleaned = cleaned.replace(INVOKE_INNER_RE, (block, attrs, body) => {
+    const call = parseInvoke(attrs, body, calls.length)
+    if (call) calls.push(call)
+    return ''
+  })
+  return { content: stripDsmlMarkup(cleaned).trim(), calls }
+}
+// END SHARED TOOL CALL MARKUP
+
 // BEGIN SHARED IMAGE AGENT
 function agentImageFields(
   provider = 'openai',
@@ -5184,9 +5588,11 @@ async function requestToolChat(
   if (!response.ok || isHtmlResponse(response))
     throw new Error(await readRequestError(response, settings.proxyEnabled))
   let content = '',
+    rawContent = '',
     reasoning = ''
   let usage
   let serverToolCalls
+  let dsmlCalls = []
   const calls = new Map()
   const sources = []
   function consume(message, delta = false) {
@@ -5197,12 +5603,15 @@ async function requestToolChat(
       typeof message?.content === 'string'
         ? message.content
         : (message?.content || []).map((part) => part.text || '').join('')
-    content += text
+    rawContent += text
     reasoning +=
       message?.reasoning_content ||
       message?.reasoning_text ||
       (typeof message?.reasoning === 'string' ? message.reasoning : '') ||
       ''
+    const parsed = parseDsmlToolCalls(rawContent)
+    content = parsed.content
+    if (parsed.calls.length) dsmlCalls = parsed.calls
     for (const [index, call] of (message?.tool_calls || []).entries()) {
       const key = call.index ?? index
       const previous = calls.get(key) || {
@@ -5222,7 +5631,11 @@ async function requestToolChat(
           : call.function.arguments
       calls.set(key, previous)
     }
-    onChunk?.(content, reasoning, [...calls.values()])
+    onChunk?.(
+      stripDsmlMarkup(rawContent),
+      stripDsmlMarkup(reasoning),
+      [...calls.values(), ...dsmlCalls],
+    )
   }
   if (
     response.headers.get('content-type')?.includes('text/event-stream') &&
@@ -5282,7 +5695,11 @@ async function requestToolChat(
     if (payload.usage) usage = payload.usage
     consume(payload.choices?.[0]?.message)
   }
-  const tool_calls = [...calls.values()]
+  const parsed = parseDsmlToolCalls(rawContent)
+  content = parsed.content
+  if (parsed.calls.length) dsmlCalls = parsed.calls
+  reasoning = stripDsmlMarkup(reasoning)
+  const tool_calls = [...calls.values(), ...dsmlCalls]
   if (!content && !reasoning && !tool_calls.length && !serverToolCalls?.length)
     throw new Error('接口没有返回可显示的内容')
   return {
@@ -5293,6 +5710,17 @@ async function requestToolChat(
     usage,
     ...(serverToolCalls ? { server_tool_calls: serverToolCalls } : {}),
   }
+}
+
+function withFinalRoundInstruction(messages) {
+  const next = [...messages]
+  const first = next[0]
+  if (first?.role === 'system' && typeof first.content === 'string')
+    next[0] = {
+      ...first,
+      content: `${first.content}\n\n本轮工具调用次数已用完，请直接根据已有信息回答用户，不要再调用工具。`,
+    }
+  return next
 }
 
 async function runImageAgent(options) {
@@ -5418,10 +5846,14 @@ async function runImageAgent(options) {
     const textStep = startTextStep()
     const toolSteps = new Map()
     const stream = Boolean(options.onChunk)
+    const lastRound = index === rounds - 1
+    const requestMessages = lastRound
+      ? withFinalRoundInstruction(messages)
+      : messages
     const result = await requestToolChat(
       options.fetch,
       options.settings,
-      messages,
+      requestMessages,
       options.signal,
       stream
         ? (content, reasoning, toolCalls) => {
@@ -5432,7 +5864,7 @@ async function runImageAgent(options) {
             emitSteps()
           }
         : undefined,
-      index === rounds - 1 ? [] : tools,
+      lastRound ? [] : tools,
     )
     for (const source of result.sources)
       if (!sources.some((item) => item.url === source.url)) sources.push(source)
@@ -5776,6 +6208,24 @@ async function chatImageContent(message, images, preview, readPreview) {
 
 const chatFileAccept =
   'application/pdf,.pdf,text/*,.txt,.md,.mdx,.json,.jsonl,.csv,.tsv,.log,.html,.htm,.xml,.yaml,.yml,.toml,.ini,.conf,.env,.js,.jsx,.ts,.tsx,.mjs,.cjs,.vue,.svelte,.css,.scss,.less,.sql,.py,.java,.c,.h,.cpp,.hpp,.cs,.go,.rs,.php,.rb,.sh,.bash,.ps1,.bat,.r,.lua,.swift,.kt,.dart,.ipynb,.tex,.graphql,.gql,.properties'
+const PASTED_TEXT_THRESHOLD = 1000
+
+// 超长粘贴文本不写入输入框, 而是作为可预览的文本附件卡片。
+/** @returns {import('../types/models').ChatFile} */
+function createTextAttachment(text) {
+  const value = String(text).replace(/\r\n?/g, '\n')
+  const firstLine = value.split('\n').find((line) => line.trim())?.trim() || '粘贴文本'
+  const title = firstLine.replace(/[\\/:*?"<>|]/g, ' ').trim().slice(0, 36) || '粘贴文本'
+  const name = `${title}${/\.txt$/i.test(title) ? '' : '.txt'}`
+  const size = new Blob([value]).size
+  return {
+    id: `file-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`,
+    name,
+    size,
+    kind: 'text',
+    file: new File([value], name, { type: 'text/plain' }),
+  }
+}
 
 async function readChatTextFiles(files, currentLength = 0) {
   if (files.length > 10) throw new Error('每次最多选择 10 个文件')
@@ -5816,7 +6266,7 @@ async function readChatFiles(files, currentLength, existing = []) {
     (file) => file.type === 'application/pdf' || /\.pdf$/i.test(file.name),
   )
   if (existing.length + documents.length > 10)
-    throw new Error('每条消息最多附加 10 个 PDF')
+    throw new Error('每条消息最多附加 10 个文件')
   for (const file of documents)
     if (file.size > 10 * 1024 * 1024)
       throw new Error(`${file.name}: 文件不能超过 10 MB`)
@@ -5824,7 +6274,7 @@ async function readChatFiles(files, currentLength, existing = []) {
     [...existing, ...documents].reduce((sum, file) => sum + file.size, 0) >
     50 * 1024 * 1024
   )
-    throw new Error('PDF 附件总量不能超过 50 MB')
+    throw new Error('附件总量不能超过 50 MB')
   const text = await readChatTextFiles(
     files.filter((file) => !documents.includes(file)),
     currentLength,
@@ -5840,7 +6290,7 @@ async function readChatFiles(files, currentLength, existing = []) {
   }
 }
 
-// PDF 正文单独存储, 消息与草稿仅持有附件信息。
+// PDF 与超长文本附件正文单独存储, 消息与草稿仅持有附件信息。
 const chatDocuments = (() => {
   let connection
   function open() {
@@ -5874,8 +6324,11 @@ const chatDocuments = (() => {
       request.onsuccess = () => resolve(request.result)
       request.onerror = () => reject(request.error)
     })
-    if (!record) throw new Error('PDF 附件不存在, 请重新上传')
+    if (!record) throw new Error('附件不存在, 请重新上传')
     return record.blob
+  }
+  async function readText(id) {
+    return (await read(id)).text()
   }
   async function save(files) {
     const records = []
@@ -5884,7 +6337,12 @@ const chatDocuments = (() => {
         await write((store) =>
           store.put({
             id: record.id,
-            blob: file.slice(0, file.size, 'application/pdf'),
+            blob: file.slice(
+              0,
+              file.size,
+              record.kind === 'text' ? 'text/plain' : 'application/pdf',
+            ),
+            ...(record.kind ? { kind: record.kind } : {}),
           }),
         )
       records.push(record)
@@ -5893,12 +6351,30 @@ const chatDocuments = (() => {
   }
   async function content(content, files = []) {
     if (!files.length) return content
-    const parts = Array.isArray(content)
-      ? [...content]
-      : content
-        ? [{ type: 'text', text: content }]
-        : []
+    const textBlocks = []
+    const pdfFiles = []
     for (const file of files) {
+      if (file.kind === 'text') {
+        const text = await readText(file.id)
+        textBlocks.push(`文件: ${file.name}\n\n${text}`)
+      } else pdfFiles.push(file)
+    }
+    let base = content
+    if (textBlocks.length) {
+      const appended = textBlocks.join('\n\n')
+      base = Array.isArray(base)
+        ? [...base, { type: 'text', text: appended }]
+        : base
+          ? `${base}\n\n${appended}`
+          : appended
+    }
+    if (!pdfFiles.length) return base
+    const parts = Array.isArray(base)
+      ? [...base]
+      : base
+        ? [{ type: 'text', text: base }]
+        : []
+    for (const file of pdfFiles) {
       const blob = await read(file.id)
       const data = await new Promise((resolve, reject) => {
         const reader = new FileReader()
@@ -5919,10 +6395,13 @@ const chatDocuments = (() => {
         for (const file of message.files || []) {
           if (!file.archiveSource) continue
           const blob = await storage.readBlob(file.archiveSource)
+          const text =
+            file.kind === 'text' || !/\.pdf$/i.test(file.archiveSource)
           await write((store) =>
             store.put({
               id: file.id,
-              blob: blob.slice(0, blob.size, 'application/pdf'),
+              blob: blob.slice(0, blob.size, text ? 'text/plain' : 'application/pdf'),
+              ...(text ? { kind: 'text' } : {}),
             }),
           )
           delete file.archiveSource
@@ -5947,7 +6426,7 @@ const chatDocuments = (() => {
       }
     })
   }
-  return { read, save, content, restore, collect }
+  return { read, readText, save, content, restore, collect }
 })()
 
 // END SHARED IMAGE AGENT
@@ -6099,7 +6578,7 @@ const WEB_SEARCH_TOOLS = [
   },
 ];
 
-const WEB_SEARCH_TOOL_PROMPT = '【联网工具】你可以使用 web_search 搜索网页、使用 read_url 阅读网页正文。是否需要联网由你判断：问题涉及最新消息、当前日期或时间、实时数据，或者你不确定的事实时，请先调用 web_search 查询；需要时可以换关键词再次搜索，或打开结果中的链接核对细节。搜索前先理解用户意图，生成准确的关键词。工具返回的编号 [n] 是来源编号，引用资料时请在回答中标注对应编号；不要把摘要当成全文，也不要编造没有获取到的信息。如果工具失败或没有结果，如实说明。不要向用户描述工具调用过程或技术细节。';
+const WEB_SEARCH_TOOL_PROMPT = '【联网工具】你可以使用 web_search 搜索网页、使用 read_url 阅读网页正文。是否需要联网由你判断：问题涉及最新消息、当前日期或时间、实时数据，或者你不确定的事实时，请先调用 web_search 查询；需要时可以换关键词再次搜索，或打开结果中的链接核对细节。搜索前先理解用户意图，生成准确的关键词，关键词直接围绕用户问题，不要添加无关词语；结果足够时不要反复换语言重复搜索。工具返回的编号 [n] 是来源编号，引用资料时请在回答中标注对应编号；不要把摘要当成全文，不要引用明显无关的结果，也不要编造没有获取到的信息。如果工具失败或没有结果，如实说明。不要向用户描述工具调用过程或技术细节。';
 
 function appendWebSearchToolPrompt(messages) {
   const next = [...messages];
@@ -6215,7 +6694,7 @@ async function runWebSearchChat(fetchApi, settings, messages, signal, onChunk, o
     const result = await requestToolChat(
       fetchApi,
       settings,
-      working,
+      last ? withFinalRoundInstruction(working) : working,
       signal,
       onChunk ? (content, reasoning, toolCalls) => {
         if (!toolCalls?.length) {
@@ -6242,6 +6721,14 @@ async function runWebSearchChat(fetchApi, settings, messages, signal, onChunk, o
     }
     if (last) {
       onStatus?.(null);
+      if (result.content) {
+        return {
+          content: result.content,
+          reasoning: result.reasoning,
+          sources: mergeWebSearchSources(runner.getSources(), extraSources),
+          ...(usage ? { usage } : {}),
+        };
+      }
       throw new Error('已达到本轮联网工具调用上限');
     }
     if (onChunk) onChunk('', '');
@@ -9589,6 +10076,9 @@ async function deleteSelectedConversations() {
   render();
   showToast(`已删除 ${ids.size} 个对话`);
 }
+const CONVERSATION_RENDER_BATCH = 60;
+let conversationRenderLimit = CONVERSATION_RENDER_BATCH;
+
 function renderConversations() {
   const list = $('#conversationList');
   const archived = state.conversations
@@ -9621,10 +10111,27 @@ function renderConversations() {
       const secondUpdated = Math.max(b.createdAt, b.updatedAt || 0, b.messages?.[b.messages.length - 1]?.createdAt || 0);
       return secondUpdated - firstUpdated;
     });
+  const activeIndex = sorted.findIndex((conversation) => conversation.id === state.activeConversationId);
+  if (activeIndex >= conversationRenderLimit) conversationRenderLimit = activeIndex + 1;
+  const renderedConversations = sorted.slice(0, conversationRenderLimit);
+  const hiddenConversationCount = sorted.length - renderedConversations.length;
   const archiveSection = archived.length && !conversationSelectionMode
     ? `<button type="button" class="conversation-archive-toggle" id="conversationArchiveToggle" aria-expanded="${showArchivedConversations}"><span>已归档</span><span class="conversation-count">${archived.length}</span><span class="conversation-archive-chevron" aria-hidden="true">${showArchivedConversations ? '▾' : '▸'}</span></button>${showArchivedConversations ? archived.map((conversation) => rowHtml(conversation, true)).join('') : ''}`
     : '';
-  list.innerHTML = sorted.map((conversation) => rowHtml(conversation)).join('') + archiveSection;
+  const loadMoreConversations = hiddenConversationCount
+    ? `<button type="button" class="load-more-conversations" id="loadMoreConversations">显示更多对话（还有 ${hiddenConversationCount} 个）</button>`
+    : '';
+  list.innerHTML = renderedConversations.map((conversation) => rowHtml(conversation)).join('') + loadMoreConversations + archiveSection;
+  $('#loadMoreConversations')?.addEventListener('click', () => {
+    conversationRenderLimit += CONVERSATION_RENDER_BATCH;
+    renderConversations();
+  });
+  list.onscroll = () => {
+    if (list.scrollTop + list.clientHeight >= list.scrollHeight - 80 && hiddenConversationCount) {
+      conversationRenderLimit += CONVERSATION_RENDER_BATCH;
+      renderConversations();
+    }
+  };
   const titleInput = list.querySelector('.conversation-title-input');
   if (titleInput) bindConversationTitleInput(titleInput);
   $('#conversationArchiveToggle')?.addEventListener('click', () => {
@@ -9959,16 +10466,22 @@ imageStorage.subscribeChatImage(({ url, src }) => {
   updateChatViewerRemoteImage(url, src);
 });
 
+const MESSAGE_RENDER_BATCH = 60;
+const messageRenderLimits = new Map();
+
 function renderMessages() {
   const conversation = activeConversation();
   const list = $('#messageList');
   const hasMessages = conversation.messages.length > 0;
   $('#welcomePanel').hidden = hasMessages;
   chatScrollProgrammatic = true;
-  list.innerHTML = conversation.messages.map((message) => {
+  const messageLimit = messageRenderLimits.get(conversation.id) || MESSAGE_RENDER_BATCH;
+  const hiddenMessageCount = Math.max(0, conversation.messages.length - messageLimit);
+  const renderedMessages = hiddenMessageCount ? conversation.messages.slice(hiddenMessageCount) : conversation.messages;
+  list.innerHTML = (hiddenMessageCount ? `<button type="button" class="load-earlier-messages" data-load-earlier-messages>显示更早的 ${hiddenMessageCount} 条消息</button>` : '') + renderedMessages.map((message) => {
     const hasSteps = Boolean(message.steps?.length);
     const image = hasSteps ? '' : renderMessageImageButtons(getMessageImageRecords(message));
-    const files = (message.files || []).map(file => `<div class="chat-file"><span>PDF</span><span class="chat-file-name">${escapeHtml(file.name)}</span></div>`).join('');
+    const files = (message.files || []).map(file => { const text = file.kind === 'text'; return `<div class="chat-file${text ? ' is-text is-previewable' : ''}"${text ? ` data-file-id="${escapeHtml(file.id)}" role="button" tabindex="0"` : ''}>${text ? TEXT_FILE_ICON : '<span>PDF</span>'}<span class="chat-file-name">${escapeHtml(file.name)}</span></div>`; }).join('');
     const editAction = message.role === 'user' ? `<button class="message-action edit-message" data-message-id="${message.id}">修改</button>` : '';
     const steps = renderAgentSteps(message);
     const markdownOptions = { remoteImages: message.role === 'assistant' && state.settings.cacheChatImages !== false };
@@ -9976,6 +10489,15 @@ function renderMessages() {
     const text = hasSteps && message.steps.some((step) => step.type === 'summary') ? '' : `<div class="message-text markdown-body">${renderMarkdown(message.content, markdownOptions)}</div>`;
     return `<article class="message ${message.role}${message.id === chatRuns.get(state.activeConversationId)?.messageId ? ' streaming' : ''}" data-message-id="${message.id}"><div class="message-avatar">${message.role === 'assistant' ? 'O' : 'ME'}</div><div class="message-content"><div class="message-meta"><span class="message-role">${message.role === 'assistant' ? 'Orbit' : '你'}</span><span class="message-time">${formatTime(message.createdAt)}</span>${message.role === 'assistant' ? renderChatMetrics(message) : ''}</div>${steps || reasoning}${text}${message.sources?.length ? `<div class="message-sources"><span>来源</span><ol>${message.sources.map((source) => `<li><a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.title || source.url)}</a></li>`).join('')}</ol></div>` : ''}${message.error ? `<div class="message-error" role="alert">请求失败: ${escapeHtml(message.error)}</div>` : ''}${files ? `<div class="chat-files">${files}</div>` : ''}${!hasSteps && image ? `<div class="message-images">${image}</div>` : ''}<div class="message-actions">${editAction}<button class="message-action copy-message" data-message="${encodeURIComponent(message.content)}">复制</button><button class="message-action delete-message" data-message-id="${message.id}">删除</button></div></div></article>`;
   }).join('');
+  list.querySelector('[data-load-earlier-messages]')?.addEventListener('click', () => {
+    const stage = $('.content-stage');
+    const beforeHeight = stage.scrollHeight;
+    const beforeTop = stage.scrollTop;
+    messageRenderLimits.set(conversation.id, messageLimit + MESSAGE_RENDER_BATCH);
+    chatFollowBottom = false;
+    renderMessages();
+    stage.scrollTop = beforeTop + (stage.scrollHeight - beforeHeight);
+  });
   hydrateDeferredImages(list, 'messages');
   $$('.copy-message').forEach((button) => button.addEventListener('click', async () => {
     await navigator.clipboard?.writeText(decodeURIComponent(button.dataset.message));
@@ -10029,6 +10551,7 @@ function cancelMessageEdit() {
 function syncComposerConversation() {
   const id = state.activeConversationId;
   if (composerConversationId === id) return;
+  flushInputDrafts();
   if (composerConversationId && state.conversations.some(item => item.id === composerConversationId)) {
     composerDrafts.set(composerConversationId, { text: $('#messageInput').value, attachments: [...pendingAttachments], files: [...pendingChatFiles], editingId: editingMessageId });
   }
@@ -10078,14 +10601,63 @@ function setChatAttachments(items) {
   }));
 }
 
+const TEXT_FILE_ICON = '<svg class="chat-file-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
+let textPreviewRequest = 0;
+
 function renderChatFiles() {
   const preview = $('#fileAttachmentPreview');
   preview.hidden = !pendingChatFiles.length;
-  preview.innerHTML = pendingChatFiles.map((file, index) => `<div class="chat-file"><span>PDF</span><span class="chat-file-name">${escapeHtml(file.name)}</span><button type="button" data-file-index="${index}" aria-label="移除文件">×</button></div>`).join('');
-  preview.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
+  preview.innerHTML = pendingChatFiles.map((file, index) => {
+    const text = file.kind === 'text';
+    return `<div class="chat-file${text ? ' is-text is-previewable' : ''}"${text ? ` data-file-id="${escapeHtml(file.id)}" role="button" tabindex="0"` : ''}>${text ? TEXT_FILE_ICON : '<span>PDF</span>'}<span class="chat-file-name">${escapeHtml(file.name)}</span><button type="button" data-file-index="${index}" aria-label="移除文件">×</button></div>`;
+  }).join('');
+  preview.querySelectorAll('button').forEach(button => button.addEventListener('click', (event) => {
+    event.stopPropagation();
     pendingChatFiles.splice(Number(button.dataset.fileIndex), 1);
     renderChatFiles();
   }));
+  preview.querySelectorAll('.chat-file[data-file-id]').forEach(card => {
+    const open = () => {
+      const file = pendingChatFiles.find(item => item.id === card.dataset.fileId);
+      if (file) openTextFilePreview(file);
+    };
+    card.addEventListener('click', open);
+    card.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      open();
+    });
+  });
+}
+
+async function openTextFilePreview(file) {
+  const backdrop = $('#textPreviewBackdrop');
+  const status = $('#textPreviewStatus');
+  const content = $('#textPreviewContent');
+  const request = ++textPreviewRequest;
+  $('#textPreviewTitle').textContent = file.name || '文本附件';
+  content.hidden = true;
+  content.textContent = '';
+  status.hidden = false;
+  status.textContent = '正在读取…';
+  backdrop.hidden = false;
+  try {
+    const text = file.file ? await file.file.text() : await chatDocuments.readText(file.id);
+    if (request !== textPreviewRequest || backdrop.hidden) return;
+    content.textContent = text;
+    content.hidden = false;
+    status.hidden = true;
+  } catch (error) {
+    if (request !== textPreviewRequest || backdrop.hidden) return;
+    status.textContent = error?.message || '附件不存在, 请重新上传';
+  }
+}
+
+function closeTextFilePreview() {
+  textPreviewRequest++;
+  $('#textPreviewBackdrop').hidden = true;
+  $('#textPreviewContent').textContent = '';
+  $('#textPreviewStatus').hidden = true;
 }
 
 function setChatAttachment(data, name, imageId = '') {
@@ -11093,7 +11665,7 @@ function addMessage(message, conversationId = state.activeConversationId) {
   if (!conversation) return;
   conversation.messages.push(message);
   conversation.updatedAt = Math.max(conversation.updatedAt || 0, message.createdAt);
-  if (message.role === 'user' && conversation.title === '新对话') conversation.title = message.content.slice(0, 24) || '图片对话';
+  if (message.role === 'user' && conversation.title === '新对话') conversation.title = message.content.slice(0, 24) || message.files?.[0]?.name?.slice(0, 24) || '图片对话';
   persist();
   if (conversationId === state.activeConversationId) render();
   else renderConversations();
@@ -12002,8 +12574,8 @@ async function requestChat(run, streamEnabled) {
     const usage = payload?.usage;
     if (responses) payload = fromResponsesOutput(payload);
     const assistantMessage = payload?.choices?.[0]?.message;
-    const content = extractChatText(assistantMessage?.content);
-    const reasoning = extractMessageReasoning(assistantMessage);
+    const content = stripDsmlMarkup(extractChatText(assistantMessage?.content)).trim();
+    const reasoning = stripDsmlMarkup(extractMessageReasoning(assistantMessage));
     const serverToolCalls = Array.isArray(assistantMessage?.server_tool_calls) ? assistantMessage.server_tool_calls : undefined;
     if (!content.trim() && !reasoning.trim() && !serverToolCalls?.length) throw new Error('接口没有返回可显示的内容');
     return { content, reasoning, sources: addUrlCitations([], assistantMessage?.annotations), usage, ...(serverToolCalls ? { server_tool_calls: serverToolCalls } : {}) };
@@ -12020,8 +12592,8 @@ async function readChatStream(response, run, responses = false, proxied = false)
     let payload = await readApiJson(response, proxied);
     if (responses) payload = fromResponsesOutput(payload);
     const assistantMessage = payload?.choices?.[0]?.message;
-    const content = extractChatText(assistantMessage?.content);
-    const reasoning = extractMessageReasoning(assistantMessage);
+    const content = stripDsmlMarkup(extractChatText(assistantMessage?.content)).trim();
+    const reasoning = stripDsmlMarkup(extractMessageReasoning(assistantMessage));
     const serverToolCalls = Array.isArray(assistantMessage?.server_tool_calls) ? assistantMessage.server_tool_calls : undefined;
     if (!content.trim() && !reasoning.trim() && !serverToolCalls?.length) throw new Error('接口没有返回可显示的内容');
     updateStreamingMessage(run, content, true, reasoning);
@@ -12058,7 +12630,7 @@ async function readChatStream(response, run, responses = false, proxied = false)
     if (delta || reasoningDelta) {
       content += delta;
       reasoning += reasoningDelta;
-      updateStreamingMessage(run, content, false, reasoning);
+      updateStreamingMessage(run, stripDsmlMarkup(content), false, stripDsmlMarkup(reasoning));
     }
     return false;
   };
@@ -12084,8 +12656,8 @@ async function readChatStream(response, run, responses = false, proxied = false)
   } catch (error) {
     if (error.name === 'AbortError') {
       if (run.stopped && (content.trim() || reasoning.trim())) {
-        updateStreamingMessage(run, content, true, reasoning);
-        return { content, reasoning, sources, usage };
+        updateStreamingMessage(run, stripDsmlMarkup(content).trim(), true, stripDsmlMarkup(reasoning));
+        return { content: stripDsmlMarkup(content).trim(), reasoning: stripDsmlMarkup(reasoning), sources, usage };
       }
       throw createChatAbortError(run);
     }
@@ -12094,6 +12666,8 @@ async function readChatStream(response, run, responses = false, proxied = false)
     try { await reader.cancel(); } catch { }
     try { reader.releaseLock(); } catch { }
   }
+  content = stripDsmlMarkup(content).trim();
+  reasoning = stripDsmlMarkup(reasoning);
   updateStreamingMessage(run, content, true, reasoning);
   if (!content.trim() && !reasoning.trim() && !serverToolCalls?.length) {
     if (run.stopped) throw createChatAbortError(run);
@@ -12990,9 +13564,20 @@ function modelUpstreamTitle(kind, model, baseUrl) {
   return name ? `${base}/${name}` : base;
 }
 
+let modelTitlesSignature = '';
 function updateModelTitles() {
   const settingsOpen = !$('#settingsBackdrop').hidden;
-  for (const [kind, id] of [['chat', 'chatModelQuick'], ['image', 'imageModelQuick'], ['chat', 'chatModel'], ['image', 'imageModel']]) {
+  const entries = [['chat', 'chatModelQuick'], ['image', 'imageModelQuick'], ['chat', 'chatModel'], ['image', 'imageModel']];
+  const signature = settingsOpen + '|' + entries.map(([kind, id]) => {
+    const input = document.getElementById(id);
+    if (!input) return '';
+    const inSettings = Boolean(input.closest('#settingsBackdrop'));
+    const base = inSettings && settingsOpen ? $(kind === 'chat' ? '#chatBaseUrl' : '#imageBaseUrl')?.value || '' : state.settings[`${kind}BaseUrl`] || '';
+    return id + ':' + input.value + ':' + base;
+  }).join('|');
+  if (signature === modelTitlesSignature) return;
+  modelTitlesSignature = signature;
+  for (const [kind, id] of entries) {
     const input = document.getElementById(id);
     if (!input) continue;
     const inSettings = Boolean(input.closest('#settingsBackdrop'));
@@ -13000,8 +13585,8 @@ function updateModelTitles() {
       ? $(kind === 'chat' ? '#chatBaseUrl' : '#imageBaseUrl')?.value
       : state.settings[`${kind}BaseUrl`];
     const title = modelUpstreamTitle(kind, input.value, base);
-    input.title = title;
-    input.dataset.tooltip = title;
+    if (input.title !== title) input.title = title;
+    if (input.dataset.tooltip !== title) input.dataset.tooltip = title;
   }
 }
 
@@ -13135,17 +13720,18 @@ function closeCustomSelects(except = null) {
     if (host !== except) {
       host.querySelector('.custom-select-menu')?.setAttribute('hidden', '');
       host.querySelector('.custom-select-trigger')?.setAttribute('aria-expanded', 'false');
-      host.classList.remove('open-up');
+      host.classList.remove('open-up', 'align-right');
     }
   });
 }
 
 function positionCustomSelectMenu(host, menu) {
   const scrollTop = menu.scrollTop;
-  host.classList.remove('open-up');
+  host.classList.remove('open-up', 'align-right');
   menu.style.maxHeight = 'none';
   menu.style.overflowY = 'hidden';
   const hostRect = host.getBoundingClientRect();
+  if (hostRect.left + menu.offsetWidth > window.innerWidth - 8) host.classList.add('align-right');
   let boundaryTop = 8;
   let boundaryBottom = window.innerHeight - 8;
   for (let parent = host.parentElement; parent; parent = parent.parentElement) {
@@ -16113,11 +16699,29 @@ function handleMessagePaste(event) {
     insertTextFile(textFileItem.getAsFile());
     return;
   }
+  const pastedText = event.clipboardData?.getData('text/plain') || '';
+  if (pastedText.length >= PASTED_TEXT_THRESHOLD) {
+    event.preventDefault();
+    addPastedTextAttachment(pastedText);
+    return;
+  }
   const unsupportedFile = items.find((item) => item.kind === 'file');
   if (unsupportedFile) {
     event.preventDefault();
     showErrorToast('暂不支持直接读取该文件, 请粘贴文本或上传图片');
   }
+}
+
+function addPastedTextAttachment(text) {
+  const value = String(text || '').replace(/\r\n?/g, '\n');
+  if (value.length < PASTED_TEXT_THRESHOLD) return false;
+  if (value.length > 200000) { showErrorToast('文件与当前输入的文字总量不能超过 20 万字符'); return true; }
+  if (pendingChatFiles.length >= 10) { showErrorToast('每条消息最多附加 10 个文件'); return true; }
+  const total = pendingChatFiles.reduce((sum, file) => sum + (file.size || 0), 0) + new Blob([value]).size;
+  if (total > 50 * 1024 * 1024) { showErrorToast('附件总量不能超过 50 MB'); return true; }
+  pendingChatFiles.push(createTextAttachment(value));
+  renderChatFiles();
+  return true;
 }
 
 function clearAttachment() {
@@ -16438,7 +17042,6 @@ function bindEvents() {
   enhanceCustomSelects();
   $('#newChatButton').addEventListener('click', newConversation);
   $('#topbarSettings').addEventListener('click', openSettings);
-  $('#openSettingsFromFootnote').addEventListener('click', openSettings);
   $('#closeSettings').addEventListener('click', () => closeSettings());
   $('#cancelSettings').addEventListener('click', () => closeSettings());
   $('#saveSettings').addEventListener('click', saveSettings);
@@ -16528,7 +17131,7 @@ function bindEvents() {
   const imagePrompt = $('#imagePrompt');
   imagePrompt.value = state.settings.persistInputContent ? readImagePromptDraft() : '';
   imagePrompt.addEventListener('input', () => {
-    if (state.settings.persistInputContent) saveImagePromptDraft(imagePrompt.value);
+    if (state.settings.persistInputContent) scheduleImagePromptDraft(imagePrompt.value);
   });
   renderImagePromptMirror();
   bindImageDropTarget($('#imagePrompt').parentElement, addImageReferenceFiles, $('#imagePrompt'));
@@ -16597,6 +17200,23 @@ function bindEvents() {
   $('#cancelEdit').addEventListener('click', cancelMessageEdit);
   $('#closeLightbox').addEventListener('click', closeLightbox);
   $('#closeTaskAudit').addEventListener('click', closeImageTaskAudit);
+  $('#closeTextPreview').addEventListener('click', closeTextFilePreview);
+  $('#textPreviewBackdrop').addEventListener('click', (event) => { if (event.target === event.currentTarget) closeTextFilePreview(); });
+  $('#messageList').addEventListener('click', (event) => {
+    const card = event.target.closest('.chat-file[data-file-id]');
+    if (!card) return;
+    const messageId = card.closest('.message')?.dataset.messageId;
+    const message = activeConversation().messages.find(item => item.id === messageId);
+    const file = message?.files?.find(item => item.id === card.dataset.fileId);
+    if (file?.kind === 'text') openTextFilePreview(file);
+  });
+  $('#messageList').addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const card = event.target.closest('.chat-file[data-file-id]');
+    if (!card) return;
+    event.preventDefault();
+    card.click();
+  });
   $('#lightboxPrevious').addEventListener('click', (event) => { event.stopPropagation(); navigateHistoryImage(-1); });
   $('#lightboxNext').addEventListener('click', (event) => { event.stopPropagation(); navigateHistoryImage(1); });
   $('#lightboxReuse').addEventListener('click', () => currentImage && applyImageConfig(currentImage));
@@ -16702,7 +17322,7 @@ function bindEvents() {
   $('#messageInput').addEventListener('input', (event) => {
     autoResizeTextarea(event.target);
     if (state.settings.persistInputContent && state.activeConversationId)
-      saveChatDraft(state.activeConversationId, event.target.value);
+      scheduleChatDraft(state.activeConversationId, event.target.value);
   });
   bindChatMentionEvents();
   $('#messageInput').addEventListener('paste', handleMessagePaste);
@@ -16767,6 +17387,7 @@ function bindEvents() {
     if ($('.custom-select-menu:not([hidden])')) { event.preventDefault(); closeCustomSelects(); return; }
     if ($('#toolbarMoreMenu') && !$('#toolbarMoreMenu').hidden) { event.preventDefault(); closeComposerToolbarMore(); return; }
     if (!$('#conversationRowMenu').hidden) { event.preventDefault(); event.stopPropagation(); closeConversationExportMenu(); return; }
+    if (!$('#textPreviewBackdrop').hidden) { event.preventDefault(); event.stopPropagation(); closeTextFilePreview(); return; }
     if (!$('#favoriteDeleteBackdrop').hidden) { event.preventDefault(); event.stopPropagation(); closeFavoriteDeleteDialog(); return; }
     if (!$('#favoriteFolderBackdrop').hidden) { event.preventDefault(); event.stopPropagation(); closeFavoriteFolderDialog(); return; }
     if (!$('#chatImageViewer').hidden) { event.preventDefault(); event.stopPropagation(); closeChatImageViewer(); return; }

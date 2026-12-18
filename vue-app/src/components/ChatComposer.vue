@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import PromptEditor from './PromptEditor.vue'
-import { chatFileAccept } from '../api/chat-files.js'
+import { chatFileAccept, PASTED_TEXT_THRESHOLD } from '../api/chat-files.js'
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useChatStore } from '../stores/chat'
 import { useSettingsStore } from '../stores/settings'
@@ -12,6 +12,7 @@ import ModelInput from './ModelInput.vue'
 import AgentImageSettings from './AgentImageSettings.vue'
 import { WEB_SEARCH_MODE_OPTIONS } from '../constants/workspace'
 import { validateWebSearchModuleUrl } from '../api/web-search'
+import type { ChatFile } from '../types/models'
 const workspace = useWorkspaceStore()
 const ui = useInterfaceStore()
 const chat = useChatStore()
@@ -29,6 +30,9 @@ function ensureWebSearchServiceReady() {
     settings.open('chat-policy')
     return false
   }
+}
+function openFilePreview(file: ChatFile) {
+  if (file.kind === 'text') void ui.openTextPreview(file)
 }
 function onWebSearchModeChange() {
   ensureWebSearchServiceReady()
@@ -50,6 +54,12 @@ function paste(event: ClipboardEvent) {
   if (files.length) {
     event.preventDefault()
     void chat.addImages(files)
+    return
+  }
+  const text = event.clipboardData?.getData('text/plain') || ''
+  if (text.length >= PASTED_TEXT_THRESHOLD) {
+    event.preventDefault()
+    chat.addPastedText(text)
   }
 }
 function hasFiles(event: DragEvent) {
@@ -164,7 +174,17 @@ onUnmounted(() => {
 <template>
   <footer class="composer-wrap" id="composerWrap">
     <div
+      class="composer-box"
+      id="composerBox"
+      :class="{ 'image-drop-active': dropping }"
+      @dragenter="dragEnter"
+      @dragover="dragOver"
+      @dragleave="dragLeave"
+      @drop.capture="drop"
+    >
+    <div
       class="context-toolbar"
+      id="contextToolbar"
       :class="{ 'toolbar-is-compact': compact, 'toolbar-is-tight': tight }"
       ref="toolbar"
     >
@@ -195,7 +215,7 @@ onUnmounted(() => {
           单轮请求
         </button>
         <label
-          class="search-toggle"
+          class="search-toggle toolbar-more-web-search"
           title="开启后允许模型联网搜索"
           ><input
             v-model="workspace.state.settings.chatWebSearch"
@@ -205,8 +225,9 @@ onUnmounted(() => {
           /><span>联网搜索</span></label
         >
         <label
-          class="quick-setting search-mode-setting"
+          class="quick-setting search-mode-setting toolbar-more-mode"
           title="选择联网方式"
+          ><span class="search-mode-label">联网方式</span
           ><CustomSelect
             v-model="workspace.state.settings.chatWebSearchMode"
             id="chatWebSearchMode"
@@ -216,7 +237,7 @@ onUnmounted(() => {
             @change="onWebSearchModeChange"
         /></label>
         <label
-          class="search-toggle"
+          class="search-toggle toolbar-more-stream"
           title="开启后边生成边显示回复；关闭则等完整回复后一次显示"
           ><input
             v-model="workspace.state.settings.chatStream"
@@ -304,7 +325,7 @@ onUnmounted(() => {
               单轮请求
             </button>
             <label
-              class="search-toggle"
+              class="search-toggle toolbar-more-web-search"
               title="开启后允许模型联网搜索"
               ><input
                 v-model="workspace.state.settings.chatWebSearch"
@@ -313,8 +334,9 @@ onUnmounted(() => {
               /><span>联网搜索</span></label
             >
             <label
-              class="quick-setting search-mode-setting"
+              class="quick-setting search-mode-setting toolbar-more-mode"
               title="选择联网方式"
+              ><span class="search-mode-label">联网方式</span
               ><CustomSelect
                 v-model="workspace.state.settings.chatWebSearchMode"
                 id="chatWebSearchModeMenu"
@@ -324,7 +346,7 @@ onUnmounted(() => {
                 @change="onWebSearchModeChange"
             /></label>
             <label
-              class="search-toggle"
+              class="search-toggle toolbar-more-stream"
               title="开启后边生成边显示回复；关闭则等完整回复后一次显示"
               ><input
                 v-model="workspace.state.settings.chatStream"
@@ -336,15 +358,7 @@ onUnmounted(() => {
         </div>
       </div>
     </div>
-    <div
-      class="composer-box"
-      id="composerBox"
-      :class="{ 'image-drop-active': dropping }"
-      @dragenter="dragEnter"
-      @dragover="dragOver"
-      @dragleave="dragLeave"
-      @drop.capture="drop"
-    >
+      <div class="composer-input">
       <div :hidden="!chat.editingId" class="editing-banner" id="editingBanner">
         <span>正在修改一条消息</span
         ><button type="button" id="cancelEdit" @click="chat.resetDraft()">
@@ -389,12 +403,31 @@ onUnmounted(() => {
           v-for="(file, index) in chat.files"
           :key="file.id"
           class="chat-file"
+          :class="{
+            'is-text': file.kind === 'text',
+            'is-previewable': file.kind === 'text',
+          }"
+          :data-file-id="file.kind === 'text' ? file.id : undefined"
+          :role="file.kind === 'text' ? 'button' : undefined"
+          :tabindex="file.kind === 'text' ? 0 : undefined"
+          @click="openFilePreview(file)"
+          @keydown.enter.prevent="openFilePreview(file)"
         >
-          <span>PDF</span><span class="chat-file-name">{{ file.name }}</span>
+          <svg
+            v-if="file.kind === 'text'"
+            class="chat-file-icon"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+            <path d="M14 3v5h5M9 13h6M9 17h4" />
+          </svg>
+          <span v-else>PDF</span
+          ><span class="chat-file-name">{{ file.name }}</span>
           <button
             type="button"
             aria-label="移除文件"
-            @click="chat.files.splice(index, 1)"
+            @click.stop="chat.files.splice(index, 1)"
           >
             ×
           </button>
@@ -455,18 +488,7 @@ onUnmounted(() => {
           <span>{{ chat.generating ? '■' : '↑' }}</span>
         </button>
       </div>
-    </div>
-    <div
-      class="composer-footnote"
-      aria-label="AI 可能会犯错, 请核对重要信息 · 配置你的接口"
-    >
-      <span class="composer-footnote-copy">AI 可能会犯错, 请核对重要信息</span
-      ><span class="composer-footnote-separator">·</span
-      ><button
-        id="openSettingsFromFootnote"
-        v-text="'配置你的接口'"
-        @click="settings.open()"
-      ></button>
+      </div>
     </div>
   </footer>
 </template>

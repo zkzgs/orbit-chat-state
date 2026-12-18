@@ -12,7 +12,12 @@ import { createId } from '../utils/id'
 import { cloneData } from '../utils/clone'
 import { prepareReferences, readReference } from '../utils/images'
 import { chatImageContent } from '../api/chat-images.js'
-import { readChatFiles, chatDocuments } from '../api/chat-files.js'
+import {
+  readChatFiles,
+  chatDocuments,
+  createTextAttachment,
+  PASTED_TEXT_THRESHOLD,
+} from '../api/chat-files.js'
 import { errorMessage, formatTime } from '../utils/format'
 import { copyText, downloadFile } from '../utils/files'
 import { escapeHtml, renderMarkdown } from '../utils/markdown'
@@ -82,9 +87,11 @@ function chatMetrics(
 }
 import {
   clearChatDrafts,
+  flushInputDrafts,
   readChatDraft,
   removeChatDraft,
   saveChatDraft,
+  scheduleChatDraft,
 } from '../storage/input-drafts.js'
 
 export const useChatStore = defineStore('chat', () => {
@@ -288,6 +295,7 @@ export const useChatStore = defineStore('chat', () => {
           files: [...files.value],
           editingId: editingId.value,
         })
+        flushInputDrafts()
         if (workspace.state.settings.persistInputContent)
           saveChatDraft(previous, draft.value)
       }
@@ -310,7 +318,7 @@ export const useChatStore = defineStore('chat', () => {
     (value) => {
       if (!workspace.state.settings.persistInputContent) return
       const id = workspace.state.activeConversationId
-      if (id) saveChatDraft(id, value)
+      if (id) scheduleChatDraft(id, value)
     },
     { flush: 'sync' },
   )
@@ -321,7 +329,10 @@ export const useChatStore = defineStore('chat', () => {
         for (const [id, item] of drafts) saveChatDraft(id, item.text)
         const id = workspace.state.activeConversationId
         if (id) saveChatDraft(id, draft.value)
-      } else clearChatDrafts()
+      } else {
+        flushInputDrafts()
+        clearChatDrafts()
+      }
     },
     { immediate: true, flush: 'sync' },
   )
@@ -482,7 +493,7 @@ export const useChatStore = defineStore('chat', () => {
   function defaultConversationTitle(conversation: { messages: Message[] }) {
     const firstUser = conversation.messages.find((item) => item.role === 'user')
     const text = (firstUser?.content || '').trim()
-    return text.slice(0, 24) || '新对话'
+    return text.slice(0, 24) || firstUser?.files?.[0]?.name?.slice(0, 24) || '新对话'
   }
   function renameConversation(id: string, title: string) {
     const item = workspace.state.conversations.find((item) => item.id === id)
@@ -611,6 +622,28 @@ export const useChatStore = defineStore('chat', () => {
     } catch (error) {
       ui.notify(errorMessage(error), 'error')
     }
+  }
+  function addPastedText(text: string) {
+    const value = String(text || '').replace(/\r\n?/g, '\n')
+    if (value.length < PASTED_TEXT_THRESHOLD) return false
+    if (value.length > 200000) {
+      ui.notify('文件与当前输入的文字总量不能超过 20 万字符', 'error')
+      return true
+    }
+    if (files.value.length >= 10) {
+      ui.notify('每条消息最多附加 10 个文件', 'error')
+      return true
+    }
+    if (
+      files.value.reduce((sum, file) => sum + file.size, 0) +
+        new Blob([value]).size >
+      50 * 1024 * 1024
+    ) {
+      ui.notify('附件总量不能超过 50 MB', 'error')
+      return true
+    }
+    files.value.push(createTextAttachment(value))
+    return true
   }
   async function referenceImage(id: string) {
     const index = mentionImages.value.findIndex((image) => image.id === id)
@@ -855,7 +888,10 @@ export const useChatStore = defineStore('chat', () => {
       conversation.updatedAt =
         conversation.messages[conversation.messages.length - 1].createdAt
       if (conversation.title === '新对话')
-        conversation.title = content.slice(0, 24) || '图片对话'
+        conversation.title =
+          content.slice(0, 24) ||
+          messageFiles[0]?.name?.slice(0, 24) ||
+          '图片对话'
       let result: {
         content: string
         reasoning: string
@@ -1301,6 +1337,7 @@ export const useChatStore = defineStore('chat', () => {
     referenceImage,
     addTextFile,
     addTextFiles,
+    addPastedText,
     send,
     stop,
     stopAll,

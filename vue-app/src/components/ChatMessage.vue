@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import type { AgentStep, Message, StoredImage } from '../types/models'
+import type { AgentStep, ChatFile, Message, StoredImage } from '../types/models'
 import { renderMarkdown } from '../utils/markdown'
 import { errorMessage, formatTime } from '../utils/format'
 import { copyText } from '../utils/files'
@@ -175,6 +175,14 @@ async function handleContentClick(event: MouseEvent) {
     }
     return
   }
+  const fileCard = target.closest<HTMLElement>('.chat-file[data-file-id]')
+  if (fileCard) {
+    const file = props.message.files?.find(
+      (item) => item.id === fileCard.dataset.fileId,
+    )
+    if (file) openFilePreview(file)
+    return
+  }
   if (
     !(target instanceof HTMLImageElement) ||
     !target.classList.contains('markdown-inline-image')
@@ -188,6 +196,9 @@ async function handleContentClick(event: MouseEvent) {
     images.map((image) => image.dataset.remoteUrl || image.src),
     images.indexOf(target),
   )
+}
+function openFilePreview(file: ChatFile) {
+  if (file.kind === 'text') void ui.openTextPreview(file)
 }
 async function copy() {
   await copyText(props.message.content)
@@ -383,8 +394,30 @@ function openStepImage(step: AgentStep, image: StoredImage, index: number) {
         请求失败: {{ message.error }}
       </div>
       <div v-if="message.files?.length" class="chat-files">
-        <div v-for="file in message.files" :key="file.id" class="chat-file">
-          <span>PDF</span><span class="chat-file-name">{{ file.name }}</span>
+        <div
+          v-for="file in message.files"
+          :key="file.id"
+          class="chat-file"
+          :class="{
+            'is-text': file.kind === 'text',
+            'is-previewable': file.kind === 'text',
+          }"
+          :data-file-id="file.kind === 'text' ? file.id : undefined"
+          :role="file.kind === 'text' ? 'button' : undefined"
+          :tabindex="file.kind === 'text' ? 0 : undefined"
+          @keydown.enter.prevent="openFilePreview(file)"
+        >
+          <svg
+            v-if="file.kind === 'text'"
+            class="chat-file-icon"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+            <path d="M14 3v5h5M9 13h6M9 17h4" />
+          </svg>
+          <span v-else>PDF</span
+          ><span class="chat-file-name">{{ file.name }}</span>
         </div>
       </div>
       <div class="message-images" v-if="!hasSteps && images.length">

@@ -135,6 +135,7 @@ export interface ChatFile {
   id: string
   name: string
   size: number
+  kind?: 'text'
   file?: File
 }
 export interface AgentStep {

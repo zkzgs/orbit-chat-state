@@ -279,7 +279,7 @@ export const WEB_SEARCH_TOOLS = [
 ]
 
 export const WEB_SEARCH_TOOL_PROMPT =
-  '【联网工具】你可以使用 web_search 搜索网页、使用 read_url 阅读网页正文。是否需要联网由你判断：问题涉及最新消息、当前日期或时间、实时数据，或者你不确定的事实时，请先调用 web_search 查询；需要时可以换关键词再次搜索，或打开结果中的链接核对细节。搜索前先理解用户意图，生成准确的关键词。工具返回的编号 [n] 是来源编号，引用资料时请在回答中标注对应编号；不要把摘要当成全文，也不要编造没有获取到的信息。如果工具失败或没有结果，如实说明。不要向用户描述工具调用过程或技术细节。'
+  '【联网工具】你可以使用 web_search 搜索网页、使用 read_url 阅读网页正文。是否需要联网由你判断：问题涉及最新消息、当前日期或时间、实时数据，或者你不确定的事实时，请先调用 web_search 查询；需要时可以换关键词再次搜索，或打开结果中的链接核对细节。搜索前先理解用户意图，生成准确的关键词，关键词直接围绕用户问题，不要添加无关词语；结果足够时不要反复换语言重复搜索。工具返回的编号 [n] 是来源编号，引用资料时请在回答中标注对应编号；不要把摘要当成全文，不要引用明显无关的结果，也不要编造没有获取到的信息。如果工具失败或没有结果，如实说明。不要向用户描述工具调用过程或技术细节。'
 
 export function appendWebSearchToolPrompt<T extends { role?: string; content?: unknown }>(
   messages: T[],
@@ -400,6 +400,19 @@ export function createWebSearchToolRunner(
   }
 }
 
+function withFinalRoundInstruction<T extends { role?: string; content?: unknown }>(
+  messages: T[],
+) {
+  const next = [...messages]
+  const first = next[0]
+  if (first?.role === 'system' && typeof first.content === 'string')
+    next[0] = {
+      ...first,
+      content: `${first.content}\n\n本轮工具调用次数已用完，请直接根据已有信息回答用户，不要再调用工具。`,
+    } as T
+  return next
+}
+
 export async function runWebSearchChat(
   fetchApi: (
     endpoint: string,
@@ -439,7 +452,7 @@ export async function runWebSearchChat(
     const result = (await requestToolChat(
       fetchApi,
       settings,
-      working,
+      last ? withFinalRoundInstruction(working) : working,
       signal,
       onChunk
         ? (content: string, reasoning: string, toolCalls?: unknown[]) => {
@@ -475,6 +488,14 @@ export async function runWebSearchChat(
     }
     if (last) {
       onStatus?.(null)
+      if (result.content) {
+        return {
+          content: result.content,
+          reasoning: result.reasoning,
+          sources: mergeWebSearchSources(runner.getSources(), extraSources),
+          ...(usage ? { usage } : {}),
+        }
+      }
       throw new Error('已达到本轮联网工具调用上限')
     }
     if (onChunk) onChunk('', '')

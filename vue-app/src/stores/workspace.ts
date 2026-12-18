@@ -110,8 +110,44 @@ export const useWorkspaceStore = defineStore('workspace', () => {
     compressReferences: state.settings.compressRequestImages,
     referenceCompressionLimitMb: state.settings.requestImageCompressionLimitMb,
   }))
-  watch(state, saveState, { deep: true })
-  watch(favoriteFolders, saveFavoriteFolders, { deep: true })
+  let stateSaveTimer: ReturnType<typeof setTimeout> | undefined
+  let favoriteSaveTimer: ReturnType<typeof setTimeout> | undefined
+  function flushWorkspaceState() {
+    if (stateSaveTimer) clearTimeout(stateSaveTimer)
+    stateSaveTimer = undefined
+    saveState(state)
+  }
+  function flushFavoriteFolders() {
+    if (favoriteSaveTimer) clearTimeout(favoriteSaveTimer)
+    favoriteSaveTimer = undefined
+    saveFavoriteFolders(favoriteFolders.value)
+  }
+  function flushWorkspaceStorage() {
+    if (stateSaveTimer) flushWorkspaceState()
+    if (favoriteSaveTimer) flushFavoriteFolders()
+  }
+  watch(
+    state,
+    () => {
+      if (stateSaveTimer) return
+      stateSaveTimer = setTimeout(flushWorkspaceState, 120)
+    },
+    { deep: true },
+  )
+  watch(
+    favoriteFolders,
+    () => {
+      if (favoriteSaveTimer) return
+      favoriteSaveTimer = setTimeout(flushFavoriteFolders, 120)
+    },
+    { deep: true },
+  )
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pagehide', flushWorkspaceStorage)
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') flushWorkspaceStorage()
+    })
+  }
   function batchImages(batch?: GenerationBatch) {
     return (batch?.imageIds || []).flatMap((id) => {
       const image = imageMap.value.get(id)

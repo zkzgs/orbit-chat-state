@@ -1,5 +1,6 @@
 import { apiFetch, chatEndpoint } from './client'
 import { isHtmlResponse, readApiChunk, readApiJson, readRequestError } from './request-error.js'
+import { stripDsmlMarkup } from '../utils/tool-call-markup.js'
 import type { Settings } from '../types/models'
 import {
   addUrlCitations,
@@ -117,6 +118,8 @@ export async function requestChat(
     if (responses) payload = fromResponsesOutput(payload) as ChatPayload
     const message = payload.choices?.[0]?.message
     const result = resultText(message)
+    result.content = stripDsmlMarkup(result.content).trim()
+    result.reasoning = stripDsmlMarkup(result.reasoning)
     const serverToolCalls = Array.isArray(message?.server_tool_calls)
       ? message.server_tool_calls
       : undefined
@@ -168,7 +171,7 @@ export async function requestChat(
     const delta = resultText(choice?.delta || choice?.message)
     content += delta.content || choice?.text || ''
     reasoning += delta.reasoning
-    onChunk?.(content, reasoning)
+    onChunk?.(stripDsmlMarkup(content), stripDsmlMarkup(reasoning))
   }
   try {
     while (!finished) {
@@ -187,6 +190,8 @@ export async function requestChat(
     await reader.cancel().catch(() => {})
     reader.releaseLock()
   }
+  content = stripDsmlMarkup(content).trim()
+  reasoning = stripDsmlMarkup(reasoning)
   if (!content && !reasoning && !serverToolCalls?.length)
     throw new Error('接口没有返回可显示的内容')
   return {

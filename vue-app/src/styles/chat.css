@@ -371,8 +371,11 @@
 .chat-files {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 8px 0;
+  gap: 6px;
+  padding: 4px 0 2px;
+}
+.composer-box > .composer-input > .chat-files {
+  padding: 0 0 8px;
 }
 .chat-files[hidden] {
   display: none;
@@ -394,17 +397,79 @@
   font-size: 11px;
 }
 .chat-file-name {
+  min-width: 0;
+  flex: 0 1 auto;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.chat-file.is-text {
+  width: fit-content;
+  max-width: min(100%, 200px);
+  gap: 5px;
+  padding: 4px 7px;
+  border-radius: 8px;
+  background: var(--panel-soft, var(--panel));
+  line-height: 1.35;
+}
+.chat-file.is-previewable {
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.chat-file.is-previewable:hover,
+.chat-file.is-previewable:focus-visible {
+  border-color: rgba(var(--interaction-rgb, 116, 212, 203), 0.55);
+  outline: 0;
+}
+.chat-file-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--sea, var(--cyan));
+}
 .chat-file button {
   flex: none;
+  width: 16px;
+  height: 16px;
+  padding: 0;
   border: 0;
   background: transparent;
-  color: var(--ink);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1;
   cursor: pointer;
 }
+.chat-file button:hover {
+  color: var(--ink);
+}
+.load-earlier-messages,
+.load-more-conversations {
+  display: block;
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-soft, transparent);
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+.load-earlier-messages:hover,
+.load-more-conversations:hover {
+  border-color: rgba(var(--interaction-rgb, 116, 212, 203), 0.45);
+  color: var(--ink);
+}
+.conversation-list > .load-more-conversations {
+  margin: 8px 10px;
+  width: calc(100% - 20px);
+}
+
 #settings-panel-chat-policy .toggle-row,
 #settings-panel-agent .toggle-row {
   gap: 16px;
@@ -620,9 +685,11 @@
   left: auto;
   bottom: calc(100% + 6px);
   z-index: 240;
-  min-width: 168px;
-  max-width: min(280px, calc(100vw - 16px));
-  padding: 8px;
+  width: max-content;
+  min-width: 264px;
+  max-width: min(324px, calc(100vw - 16px));
+  overflow: visible;
+  padding: 10px;
   border: 1px solid var(--line-strong);
   border-radius: 7px;
   background: var(--panel);
@@ -633,9 +700,59 @@
 }
 .toolbar-more-menu .context-mode {
   width: 100%;
-  flex-direction: column;
-  align-items: stretch;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas:
+    'label label'
+    'client single'
+    'web web'
+    'mode mode'
+    'stream stream';
+  align-items: center;
   gap: 6px;
+}
+.toolbar-more-menu .context-mode > .toolbar-label {
+  grid-area: label;
+}
+.toolbar-more-menu .context-mode > .context-option[data-context='client'] {
+  grid-area: client;
+}
+.toolbar-more-menu .context-mode > .context-option[data-context='single'] {
+  grid-area: single;
+}
+.toolbar-more-menu .context-mode > .toolbar-more-web-search {
+  grid-area: web;
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.toolbar-more-menu .context-mode > .toolbar-more-stream {
+  grid-area: stream;
+}
+.toolbar-more-menu .context-mode > .toolbar-more-mode {
+  grid-area: mode;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.search-mode-label {
+  color: var(--muted-2);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.toolbar-more-menu .context-mode > .toolbar-more-mode > .search-mode-label {
+  flex: none;
+  font-size: 12px;
+}
+.toolbar-more-menu .context-mode > .toolbar-more-mode > .custom-select-host {
+  width: auto;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.toolbar-more-menu .context-mode > .toolbar-more-mode .custom-select-trigger {
+  width: 100%;
+  flex-basis: auto;
 }
 .toolbar-more-menu .toolbar-label,
 .toolbar-more-menu .context-option,
@@ -643,6 +760,15 @@
   margin: 0;
   width: 100%;
   justify-content: flex-start;
+}
+.toolbar-more-menu .context-option {
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  text-align: center;
+}
+.toolbar-more-menu .context-option.active {
+  border-color: rgba(var(--interaction-rgb, 116, 212, 203), 0.45);
 }
 .context-toolbar.toolbar-is-compact > .toolbar-inline-extras {
   display: none;
@@ -656,6 +782,22 @@
 .context-toolbar.toolbar-is-tight .toolbar-more-host {
   margin-left: 0;
 }
+.context-toolbar.toolbar-is-compact .quick-setting:has(#chatModelQuick),
+.context-toolbar.toolbar-is-tight .quick-setting:has(#chatModelQuick) {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.context-toolbar.toolbar-is-compact .quick-setting:has(#chatModelQuick) > input,
+.context-toolbar.toolbar-is-compact .quick-setting:has(#chatModelQuick) > .model-input-host {
+  flex: 0 1 190px;
+  width: 190px;
+  min-width: 64px;
+  max-width: 190px;
+}
+.context-toolbar.toolbar-is-compact .quick-setting:has(#chatModelQuick) .model-input-host > input {
+  width: 100%;
+  min-width: 0;
+}
 .toolbar-agent-group {
   display: flex;
   flex-wrap: wrap;
@@ -667,18 +809,15 @@
 .context-toolbar.toolbar-measuring .quick-setting:has(#chatModelQuick) {
   flex: 0 0 auto;
 }
-.context-toolbar.toolbar-measuring .quick-setting.model-combo-host input,
-.context-toolbar.toolbar-measuring .quick-setting:has(#chatModelQuick) input,
-.context-toolbar.toolbar-measuring .quick-setting.model-combo-host .custom-select-host,
-.context-toolbar.toolbar-measuring .quick-setting:has(#chatModelQuick) .custom-select-host,
-.context-toolbar.toolbar-measuring .quick-setting.model-combo-host .custom-select-trigger,
-.context-toolbar.toolbar-measuring .quick-setting:has(#chatModelQuick) .custom-select-trigger {
-  flex: none;
+.context-toolbar.toolbar-measuring .quick-setting:has(#chatModelQuick) > input,
+.context-toolbar.toolbar-measuring .quick-setting:has(#chatModelQuick) > .model-input-host {
+  flex: 0 0 auto;
   width: 132px;
+  max-width: 132px;
 }
-@media (min-width: 781px) {
-  .context-toolbar.toolbar-measuring .quick-setting #chatModelQuick {
-    width: 190px;
+@media (max-width: 1100px) {
+  .composer-hint {
+    display: none;
   }
 }
 .chat-quick-settings > .search-toggle,

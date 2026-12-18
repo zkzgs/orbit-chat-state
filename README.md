@@ -54,7 +54,8 @@ cd vue-app && npm ci && npm run build
 | 变量 | 默认 | 说明 |
 |---|---|---|
 | `ORBIT_SEARCH_PORT` | `8788` | 监听端口，只绑 `127.0.0.1` |
-| `ORBIT_SEARCH_PROVIDER` | 自动 | `bing`、`searxng` 或 `tavily`；不填时按已配置的搜索源自动选择 |
+| `ORBIT_SEARCH_PROVIDER` | 自动 | `so`（360 搜索）、`bing`、`searxng` 或 `tavily`；不填时按已配置的搜索源自动选择，未配置时默认 `so`（结果为空或失败时回退 Bing RSS） |
+| `ORBIT_SO_URL` | `https://www.so.com/s` | 360 搜索地址，可换成可访问的镜像 |
 | `ORBIT_SEARXNG_URL` | 空 | SearXNG 实例根地址，使用其 JSON 接口 |
 | `ORBIT_TAVILY_API_KEY` | 空 | Tavily API Key |
 | `ORBIT_BING_URL` | `https://www.bing.com/search` | Bing RSS 搜索地址，可换成可访问的镜像 |
@@ -69,7 +70,7 @@ cd vue-app && npm ci && npm run build
 - `GET /websearch/search?q=&count=`、`POST /websearch/search`（JSON `{ "q": "...", "count": 5 }`），只返回 `{ title, url, snippet }`，结果图片字段会被丢弃。
 - `POST /websearch/read`（JSON `{ "url": "https://..." }`），读取并提取网页标题与正文，返回 `{ url, title, content, truncated, note? }`。只允许 HTTP/HTTPS，默认拒绝本机、回环、内网和保留地址（并在 DNS 解析及每次重定向时检查），限制重定向次数、超时（默认 15 秒）、响应大小（1 MB）和正文长度（约 16000 字）。
 
-Worker 版部署后把服务地址填为 `https://<worker 域名>/<SEARCH_KEY>`（页面会自动补 `/websearch`），在 Worker 环境变量/Secret 中配置 `SEARCH_KEY`，可选 `SEARCH_PROVIDER`、`SEARXNG_URL`、`TAVILY_API_KEY`、`BING_URL`；路由为 `/<SEARCH_KEY>/websearch/health`、`/<SEARCH_KEY>/websearch/search`、`/<SEARCH_KEY>/websearch/read`（同时兼容不带 `websearch` 的旧路径）。`ALLOW_PRIVATE_READ=1` 同样只用于联调。
+Worker 版部署后把服务地址填为 `https://<worker 域名>/<SEARCH_KEY>`（页面会自动补 `/websearch`），在 Worker 环境变量/Secret 中配置 `SEARCH_KEY`，可选 `SEARCH_PROVIDER`、`SO_URL`、`SEARXNG_URL`、`TAVILY_API_KEY`、`BING_URL`；路由为 `/<SEARCH_KEY>/websearch/health`、`/<SEARCH_KEY>/websearch/search`、`/<SEARCH_KEY>/websearch/read`（同时兼容不带 `websearch` 的旧路径）。`ALLOW_PRIVATE_READ=1` 同样只用于联调。
 
 ## 职责边界
 

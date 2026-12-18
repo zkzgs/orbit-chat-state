@@ -564,6 +564,145 @@ for (const [version, url] of [
     await expect.poll(storedFiles).toBe(0)
   })
 
+  test(`${version} 长文本粘贴为可预览附件卡片, 发送后正文随请求提交且可导出恢复`, async ({
+    page,
+  }) => {
+    await open(page, url)
+    const requests: any[] = []
+    await page.route('https://chat-ui.test/**', async (route) => {
+      if (route.request().method() !== 'POST') {
+        await route.fulfill({ json: { data: [] } })
+        return
+      }
+      requests.push(route.request().postDataJSON())
+      await route.fulfill({
+        json: { choices: [{ message: { content: '已收到长文本' } }] },
+      })
+    })
+    const longText =
+      '长文本附件标题\n\n' +
+      Array.from({ length: 120 }, (_, index) => `第 ${index + 1} 行内容`).join(
+        '\n',
+      )
+    expect(longText.length).toBeGreaterThan(1000)
+    await page.locator('#messageInput').evaluate((element, text) => {
+      const transfer = new DataTransfer()
+      transfer.setData('text/plain', text)
+      element.dispatchEvent(
+        new ClipboardEvent('paste', {
+          clipboardData: transfer,
+          bubbles: true,
+          cancelable: true,
+        }),
+      )
+    }, longText)
+    const draftCard = page.locator('#fileAttachmentPreview .chat-file.is-text')
+    await expect(draftCard).toHaveCount(1)
+    await expect(draftCard).toContainText('长文本附件标题.txt')
+    await expect(page.locator('#messageInput')).toHaveValue('')
+    await draftCard.click()
+    await expect(page.locator('#textPreviewBackdrop')).toBeVisible()
+    await expect(page.locator('#textPreviewContent')).toHaveText(longText)
+    await page.locator('#closeTextPreview').click()
+    await expect(page.locator('#textPreviewBackdrop')).toBeHidden()
+    await page.locator('#sendButton').click()
+    await expect(page.locator('.message.assistant').last()).toContainText(
+      '已收到长文本',
+    )
+    const sent = requests[0].messages.at(-1).content
+    expect(typeof sent).toBe('string')
+    expect(sent).toContain('文件: 长文本附件标题.txt')
+    expect(sent).toContain(longText)
+    const messageCard = page.locator('.message.user .chat-file.is-text')
+    await expect(messageCard).toHaveCount(1)
+    await expect(messageCard).toContainText('长文本附件标题.txt')
+    await expect(
+      page
+        .locator('.message.user')
+        .filter({ has: page.locator('.chat-file') })
+        .locator('.message-text'),
+    ).not.toContainText('第 120 行内容')
+    await messageCard.click()
+    await expect(page.locator('#textPreviewBackdrop')).toBeVisible()
+    await expect(page.locator('#textPreviewContent')).toHaveText(longText)
+    await page.keyboard.press('Escape')
+    await expect(page.locator('#textPreviewBackdrop')).toBeHidden()
+    await page.reload()
+    await page.locator('[data-view="chat"]').click()
+    await expect(messageCard).toHaveCount(1)
+    await messageCard.click()
+    await expect(page.locator('#textPreviewContent')).toHaveText(longText)
+    await page.locator('#closeTextPreview').click()
+    const state = await page.evaluate(() =>
+      JSON.parse(localStorage.getItem('orbit-chat-state-v1')!),
+    )
+    const file = state.conversations
+      .flatMap((conversation: any) => conversation.messages)
+      .find((message: any) => message.files?.length).files[0]
+    expect(Object.keys(file).sort()).toEqual(['id', 'kind', 'name', 'size'])
+    expect(file.kind).toBe('text')
+    await page.locator('#topbarSettings').click()
+    await page.locator('#settings-tab-data').click()
+    await page.locator('#exportWorkspace').click()
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      chooseDataScope(page, 'chat'),
+    ])
+    const buffer = await readFile((await download.path())!)
+    const archive = unzipSync(buffer)
+    const manifest = JSON.parse(
+      Buffer.from(archive['manifest.json']).toString(),
+    )
+    const exported = manifest.conversations
+      .flatMap((conversation: any) => conversation.messages)
+      .find((message: any) => message.files?.length).files[0]
+    expect(exported.archiveFile).toMatch(/^files\/\d+\.txt$/)
+    expect(Buffer.from(archive[exported.archiveFile]).toString()).toBe(
+      longText,
+    )
+    page.on('dialog', (dialog) =>
+      dialog.accept(dialog.type() === 'prompt' ? '合并' : undefined),
+    )
+    await page.locator('#resetLocalData').click()
+    await chooseDataScope(page, 'chat')
+    const storedFiles = () =>
+      page.evaluate(
+        () =>
+          new Promise<number>((resolve, reject) => {
+            const request = indexedDB.open('orbit-chat-files-v1')
+            request.onsuccess = () => {
+              const db = request.result
+              const count = db.transaction('files').objectStore('files').count()
+              count.onsuccess = () => {
+                resolve(count.result)
+                db.close()
+              }
+              count.onerror = () => reject(count.error)
+            }
+            request.onerror = () => reject(request.error)
+          }),
+      )
+    await expect.poll(storedFiles).toBe(0)
+    await page.locator('#topbarSettings').click()
+    await page.locator('#settings-tab-data').click()
+    await page
+      .locator('#workspaceImportFile')
+      .setInputFiles({ name: 'chat.zip', mimeType: 'application/zip', buffer })
+    await expect(page.locator('#toast')).toContainText('合并导入')
+    await expect.poll(storedFiles).toBe(1)
+    await page.locator('#closeSettings').click()
+    await expect(messageCard).toHaveCount(1)
+    await messageCard.click()
+    await expect(page.locator('#textPreviewContent')).toHaveText(longText)
+    await page.locator('#closeTextPreview').click()
+    await page
+      .locator('.message.user')
+      .filter({ has: page.locator('.chat-file') })
+      .getByRole('button', { name: '删除', exact: true })
+      .click()
+    await expect.poll(storedFiles).toBe(0)
+  })
+
   test(`${version} 潮汐浅色主题区分正文和辅助文字，下拉选中项使用强调色`, async ({
     page,
   }) => {

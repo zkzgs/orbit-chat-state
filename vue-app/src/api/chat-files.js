@@ -1,5 +1,23 @@
 export const chatFileAccept =
   'application/pdf,.pdf,text/*,.txt,.md,.mdx,.json,.jsonl,.csv,.tsv,.log,.html,.htm,.xml,.yaml,.yml,.toml,.ini,.conf,.env,.js,.jsx,.ts,.tsx,.mjs,.cjs,.vue,.svelte,.css,.scss,.less,.sql,.py,.java,.c,.h,.cpp,.hpp,.cs,.go,.rs,.php,.rb,.sh,.bash,.ps1,.bat,.r,.lua,.swift,.kt,.dart,.ipynb,.tex,.graphql,.gql,.properties'
+export const PASTED_TEXT_THRESHOLD = 1000
+
+// 超长粘贴文本不写入输入框, 而是作为可预览的文本附件卡片。
+/** @returns {import('../types/models').ChatFile} */
+export function createTextAttachment(text) {
+  const value = String(text).replace(/\r\n?/g, '\n')
+  const firstLine = value.split('\n').find((line) => line.trim())?.trim() || '粘贴文本'
+  const title = firstLine.replace(/[\\/:*?"<>|]/g, ' ').trim().slice(0, 36) || '粘贴文本'
+  const name = `${title}${/\.txt$/i.test(title) ? '' : '.txt'}`
+  const size = new Blob([value]).size
+  return {
+    id: `file-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`,
+    name,
+    size,
+    kind: 'text',
+    file: new File([value], name, { type: 'text/plain' }),
+  }
+}
 
 export async function readChatTextFiles(files, currentLength = 0) {
   if (files.length > 10) throw new Error('每次最多选择 10 个文件')
@@ -40,7 +58,7 @@ export async function readChatFiles(files, currentLength, existing = []) {
     (file) => file.type === 'application/pdf' || /\.pdf$/i.test(file.name),
   )
   if (existing.length + documents.length > 10)
-    throw new Error('每条消息最多附加 10 个 PDF')
+    throw new Error('每条消息最多附加 10 个文件')
   for (const file of documents)
     if (file.size > 10 * 1024 * 1024)
       throw new Error(`${file.name}: 文件不能超过 10 MB`)
@@ -48,7 +66,7 @@ export async function readChatFiles(files, currentLength, existing = []) {
     [...existing, ...documents].reduce((sum, file) => sum + file.size, 0) >
     50 * 1024 * 1024
   )
-    throw new Error('PDF 附件总量不能超过 50 MB')
+    throw new Error('附件总量不能超过 50 MB')
   const text = await readChatTextFiles(
     files.filter((file) => !documents.includes(file)),
     currentLength,
@@ -64,7 +82,7 @@ export async function readChatFiles(files, currentLength, existing = []) {
   }
 }
 
-// PDF 正文单独存储, 消息与草稿仅持有附件信息。
+// PDF 与超长文本附件正文单独存储, 消息与草稿仅持有附件信息。
 export const chatDocuments = (() => {
   let connection
   function open() {
@@ -98,8 +116,11 @@ export const chatDocuments = (() => {
       request.onsuccess = () => resolve(request.result)
       request.onerror = () => reject(request.error)
     })
-    if (!record) throw new Error('PDF 附件不存在, 请重新上传')
+    if (!record) throw new Error('附件不存在, 请重新上传')
     return record.blob
+  }
+  async function readText(id) {
+    return (await read(id)).text()
   }
   async function save(files) {
     const records = []
@@ -108,7 +129,12 @@ export const chatDocuments = (() => {
         await write((store) =>
           store.put({
             id: record.id,
-            blob: file.slice(0, file.size, 'application/pdf'),
+            blob: file.slice(
+              0,
+              file.size,
+              record.kind === 'text' ? 'text/plain' : 'application/pdf',
+            ),
+            ...(record.kind ? { kind: record.kind } : {}),
           }),
         )
       records.push(record)
@@ -117,12 +143,30 @@ export const chatDocuments = (() => {
   }
   async function content(content, files = []) {
     if (!files.length) return content
-    const parts = Array.isArray(content)
-      ? [...content]
-      : content
-        ? [{ type: 'text', text: content }]
-        : []
+    const textBlocks = []
+    const pdfFiles = []
     for (const file of files) {
+      if (file.kind === 'text') {
+        const text = await readText(file.id)
+        textBlocks.push(`文件: ${file.name}\n\n${text}`)
+      } else pdfFiles.push(file)
+    }
+    let base = content
+    if (textBlocks.length) {
+      const appended = textBlocks.join('\n\n')
+      base = Array.isArray(base)
+        ? [...base, { type: 'text', text: appended }]
+        : base
+          ? `${base}\n\n${appended}`
+          : appended
+    }
+    if (!pdfFiles.length) return base
+    const parts = Array.isArray(base)
+      ? [...base]
+      : base
+        ? [{ type: 'text', text: base }]
+        : []
+    for (const file of pdfFiles) {
       const blob = await read(file.id)
       const data = await new Promise((resolve, reject) => {
         const reader = new FileReader()
@@ -143,10 +187,13 @@ export const chatDocuments = (() => {
         for (const file of message.files || []) {
           if (!file.archiveSource) continue
           const blob = await storage.readBlob(file.archiveSource)
+          const text =
+            file.kind === 'text' || !/\.pdf$/i.test(file.archiveSource)
           await write((store) =>
             store.put({
               id: file.id,
-              blob: blob.slice(0, blob.size, 'application/pdf'),
+              blob: blob.slice(0, blob.size, text ? 'text/plain' : 'application/pdf'),
+              ...(text ? { kind: 'text' } : {}),
             }),
           )
           delete file.archiveSource
@@ -171,5 +218,5 @@ export const chatDocuments = (() => {
       }
     })
   }
-  return { read, save, content, restore, collect }
+  return { read, readText, save, content, restore, collect }
 })()

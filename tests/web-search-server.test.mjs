@@ -159,6 +159,85 @@ test('bing rss provider parses items without external network', async (t) => {
   ]);
 });
 
+test('so provider parses 360 search html and is the default', async (t) => {
+  const html = `<!doctype html><html><body><ul>
+<li class="res-list"><h3 class="res-title"><a href="https://redirect.test/1" data-mdurl="https://a.test/1?x=1&amp;y=2"><em>日本</em>现任首相</a></h3><span data-result-summary=""><em>高市早苗</em>是日本首相</span></li>
+<li class="res-list" data-result-type="richsum"><h3 class="res-title "><a href="https://b.test/2">结果二</a></h3><p class="res-desc">摘要<em>二</em></p></li>
+<li class="res-list"><h3 class="g-title"><a href="https://skip.test/ad">应跳过</a></h3></li>
+<li class="res-list"><h3 class="res-title"><a href="javascript:alert(1)" data-mdurl="javascript:alert(1)">坏链接</a></h3></li>
+<li class="res-list"><h3 class="res-title"><a href="https://a.test/1?x=1&amp;y=2" data-mdurl="https://a.test/1?x=1&amp;y=2">重复</a></h3></li>
+</ul></body></html>`;
+  let lastUrl = '';
+  const provider = await listen((req, res) => {
+    lastUrl = req.url;
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    res.end(html);
+  });
+  const port = await freePort();
+  const module = await startSearch(port, {
+    ORBIT_SEARCH_PROVIDER: '',
+    ORBIT_SEARXNG_URL: '',
+    ORBIT_TAVILY_API_KEY: '',
+    ORBIT_SO_URL: `http://127.0.0.1:${provider.address().port}/s`,
+  });
+  t.after(() => { module.kill(); provider.close(); });
+
+  const health = await call(port, '/health');
+  assert.equal(health.status, 200);
+  assert.equal(health.payload.provider, 'so');
+
+  const result = await call(port, '/search', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ q: '现在日本首相是谁', count: 2 }),
+  });
+  assert.equal(result.status, 200);
+  assert.equal(result.payload.provider, 'so');
+  assert.deepEqual(result.payload.results, [
+    { title: '日本现任首相', url: 'https://a.test/1?x=1&y=2', snippet: '高市早苗是日本首相' },
+    { title: '结果二', url: 'https://b.test/2', snippet: '摘要二' },
+  ]);
+  assert.equal(new URL(lastUrl, 'http://local').searchParams.get('q'), '现在日本首相是谁');
+});
+
+test('so provider falls back to bing when empty or unavailable', async (t) => {
+  const so = await listen((req, res) => {
+    if (req.url.includes('fail')) {
+      res.writeHead(503, { 'content-type': 'text/plain' });
+      res.end('down');
+      return;
+    }
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    res.end('<html><body><p>没有搜索结果</p></body></html>');
+  });
+  const bing = await listen((req, res) => {
+    res.writeHead(200, { 'content-type': 'application/rss+xml' });
+    res.end('<rss><channel><item><title>Bing 回退</title><link>https://bing.test/1</link><description>回退摘要</description></item></channel></rss>');
+  });
+  const port = await freePort();
+  const module = await startSearch(port, {
+    ORBIT_SEARCH_PROVIDER: '',
+    ORBIT_SEARXNG_URL: '',
+    ORBIT_TAVILY_API_KEY: '',
+    ORBIT_SO_URL: `http://127.0.0.1:${so.address().port}/s`,
+    ORBIT_BING_URL: `http://127.0.0.1:${bing.address().port}/search`,
+  });
+  t.after(() => { module.kill(); so.close(); bing.close(); });
+
+  for (const q of ['空结果', 'fail']) {
+    const result = await call(port, '/search', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ q }),
+    });
+    assert.equal(result.status, 200);
+    assert.equal(result.payload.provider, 'bing');
+    assert.deepEqual(result.payload.results, [
+      { title: 'Bing 回退', url: 'https://bing.test/1', snippet: '回退摘要' },
+    ]);
+  }
+});
+
 test('invalid requests and upstream failures return clear errors', async (t) => {
   const provider = await listen((req, res) => {
     if (req.url.includes('hang')) return; // 不响应, 触发超时
@@ -240,6 +319,7 @@ test('cloudflare worker exposes keyed health/search routes and cors', async (t) 
   t.after(() => provider.close());
   const env = {
     SEARCH_KEY: 'secret-key',
+    SEARCH_PROVIDER: 'bing',
     BING_URL: `http://127.0.0.1:${provider.address().port}/search`,
   };
 
@@ -293,6 +373,59 @@ test('cloudflare worker exposes keyed health/search routes and cors', async (t) 
     body: '{bad',
   }), env);
   assert.equal(invalid.status, 400);
+});
+
+test('cloudflare worker defaults to so search and falls back to bing', async (t) => {
+  const workerSource = await readFile(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'cloudflare-worker-search.js'), 'utf8');
+  const { default: worker } = await import('data:text/javascript;base64,' + Buffer.from(workerSource).toString('base64'));
+  const html = '<ul><li class="res-list"><h3 class="res-title"><a href="https://redirect.test" data-mdurl="https://so.test/1"><em>360</em>结果</a></h3><span data-result-summary>360 摘要</span></li></ul>';
+  const so = await listen((req, res) => {
+    if (req.url.includes('fail')) {
+      res.writeHead(503, { 'content-type': 'text/plain' });
+      res.end('down');
+      return;
+    }
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    res.end(html);
+  });
+  const bing = await listen((req, res) => {
+    res.writeHead(200, { 'content-type': 'application/rss+xml' });
+    res.end('<rss><channel><item><title>Worker 回退</title><link>https://worker-bing.test/1</link><description>摘要</description></item></channel></rss>');
+  });
+  t.after(() => { so.close(); bing.close(); });
+  const env = {
+    SEARCH_KEY: 'secret-key',
+    SO_URL: `http://127.0.0.1:${so.address().port}/s`,
+    BING_URL: `http://127.0.0.1:${bing.address().port}/search`,
+  };
+
+  const health = await worker.fetch(new Request('https://worker.test/secret-key/health'), env);
+  assert.equal(health.status, 200);
+  assert.equal((await health.json()).provider, 'so');
+
+  const search = await worker.fetch(new Request('https://worker.test/secret-key/search', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ q: '日本首相', count: 5 }),
+  }), env);
+  assert.equal(search.status, 200);
+  assert.deepEqual(await search.json(), {
+    query: '日本首相',
+    provider: 'so',
+    results: [{ title: '360结果', url: 'https://so.test/1', snippet: '360 摘要' }],
+  });
+
+  const fallback = await worker.fetch(new Request('https://worker.test/secret-key/search', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ q: '回退', count: 5 }),
+  }), { ...env, SO_URL: `http://127.0.0.1:${so.address().port}/fail` });
+  assert.equal(fallback.status, 200);
+  assert.deepEqual(await fallback.json(), {
+    query: '回退',
+    provider: 'bing',
+    results: [{ title: 'Worker 回退', url: 'https://worker-bing.test/1', snippet: '摘要' }],
+  });
 });
 
 test('local search module works through the existing proxy tunnel route', async (t) => {
